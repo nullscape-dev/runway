@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/currency.dart';
 import 'package:runway/utils/date_util.dart';
 
 class ExpenseListItem extends StatelessWidget {
@@ -30,7 +31,7 @@ class ExpenseListItem extends StatelessWidget {
           : Icon(Icons.attach_money, color: AppColors.accentTeal),
       title: Text(name.isEmpty ? '(Unnamed)' : name),
       subtitle: Text(
-        '\$${accruedAmount.toStringAsFixed(2)} / \$${totalAmount.toStringAsFixed(2)}',
+        '${Currency.format(accruedAmount)} / ${Currency.format(totalAmount)}',
       ),
       trailing: Text(
         _getDueDateText(),

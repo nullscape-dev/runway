@@ -5,6 +5,7 @@ import 'package:runway/models/expenses.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/currency.dart';
 import 'package:runway/utils/date_util.dart';
 import 'expense_view.dart';
 
@@ -101,7 +102,7 @@ class HomeView extends StatelessWidget {
                     ),
                     SizedBox(height: AppTheme.spacingS),
                     Text(
-                      '\$${totalShouldHave.toStringAsFixed(2)}',
+                      Currency.format(totalShouldHave),
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeXXL,
                         fontWeight: AppTheme.fontWeightBold,
@@ -110,7 +111,7 @@ class HomeView extends StatelessWidget {
                     ),
                     SizedBox(height: AppTheme.spacingM),
                     Text(
-                      'Due This Week: \$${dueThisWeek.toStringAsFixed(2)}',
+                      'Due This Week: ${Currency.format(dueThisWeek)}',
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeM,
                         color: AppColorsDark.textSecondary,
