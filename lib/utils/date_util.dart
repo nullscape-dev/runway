@@ -88,8 +88,6 @@ sealed class DateUtil {
           break;
         }
       }
-
-      print('set candidate');
       candidate = next;
     }
 
