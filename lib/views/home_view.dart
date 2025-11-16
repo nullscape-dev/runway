@@ -127,7 +127,7 @@ class HomeView extends StatelessWidget {
                         child: Text(
                           'No expenses yet.\nTap + to add one.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16, color: Colors.black54),
+                          style: TextStyle(fontSize: 16, color: Colors.white70),
                         ),
                       )
                     : ListView.builder(
