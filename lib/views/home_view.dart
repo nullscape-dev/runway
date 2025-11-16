@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/date_util.dart';
 import 'expense_view.dart';
 
@@ -85,35 +88,32 @@ class HomeView extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.teal.shade700, Colors.teal.shade900],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
+                padding: EdgeInsets.all(AppTheme.spacingXL),
+                color: AppColors.accentTeal,
                 child: Column(
                   children: [
-                    const Text(
-                      'Balance',
-                      style: TextStyle(fontSize: 18, color: Colors.white70),
-                    ),
-                    const SizedBox(height: 6),
                     Text(
-                      '\$${totalShouldHave.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                      'Required Balance',
+                      style: TextStyle(
+                        fontSize: AppTheme.fontSizeL,
+                        color: AppColorsDark.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: AppTheme.spacingS),
+                    Text(
+                      '\$${totalShouldHave.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: AppTheme.fontSizeXXL,
+                        fontWeight: AppTheme.fontWeightBold,
+                        color: AppColorsDark.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: AppTheme.spacingM),
                     Text(
                       'Due This Week: \$${dueThisWeek.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
+                      style: TextStyle(
+                        fontSize: AppTheme.fontSizeM,
+                        color: AppColorsDark.textSecondary,
                       ),
                     ),
                   ],

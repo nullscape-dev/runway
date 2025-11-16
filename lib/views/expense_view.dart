@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/date_util.dart';
 
 class ExpenseView extends StatefulWidget {
@@ -85,7 +88,10 @@ class _ExpenseViewState extends State<ExpenseView> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+              child: Text(
+                'Delete',
+                style: TextStyle(color: AppColors.accentRed),
+              ),
             ),
           ],
         ),
@@ -115,7 +121,7 @@ class _ExpenseViewState extends State<ExpenseView> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppTheme.spacingM),
         child: Column(
           children: [
             TextField(
@@ -125,7 +131,7 @@ class _ExpenseViewState extends State<ExpenseView> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spacingM),
             TextField(
               controller: _amountController,
               decoration: const InputDecoration(
@@ -137,7 +143,7 @@ class _ExpenseViewState extends State<ExpenseView> {
                 decimal: true,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spacingM),
             ListTile(
               title: const Text('Start Date'),
               subtitle: Text(
@@ -146,7 +152,7 @@ class _ExpenseViewState extends State<ExpenseView> {
               trailing: const Icon(Icons.calendar_today),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
-                side: BorderSide(color: Colors.grey.shade400),
+                side: BorderSide(color: AppColors.of(context).primary),
               ),
               onTap: () async {
                 final picked = await showDatePicker(
@@ -162,7 +168,7 @@ class _ExpenseViewState extends State<ExpenseView> {
                 }
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spacingM),
             DropdownButtonFormField<Frequency>(
               initialValue: _frequency,
               decoration: const InputDecoration(
@@ -189,7 +195,7 @@ class _ExpenseViewState extends State<ExpenseView> {
             ),
             const Spacer(),
             Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
+              padding: const EdgeInsets.only(bottom: AppTheme.spacingM),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(

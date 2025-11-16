@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/date_util.dart';
 
 class ExpenseListItem extends StatelessWidget {
@@ -23,8 +26,8 @@ class ExpenseListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: isDueToday
-          ? Icon(Icons.warning, color: Colors.deepOrange.shade400)
-          : Icon(Icons.attach_money, color: Colors.teal.shade400),
+          ? Icon(Icons.warning, color: AppColors.accentRed)
+          : Icon(Icons.attach_money, color: AppColors.accentTeal),
       title: Text(name.isEmpty ? '(Unnamed)' : name),
       subtitle: Text(
         '\$${accruedAmount.toStringAsFixed(2)} / \$${totalAmount.toStringAsFixed(2)}',
@@ -32,11 +35,13 @@ class ExpenseListItem extends StatelessWidget {
       trailing: Text(
         _getDueDateText(),
         style: TextStyle(
-          fontSize: 14,
+          fontSize: AppTheme.fontSizeM,
           fontWeight: FontWeight.bold,
           color: isDueToday
-              ? Colors.deepOrange.shade400
-              : Colors.white70, // Changed from Colors.black54
+              ? AppColors.accentRed
+              : AppColors.of(
+                  context,
+                ).textSecondary, // Changed from Colors.black54
         ),
       ),
       onTap: onTap,
@@ -51,6 +56,18 @@ class ExpenseListItem extends StatelessWidget {
       return 'Today';
     } else if (nextDue == tomorrow) {
       return 'Tomorrow';
+    } else if (nextDue.isBefore(DateUtil.addWeeks(today, 1))) {
+      // Due this week - show day of week
+      const days = [
+        'Monday',
+        'Tueday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ];
+      return days[nextDue.weekday - 1];
     } else {
       return '${nextDue.month}/${nextDue.day}';
     }
