@@ -103,25 +103,6 @@ class _ExpenseViewState extends State<ExpenseView> {
     }
   }
 
-  Future<void> _handleBack() async {
-    final name = _nameController.text.trim();
-    final amount = double.tryParse(_amountController.text) ?? 0.0;
-
-    // Only save if not blank
-    if (name.isNotEmpty && amount > 0) {
-      widget.expense.name = name;
-      widget.expense.amount = amount;
-      widget.expense.startDate = _startDate;
-      widget.expense.frequency = _frequency;
-
-      await Expenses.save(widget.expense);
-    }
-
-    if (mounted) {
-      Navigator.pop(context);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
