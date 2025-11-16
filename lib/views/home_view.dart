@@ -100,7 +100,6 @@ class HomeView extends StatelessWidget {
                         color: AppColorsDark.textSecondary,
                       ),
                     ),
-                    SizedBox(height: AppTheme.spacingS),
                     Text(
                       Currency.format(totalShouldHave),
                       style: TextStyle(
@@ -109,11 +108,11 @@ class HomeView extends StatelessWidget {
                         color: AppColorsDark.textPrimary,
                       ),
                     ),
-                    SizedBox(height: AppTheme.spacingM),
+                    SizedBox(height: AppTheme.spacingL),
                     Text(
                       'Due This Week: ${Currency.format(dueThisWeek)}',
                       style: TextStyle(
-                        fontSize: AppTheme.fontSizeM,
+                        fontSize: AppTheme.fontSizeL,
                         color: AppColorsDark.textSecondary,
                       ),
                     ),

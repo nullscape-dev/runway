@@ -42,7 +42,7 @@ class ExpenseListItem extends StatelessWidget {
               ? AppColors.accentRed
               : AppColors.of(
                   context,
-                ).textSecondary, // Changed from Colors.black54
+                ).textTertiary, // Changed from Colors.black54
         ),
       ),
       onTap: onTap,
