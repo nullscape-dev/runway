@@ -43,6 +43,21 @@ class HomeView extends StatelessWidget {
           final today = DateUtil.today();
           final nextWeek = DateUtil.addWeeks(today, 1);
 
+          // Calculate minimum
+          double expenseFloor = double.infinity;
+          for (Expense expense0 in expenses) {
+            DateTime target = expense0
+                .findDueDate(DateUtil.today())
+                .add(Duration(days: 1));
+            double total = expenses.fold<double>(
+              0.0,
+              (sum, expense) => sum + expense.getAccruedAmount(target),
+            );
+            if (total < expenseFloor) {
+              expenseFloor = total;
+            }
+          }
+
           // Pre-calculate all values
           final expenseData = expenses.map((expense) {
             final nextDue = DateUtil.findNextDate(
@@ -67,19 +82,19 @@ class HomeView extends StatelessWidget {
           });
 
           // Calculate totals
-          final totalShouldHave = expenseData.fold<double>(
-            0.0,
-            (sum, data) => sum + (data['accrued'] as double),
-          );
+          final totalShouldHave =
+              expenseData.fold<double>(
+                0.0,
+                (sum, data) => sum + (data['accrued'] as double),
+              ) -
+              expenseFloor;
 
           final dueThisWeek = expenseData.fold<double>(0.0, (sum, data) {
             final nextDue = data['nextDue'] as DateTime;
             final expense = data['expense'] as Expense;
 
             // If expense is due within the next week
-            if (nextDue.isAfter(today) &&
-                (nextDue.isBefore(nextWeek) ||
-                    DateUtil.isSameDate(nextDue, nextWeek))) {
+            if (nextDue.isBefore(nextWeek)) {
               return sum + expense.amount;
             }
             return sum;

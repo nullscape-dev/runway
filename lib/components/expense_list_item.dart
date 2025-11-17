@@ -29,9 +29,7 @@ class ExpenseListItem extends StatelessWidget {
           ? Icon(Icons.warning, color: AppColors.accentRed)
           : Icon(Icons.attach_money, color: AppColors.accentTeal),
       title: Text(name.isEmpty ? '(Unnamed)' : name),
-      subtitle: Text(
-        '${Currency.format(accruedAmount)} / ${Currency.format(totalAmount)}',
-      ),
+      subtitle: Text(Currency.format(totalAmount)),
       trailing: Text(
         _getDueDateText(),
         style: TextStyle(

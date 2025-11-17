@@ -28,11 +28,12 @@ class Expense {
     return amount * t;
   }
 
+  DateTime findDueDate(DateTime from) {
+    return DateUtil.findNextDate(from, startDate, frequency);
+  }
+
   bool isDueToday() {
-    DateTime today = DateTime.now();
-    return DateUtil.isSameDate(
-      today,
-      DateUtil.findNextDate(today, startDate, frequency),
-    );
+    DateTime today = DateUtil.today();
+    return DateUtil.isSameDate(today, findDueDate(today));
   }
 }
