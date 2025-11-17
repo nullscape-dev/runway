@@ -3,7 +3,6 @@ import 'package:isar/isar.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
 import 'package:runway/style/app_colors.dart';
-import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/date_util.dart';
 

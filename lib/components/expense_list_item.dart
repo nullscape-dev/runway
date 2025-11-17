@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:runway/style/app_colors.dart';
-import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
 import 'package:runway/utils/date_util.dart';
