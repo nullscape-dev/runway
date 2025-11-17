@@ -7,6 +7,7 @@ import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
 import 'package:runway/utils/date_util.dart';
+import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
 class HomeView extends StatelessWidget {
@@ -18,6 +19,15 @@ class HomeView extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Runway'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsView()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
