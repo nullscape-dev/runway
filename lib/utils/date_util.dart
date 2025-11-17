@@ -53,6 +53,12 @@ sealed class DateUtil {
     Frequency freq,
   ) {
     switch (freq) {
+      case Frequency.daily:
+        return _findPreviousDate(
+          target,
+          start,
+          (target, count) => target.add(Duration(days: count)),
+        );
       case Frequency.weekly:
         return _findPreviousDate(target, start, addWeeks);
       case Frequency.monthly:
@@ -106,6 +112,8 @@ sealed class DateUtil {
   /// Gets the nexts date from the previous date.
   static DateTime getNextDateFromPrevious(DateTime previous, Frequency freq) {
     switch (freq) {
+      case Frequency.daily:
+        return previous.add(Duration(days: 1));
       case Frequency.weekly:
         return addWeeks(previous, 1);
       case Frequency.monthly:
@@ -116,4 +124,4 @@ sealed class DateUtil {
   }
 }
 
-enum Frequency { weekly, monthly, yearly }
+enum Frequency { daily, weekly, monthly, yearly }

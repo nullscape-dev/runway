@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Expenses.init();
+  await AppSettings.load();
   runApp(const MyApp());
 }
 
