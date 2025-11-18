@@ -15,7 +15,7 @@ class Expense {
   late Frequency frequency;
 
   /// Gets the accrued amount that should be available on the target date.
-  double getAccruedAmount(DateTime target) {
+  double getAccrued(DateTime target) {
     DateTime prev = DateUtil.findPreviousDate(target, startDate, frequency);
     DateTime next = DateUtil.getNextDateFromPrevious(prev, frequency);
     if (DateUtil.isSameDate(next, target)) {
@@ -26,6 +26,17 @@ class Expense {
     int elapsed = target.difference(prev).inDays;
     double t = elapsed / cycle;
     return amount * t;
+  }
+
+  /// Gets the accrued amount that should be available between start (inclusive) and end (exclusive) dates.
+  double getAccruedBetween(DateTime start, DateTime end) {
+    double amount = getAccrued(end.add(Duration(days: -1)));
+    DateTime due = findDueDate(start);
+    while (due.isBefore(end)) {
+      amount += this.amount;
+      due = findDueDate(due.add(Duration(days: 1)));
+    }
+    return amount;
   }
 
   DateTime findDueDate(DateTime from) {

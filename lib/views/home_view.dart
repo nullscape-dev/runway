@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
@@ -10,9 +11,14 @@ import 'package:runway/utils/date_util.dart';
 import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,11 +27,12 @@ class HomeView extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
-              Navigator.push(
+            onPressed: () async {
+              await Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SettingsView()),
               );
+              setState(() {});
             },
           ),
           IconButton(
@@ -51,7 +58,6 @@ class HomeView extends StatelessWidget {
 
           final expenses = snapshot.data!;
           final today = DateUtil.today();
-          final nextWeek = DateUtil.addWeeks(today, 1);
 
           // Calculate minimum
           double expenseFloor = double.infinity;
@@ -61,10 +67,26 @@ class HomeView extends StatelessWidget {
                 .add(Duration(days: 1));
             double total = expenses.fold<double>(
               0.0,
-              (sum, expense) => sum + expense.getAccruedAmount(target),
+              (sum, expense) => sum + expense.getAccrued(target),
             );
             if (total < expenseFloor) {
               expenseFloor = total;
+            }
+          }
+
+          // Calculate next paycheck.
+          DateTime paycheck = today;
+          if (AppSettings.payFrequency != Frequency.daily) {
+            paycheck = DateUtil.findNextDate(
+              today,
+              AppSettings.payStartDate,
+              AppSettings.payFrequency,
+            );
+            if (paycheck == today) {
+              paycheck = DateUtil.getNextDateFromPrevious(
+                paycheck,
+                AppSettings.payFrequency,
+              );
             }
           }
 
@@ -77,7 +99,9 @@ class HomeView extends StatelessWidget {
             );
             return {
               'expense': expense,
-              'accrued': expense.getAccruedAmount(today),
+              'accrued': AppSettings.payFrequency == Frequency.daily
+                  ? expense.getAccrued(today)
+                  : expense.getAccruedBetween(today, paycheck),
               'total': expense.amount,
               'isDueToday': expense.isDueToday(),
               'nextDue': nextDue,
@@ -99,12 +123,17 @@ class HomeView extends StatelessWidget {
               ) -
               expenseFloor;
 
-          final dueThisWeek = expenseData.fold<double>(0.0, (sum, data) {
+          String dur = "Paycheck";
+          if (AppSettings.payFrequency == Frequency.daily) {
+            paycheck = today.add(Duration(days: 7));
+            dur = "Week";
+          }
+          final dueThisPaycheck = expenseData.fold<double>(0.0, (sum, data) {
             final nextDue = data['nextDue'] as DateTime;
             final expense = data['expense'] as Expense;
 
-            // If expense is due within the next week
-            if (nextDue.isBefore(nextWeek)) {
+            // If expense is due this paycheck.
+            if (nextDue.isBefore(paycheck)) {
               return sum + expense.amount;
             }
             return sum;
@@ -126,16 +155,16 @@ class HomeView extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      Currency.format(totalShouldHave),
+                      Currency.formatInt(totalShouldHave.ceil()),
                       style: TextStyle(
-                        fontSize: AppTheme.fontSizeXXL,
+                        fontSize: AppTheme.fontSizeXXXL,
                         fontWeight: AppTheme.fontWeightBold,
                         color: AppColorsDark.textPrimary,
                       ),
                     ),
                     SizedBox(height: AppTheme.spacingL),
                     Text(
-                      'Due This Week: ${Currency.format(dueThisWeek)}',
+                      'Due This $dur: ${Currency.format(dueThisPaycheck)}',
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeL,
                         color: AppColorsDark.textSecondary,
