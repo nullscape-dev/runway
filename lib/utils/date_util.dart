@@ -59,6 +59,7 @@ sealed class DateUtil {
 enum Frequency {
   daily,
   weekly,
+  biWeekly,
   monthly,
   yearly;
 
@@ -69,6 +70,8 @@ enum Frequency {
         return date.add(Duration(days: count));
       case Frequency.weekly:
         return date.add(Duration(days: count * 7));
+      case Frequency.biWeekly:
+        return date.add(Duration(days: count * 14));
       case Frequency.monthly:
         return _addMonths(date, count);
       case Frequency.yearly:
