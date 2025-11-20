@@ -54,7 +54,7 @@ class ExpenseListItem extends StatelessWidget {
       return 'Today';
     } else if (nextDue == tomorrow) {
       return 'Tomorrow';
-    } else if (nextDue.isBefore(DateUtil.addWeeks(today, 1))) {
+    } else if (nextDue.isBefore(Frequency.weekly.step(today, 1))) {
       // Due this week - show day of week
       const days = [
         'Monday',

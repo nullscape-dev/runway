@@ -11,7 +11,7 @@ sealed class Paycheck {
         AppSettings.payFrequency,
       );
       return paycheck == date && !inclusive
-          ? DateUtil.getNextDateFromPrevious(paycheck, AppSettings.payFrequency)
+          ? AppSettings.payFrequency.once(paycheck)
           : paycheck;
     } else {
       return date.add(Duration(days: inclusive ? 0 : 1));

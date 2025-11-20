@@ -13,65 +13,11 @@ sealed class DateUtil {
     return a.day == b.day && a.month == b.month && a.year == b.year;
   }
 
-  /// Adds weeks to the date.
-  static DateTime addWeeks(DateTime date, int weeks) {
-    return date.add(Duration(days: weeks * 7));
-  }
-
-  /// Adds months to a date and returns the
-  /// last day of the previous month if overflown.
-  static DateTime addMonths(DateTime date, int months) {
-    DateTime result = DateTime(date.year, date.month + months, date.day);
-
-    // Handle month overflow
-    int expectedMonth = (date.month + months - 1) % 12 + 1;
-    if (expectedMonth <= 0) expectedMonth += 12;
-    if (result.month != expectedMonth) {
-      result = DateTime(result.year, result.month, 0);
-    }
-
-    return result;
-  }
-
-  /// Adds years to a date and returns the
-  /// last day of the previous month if overflown.
-  static DateTime addYears(DateTime date, int years) {
-    DateTime result = DateTime(date.year + years, date.month, date.day);
-
-    // Handle leap-year overflow
-    if (result.month != date.month) {
-      result = DateTime(result.year, result.month, 0);
-    }
-
-    return result;
-  }
-
   /// Gets the previous occurance of a date from the target.
   static DateTime findPreviousDate(
     DateTime target,
     DateTime start,
     Frequency freq,
-  ) {
-    switch (freq) {
-      case Frequency.daily:
-        return _findPreviousDate(
-          target,
-          start,
-          (target, count) => target.add(Duration(days: count)),
-        );
-      case Frequency.weekly:
-        return _findPreviousDate(target, start, addWeeks);
-      case Frequency.monthly:
-        return _findPreviousDate(target, start, addMonths);
-      case Frequency.yearly:
-        return _findPreviousDate(target, start, addYears);
-    }
-  }
-
-  static DateTime _findPreviousDate(
-    DateTime target,
-    DateTime start,
-    DateTime Function(DateTime, int) addSteps,
   ) {
     target = strip(target);
     start = strip(start);
@@ -82,7 +28,7 @@ sealed class DateUtil {
 
     while (true) {
       steps += direction;
-      DateTime next = addSteps(start, steps);
+      DateTime next = freq.step(start, steps);
 
       if (direction == 1) {
         // Going forward: stop when we pass target
@@ -106,22 +52,58 @@ sealed class DateUtil {
     DateTime start,
     Frequency freq,
   ) {
-    return getNextDateFromPrevious(findPreviousDate(target, start, freq), freq);
-  }
-
-  /// Gets the nexts date from the previous date.
-  static DateTime getNextDateFromPrevious(DateTime previous, Frequency freq) {
-    switch (freq) {
-      case Frequency.daily:
-        return previous.add(Duration(days: 1));
-      case Frequency.weekly:
-        return addWeeks(previous, 1);
-      case Frequency.monthly:
-        return addMonths(previous, 1);
-      case Frequency.yearly:
-        return addYears(previous, 1);
-    }
+    return freq.once(findPreviousDate(target, start, freq));
   }
 }
 
-enum Frequency { daily, weekly, monthly, yearly }
+enum Frequency {
+  daily,
+  weekly,
+  monthly,
+  yearly;
+
+  /// Steps `count` number of times.
+  DateTime step(DateTime date, int count) {
+    switch (this) {
+      case Frequency.daily:
+        return date.add(Duration(days: count));
+      case Frequency.weekly:
+        return date.add(Duration(days: count * 7));
+      case Frequency.monthly:
+        return _addMonths(date, count);
+      case Frequency.yearly:
+        return _addYears(date, count);
+    }
+  }
+
+  /// Steps once.
+  DateTime once(DateTime date) => step(date, 1);
+
+  /// Adds months to a date and returns the
+  /// last day of the previous month if overflown.
+  static DateTime _addMonths(DateTime date, int months) {
+    DateTime result = DateTime(date.year, date.month + months, date.day);
+
+    // Handle month overflow
+    int expectedMonth = (date.month + months - 1) % 12 + 1;
+    if (expectedMonth <= 0) expectedMonth += 12;
+    if (result.month != expectedMonth) {
+      result = DateTime(result.year, result.month, 0);
+    }
+
+    return result;
+  }
+
+  /// Adds years to a date and returns the
+  /// last day of the previous month if overflown.
+  static DateTime _addYears(DateTime date, int years) {
+    DateTime result = DateTime(date.year + years, date.month, date.day);
+
+    // Handle leap-year overflow
+    if (result.month != date.month) {
+      result = DateTime(result.year, result.month, 0);
+    }
+
+    return result;
+  }
+}

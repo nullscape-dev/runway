@@ -17,7 +17,7 @@ class Expense {
   /// Gets the accrued amount that should be available on the target date.
   double getAccrued(DateTime target) {
     DateTime prev = DateUtil.findPreviousDate(target, startDate, frequency);
-    DateTime next = DateUtil.getNextDateFromPrevious(prev, frequency);
+    DateTime next = frequency.once(prev);
     if (DateUtil.isSameDate(next, target)) {
       return amount;
     }
