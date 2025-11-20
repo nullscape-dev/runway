@@ -1,22 +1,26 @@
-import 'package:runway/utils/date_util.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 sealed class AppSettings {
   static final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
 
-  static late Frequency payFrequency;
-  static late DateTime payStartDate;
+  static late RecurringDate paySchedule;
 
   static Future<void> save() async {
-    await _prefs.setInt("payFrequency", payFrequency.index);
-    await _prefs.setInt("payStartDate", payStartDate.millisecondsSinceEpoch);
+    await _prefs.setInt("payFrequency", paySchedule.frequency.index);
+    await _prefs.setInt(
+      "payStartDate",
+      paySchedule.origin.millisecondsSinceEpoch,
+    );
   }
 
   static Future<void> load() async {
-    payFrequency = Frequency.values[await _prefs.getInt("payFrequency") ?? 0];
-    payStartDate = DateTime.fromMillisecondsSinceEpoch(
-      await _prefs.getInt("payStartDate") ??
-          DateUtil.today().millisecondsSinceEpoch,
-    );
+    paySchedule = RecurringDate()
+      ..frequency = Period.values[await _prefs.getInt("payFrequency") ?? 0]
+      ..origin = DateTime.fromMillisecondsSinceEpoch(
+        await _prefs.getInt("payStartDate") ??
+            DateTimeExt.today().millisecondsSinceEpoch,
+      );
   }
 }

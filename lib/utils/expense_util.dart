@@ -8,8 +8,8 @@ sealed class ExpenseUtil {
     // Find dates.
     Set<DateTime> targets = {};
     for (Expense expense in expenses) {
-      DateTime due = expense.findDueDate(start);
-      DateTime target = Paycheck.findAfter(due, inclusive: true);
+      DateTime due = expense.schedule.findAfterOrSame(start);
+      DateTime target = Paycheck.findAfterOrSame(due);
       targets.add(target);
     }
 

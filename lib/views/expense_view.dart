@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/date_util.dart';
 
 class ExpenseView extends StatefulWidget {
   final Expense expense;
@@ -18,8 +18,7 @@ class ExpenseView extends StatefulWidget {
 class _ExpenseViewState extends State<ExpenseView> {
   late TextEditingController _nameController;
   late TextEditingController _amountController;
-  late DateTime _startDate;
-  late Frequency _frequency;
+  late RecurringDate _schedule;
 
   @override
   void initState() {
@@ -29,8 +28,7 @@ class _ExpenseViewState extends State<ExpenseView> {
     _amountController = TextEditingController(
       text: widget.expense.amount > 0 ? widget.expense.amount.toString() : '',
     );
-    _startDate = widget.expense.startDate;
-    _frequency = widget.expense.frequency;
+    _schedule = widget.expense.schedule;
   }
 
   @override
@@ -60,8 +58,7 @@ class _ExpenseViewState extends State<ExpenseView> {
     // Update expense
     widget.expense.name = _nameController.text.trim();
     widget.expense.amount = amount;
-    widget.expense.startDate = _startDate;
-    widget.expense.frequency = _frequency;
+    widget.expense.schedule = _schedule;
 
     // Save to database
     await Expenses.save(widget.expense);
@@ -146,7 +143,7 @@ class _ExpenseViewState extends State<ExpenseView> {
             ListTile(
               title: const Text('Start Date'),
               subtitle: Text(
-                '${_startDate.month}/${_startDate.day}/${_startDate.year}',
+                '${_schedule.origin.month}/${_schedule.origin.day}/${_schedule.origin.year}',
               ),
               trailing: const Icon(Icons.calendar_today),
               shape: RoundedRectangleBorder(
@@ -156,25 +153,25 @@ class _ExpenseViewState extends State<ExpenseView> {
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: _startDate,
+                  initialDate: _schedule.origin,
                   firstDate: DateTime(2020),
                   lastDate: DateTime(2030),
                 );
                 if (picked != null) {
                   setState(() {
-                    _startDate = picked;
+                    _schedule.origin = picked;
                   });
                 }
               },
             ),
             const SizedBox(height: AppTheme.spacingM),
-            DropdownButtonFormField<Frequency>(
-              initialValue: _frequency,
+            DropdownButtonFormField<Period>(
+              initialValue: _schedule.frequency,
               decoration: const InputDecoration(
                 labelText: 'Frequency',
                 border: OutlineInputBorder(),
               ),
-              items: Frequency.values
+              items: Period.values
                   .map(
                     (freq) => DropdownMenuItem(
                       value: freq,
@@ -187,7 +184,7 @@ class _ExpenseViewState extends State<ExpenseView> {
               onChanged: (value) {
                 if (value != null) {
                   setState(() {
-                    _frequency = value;
+                    _schedule.frequency = value;
                   });
                 }
               },

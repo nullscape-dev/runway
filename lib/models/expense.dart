@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
-import 'package:runway/utils/date_util.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/recurring_date.dart';
 
 part 'expense.g.dart';
 
@@ -9,21 +10,18 @@ class Expense {
 
   late String name;
   late double amount;
-  late DateTime startDate;
-
-  @enumerated
-  late Frequency frequency;
+  late RecurringDate schedule;
 
   /// Gets the accrued amount that should be available on the target date.
-  double getAccrued(DateTime target) {
-    DateTime prev = DateUtil.findPreviousDate(target, startDate, frequency);
-    DateTime next = frequency.once(prev);
-    if (DateUtil.isSameDate(next, target)) {
+  double getAccrued(DateTime date) {
+    final prev = schedule.findBefore(date);
+    final next = schedule.findAfterOrSame(date);
+    if (next.isDate(date)) {
       return amount;
     }
 
     int cycle = next.difference(prev).inDays;
-    int elapsed = target.difference(prev).inDays;
+    int elapsed = date.difference(prev).inDays;
     double t = elapsed / cycle;
     return amount * t;
   }
@@ -36,21 +34,17 @@ class Expense {
   /// Gets the amount due between two dates.
   double getDueBetween(DateTime start, DateTime end) {
     double amount = 0;
-    DateTime due = findDueDate(start);
+    DateTime due = schedule.findAfterOrSame(start);
     while (due.isBefore(end)) {
       amount += this.amount;
-      due = findDueDate(due.add(Duration(days: 1)));
+      due = schedule.findAfter(due);
     }
 
     return amount;
   }
 
-  DateTime findDueDate(DateTime from) {
-    return DateUtil.findNextDate(from, startDate, frequency);
-  }
-
   bool isDueToday() {
-    DateTime today = DateUtil.today();
-    return DateUtil.isSameDate(today, findDueDate(today));
+    DateTime today = DateTimeExt.today();
+    return today.isDate(schedule.findAfterOrSame(today));
   }
 }

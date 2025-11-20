@@ -1,0 +1,22 @@
+import 'package:runway/models/recurring_date.dart';
+
+extension DateTimeExt on DateTime {
+  /// Strips the time parameters from the date.
+  DateTime getDate() {
+    return DateTime(year, month, day);
+  }
+
+  /// Gets whether this date is the same as the other.
+  bool isDate(DateTime other) {
+    return other.year == year && other.month == month && other.day == day;
+  }
+
+  DateTime step(Period freq, int count) {
+    return freq.step(this, count);
+  }
+
+  /// Gets a DateTime object for today without the time.
+  static DateTime today() {
+    return DateTime.now().getDate();
+  }
+}

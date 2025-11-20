@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/date_util.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -12,14 +12,12 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  late Frequency _payFrequency;
-  late DateTime _payStartDate;
+  late RecurringDate _paySchedule;
 
   @override
   void initState() {
     super.initState();
-    _payFrequency = AppSettings.payFrequency;
-    _payStartDate = AppSettings.payStartDate;
+    _paySchedule = AppSettings.paySchedule;
   }
 
   @override
@@ -31,8 +29,7 @@ class _SettingsViewState extends State<SettingsView> {
       onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) return;
 
-        AppSettings.payFrequency = _payFrequency;
-        AppSettings.payStartDate = _payStartDate;
+        AppSettings.paySchedule = _paySchedule;
         await AppSettings.save();
       },
       child: Scaffold(
@@ -54,15 +51,15 @@ class _SettingsViewState extends State<SettingsView> {
               SizedBox(height: AppTheme.spacingM),
 
               // Paycheck Frequency
-              DropdownButtonFormField<Frequency>(
-                initialValue: _payFrequency,
+              DropdownButtonFormField<Period>(
+                initialValue: _paySchedule.frequency,
                 decoration: InputDecoration(
                   labelText: 'Frequency',
                   border: OutlineInputBorder(
                     borderSide: BorderSide(color: colors.border),
                   ),
                 ),
-                items: Frequency.values
+                items: Period.values
                     .map(
                       (freq) => DropdownMenuItem(
                         value: freq,
@@ -75,7 +72,7 @@ class _SettingsViewState extends State<SettingsView> {
                 onChanged: (value) {
                   if (value != null) {
                     setState(() {
-                      _payFrequency = value;
+                      _paySchedule.frequency = value;
                     });
                   }
                 },
@@ -87,7 +84,7 @@ class _SettingsViewState extends State<SettingsView> {
               ListTile(
                 title: const Text('Date'),
                 subtitle: Text(
-                  '${_payStartDate.month}/${_payStartDate.day}/${_payStartDate.year}',
+                  '${_paySchedule.origin.month}/${_paySchedule.origin.day}/${_paySchedule.origin.year}',
                 ),
                 trailing: const Icon(Icons.calendar_today),
                 shape: RoundedRectangleBorder(
@@ -97,13 +94,13 @@ class _SettingsViewState extends State<SettingsView> {
                 onTap: () async {
                   final picked = await showDatePicker(
                     context: context,
-                    initialDate: _payStartDate,
+                    initialDate: _paySchedule.origin,
                     firstDate: DateTime(2020),
                     lastDate: DateTime(2030),
                   );
                   if (picked != null) {
                     setState(() {
-                      _payStartDate = picked;
+                      _paySchedule.origin = picked;
                     });
                   }
                 },

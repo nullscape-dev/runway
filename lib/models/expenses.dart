@@ -1,7 +1,8 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/utils/date_util.dart';
+import 'package:runway/models/recurring_date.dart';
 
 class Expenses {
   static final Expenses _instance = Expenses._();
@@ -20,11 +21,13 @@ class Expenses {
 
   /// Creates an expense with sensible defaults.
   static Expense create() {
+    RecurringDate schedule = RecurringDate()
+      ..origin = DateTimeExt.today()
+      ..frequency = Period.monthly;
     return Expense()
       ..name = ''
       ..amount = 0.0
-      ..startDate = DateUtil.today()
-      ..frequency = Frequency.monthly;
+      ..schedule = schedule;
   }
 
   /// Gets all expenses.

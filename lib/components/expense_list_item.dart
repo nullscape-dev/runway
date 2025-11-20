@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
-import 'package:runway/utils/date_util.dart';
 
 class ExpenseListItem extends StatelessWidget {
   final String name;
@@ -47,14 +48,14 @@ class ExpenseListItem extends StatelessWidget {
   }
 
   String _getDueDateText() {
-    final today = DateUtil.today();
+    final today = DateTimeExt.today();
     final tomorrow = today.add(const Duration(days: 1));
 
     if (nextDue == today) {
       return 'Today';
     } else if (nextDue == tomorrow) {
       return 'Tomorrow';
-    } else if (nextDue.isBefore(Frequency.weekly.step(today, 1))) {
+    } else if (nextDue.isBefore(Period.weekly.step(today, 1))) {
       // Due this week - show day of week
       const days = [
         'Monday',

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
+import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
-import 'package:runway/models/settings.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
-import 'package:runway/utils/date_util.dart';
 import 'package:runway/utils/expense_util.dart';
 import 'package:runway/utils/paycheck.dart';
 import 'package:runway/views/settings_view.dart';
@@ -59,7 +59,7 @@ class _HomeViewState extends State<HomeView> {
           }
 
           final expenses = snapshot.data!;
-          final today = DateUtil.today();
+          final today = DateTimeExt.today();
           final paycheck = Paycheck.get();
 
           // Calculate minimum
@@ -67,14 +67,10 @@ class _HomeViewState extends State<HomeView> {
 
           // Pre-calculate all values
           final expenseData = expenses.map((expense) {
-            final nextDue = DateUtil.findNextDate(
-              today,
-              expense.startDate,
-              expense.frequency,
-            );
+            final nextDue = expense.schedule.findAfterOrSame(today);
             return {
               'expense': expense,
-              'accrued': AppSettings.payFrequency == Frequency.daily
+              'accrued': Paycheck.isDaily()
                   ? expense.getAccrued(today)
                   : expense.getAccruedBetween(today, paycheck),
               'total': expense.amount,
@@ -100,8 +96,8 @@ class _HomeViewState extends State<HomeView> {
 
           DateTime dueBefore = paycheck;
           String dueBeforeNoun = "Paycheck";
-          if (AppSettings.payFrequency == Frequency.daily) {
-            dueBefore = today.add(Duration(days: 7));
+          if (Paycheck.isDaily()) {
+            dueBefore = today.step(Period.weekly, 1);
             dueBeforeNoun = "Week";
           }
           final dueBeforeAmount = expenseData.fold<double>(0.0, (sum, data) {

@@ -1,23 +1,20 @@
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/settings.dart';
-import 'package:runway/utils/date_util.dart';
 
 sealed class Paycheck {
+  static bool isDaily() => AppSettings.paySchedule.frequency == Period.daily;
+
   /// Finds the next paycheck after a date.
-  static DateTime findAfter(DateTime date, {bool inclusive = false}) {
-    if (AppSettings.payFrequency != Frequency.daily) {
-      final paycheck = DateUtil.findNextDate(
-        date,
-        AppSettings.payStartDate,
-        AppSettings.payFrequency,
-      );
-      return paycheck == date && !inclusive
-          ? AppSettings.payFrequency.once(paycheck)
-          : paycheck;
-    } else {
-      return date.add(Duration(days: inclusive ? 0 : 1));
-    }
+  static DateTime findAfter(DateTime date) {
+    return AppSettings.paySchedule.findAfter(date);
+  }
+
+  /// Finds the next paycheck after or on a date.
+  static DateTime findAfterOrSame(DateTime date) {
+    return AppSettings.paySchedule.findAfterOrSame(date);
   }
 
   /// Gets the next paycheck.
-  static DateTime get() => findAfter(DateUtil.today());
+  static DateTime get() => findAfter(DateTimeExt.today());
 }
