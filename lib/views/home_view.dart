@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/models/expense.dart';
