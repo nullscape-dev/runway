@@ -30,12 +30,18 @@ class Expense {
 
   /// Gets the accrued amount that should be available between start (inclusive) and end (exclusive) dates.
   double getAccruedBetween(DateTime start, DateTime end) {
-    double amount = getAccrued(end.add(Duration(days: -1)));
+    return getAccrued(end.add(Duration(days: -1))) + getDueBetween(start, end);
+  }
+
+  /// Gets the amount due between two dates.
+  double getDueBetween(DateTime start, DateTime end) {
+    double amount = 0;
     DateTime due = findDueDate(start);
     while (due.isBefore(end)) {
       amount += this.amount;
       due = findDueDate(due.add(Duration(days: 1)));
     }
+
     return amount;
   }
 

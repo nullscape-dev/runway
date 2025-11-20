@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/models/expense.dart';
@@ -8,6 +10,8 @@ import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
 import 'package:runway/utils/date_util.dart';
+import 'package:runway/utils/expense_util.dart';
+import 'package:runway/utils/paycheck.dart';
 import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
@@ -58,37 +62,10 @@ class _HomeViewState extends State<HomeView> {
 
           final expenses = snapshot.data!;
           final today = DateUtil.today();
+          final paycheck = Paycheck.get();
 
           // Calculate minimum
-          double expenseFloor = double.infinity;
-          for (Expense expense0 in expenses) {
-            DateTime target = expense0
-                .findDueDate(DateUtil.today())
-                .add(Duration(days: 1));
-            double total = expenses.fold<double>(
-              0.0,
-              (sum, expense) => sum + expense.getAccrued(target),
-            );
-            if (total < expenseFloor) {
-              expenseFloor = total;
-            }
-          }
-
-          // Calculate next paycheck.
-          DateTime paycheck = today;
-          if (AppSettings.payFrequency != Frequency.daily) {
-            paycheck = DateUtil.findNextDate(
-              today,
-              AppSettings.payStartDate,
-              AppSettings.payFrequency,
-            );
-            if (paycheck == today) {
-              paycheck = DateUtil.getNextDateFromPrevious(
-                paycheck,
-                AppSettings.payFrequency,
-              );
-            }
-          }
+          final expenseFloor = ExpenseUtil.floor(expenses, paycheck);
 
           // Pre-calculate all values
           final expenseData = expenses.map((expense) {
@@ -123,17 +100,18 @@ class _HomeViewState extends State<HomeView> {
               ) -
               expenseFloor;
 
-          String dur = "Paycheck";
+          DateTime dueBefore = paycheck;
+          String dueBeforeNoun = "Paycheck";
           if (AppSettings.payFrequency == Frequency.daily) {
-            paycheck = today.add(Duration(days: 7));
-            dur = "Week";
+            dueBefore = today.add(Duration(days: 7));
+            dueBeforeNoun = "Week";
           }
-          final dueThisPaycheck = expenseData.fold<double>(0.0, (sum, data) {
+          final dueBeforeAmount = expenseData.fold<double>(0.0, (sum, data) {
             final nextDue = data['nextDue'] as DateTime;
             final expense = data['expense'] as Expense;
 
             // If expense is due this paycheck.
-            if (nextDue.isBefore(paycheck)) {
+            if (nextDue.isBefore(dueBefore)) {
               return sum + expense.amount;
             }
             return sum;
@@ -164,7 +142,7 @@ class _HomeViewState extends State<HomeView> {
                     ),
                     SizedBox(height: AppTheme.spacingL),
                     Text(
-                      'Due This $dur: ${Currency.format(dueThisPaycheck)}',
+                      'Due This $dueBeforeNoun: ${Currency.format(dueBeforeAmount)}',
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeL,
                         color: AppColorsDark.textSecondary,

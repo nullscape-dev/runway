@@ -85,7 +85,7 @@ Expense _expenseDeserialize(
   object.amount = reader.readDouble(offsets[0]);
   object.frequency =
       _ExpensefrequencyValueEnumMap[reader.readByteOrNull(offsets[1])] ??
-          Frequency.weekly;
+          Frequency.daily;
   object.id = id;
   object.name = reader.readString(offsets[2]);
   object.startDate = reader.readDateTime(offsets[3]);
@@ -103,7 +103,7 @@ P _expenseDeserializeProp<P>(
       return (reader.readDouble(offset)) as P;
     case 1:
       return (_ExpensefrequencyValueEnumMap[reader.readByteOrNull(offset)] ??
-          Frequency.weekly) as P;
+          Frequency.daily) as P;
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
@@ -114,14 +114,16 @@ P _expenseDeserializeProp<P>(
 }
 
 const _ExpensefrequencyEnumValueMap = {
-  'weekly': 0,
-  'monthly': 1,
-  'yearly': 2,
+  'daily': 0,
+  'weekly': 1,
+  'monthly': 2,
+  'yearly': 3,
 };
 const _ExpensefrequencyValueEnumMap = {
-  0: Frequency.weekly,
-  1: Frequency.monthly,
-  2: Frequency.yearly,
+  0: Frequency.daily,
+  1: Frequency.weekly,
+  2: Frequency.monthly,
+  3: Frequency.yearly,
 };
 
 Id _expenseGetId(Expense object) {
