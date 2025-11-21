@@ -12,23 +12,31 @@ class Expense {
   late double amount;
   late RecurringDate schedule;
 
-  /// Gets the accrued amount that should be available on the target date.
-  double getAccrued(DateTime date) {
-    final prev = schedule.findBefore(date);
-    final next = schedule.findAfterOrSame(date);
-    if (next.isDate(date)) {
-      return amount;
-    }
+  double _getAccrued(DateTime date, bool includeDue) {
+    final prev = schedule.findBeforeOrSame(date);
+    final next = schedule.findAfter(date);
 
-    int cycle = next.difference(prev).inDays;
-    int elapsed = date.difference(prev).inDays;
-    double t = elapsed / cycle;
-    return amount * t;
+    if (prev.isDate(date) && includeDue) {
+      return amount;
+    } else {
+      int cycle = next.difference(prev).inDays;
+      int elapsed = date.difference(prev).inDays;
+      double t = elapsed / cycle;
+      return amount * t;
+    }
   }
+
+  /// Gets the accrued amount that should be available on the target date.
+  double getAccrued(DateTime date) => _getAccrued(date, true);
 
   /// Gets the accrued amount that should be available between start (inclusive) and end (exclusive) dates.
   double getAccruedBetween(DateTime start, DateTime end) {
-    return getAccrued(end.add(Duration(days: -1))) + getDueBetween(start, end);
+    if (start.isDate(end)) {
+      return getAccrued(start);
+    }
+    final accrued = _getAccrued(end.step(Period.daily, -1), false);
+    final due = getDueBetween(start, end);
+    return accrued + due;
   }
 
   /// Gets the amount due between two dates.

@@ -3,6 +3,8 @@ import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/settings.dart';
 
 sealed class Paycheck {
+  static RecurringDate get schedule => AppSettings.paySchedule;
+
   static bool isDaily() => AppSettings.paySchedule.frequency == Period.daily;
 
   /// Finds the next paycheck after a date.
@@ -15,6 +17,11 @@ sealed class Paycheck {
     return AppSettings.paySchedule.findAfterOrSame(date);
   }
 
+  /// Gets the current paycheck.
+  static DateTime current() {
+    return AppSettings.paySchedule.findBeforeOrSame(DateTimeExt.today());
+  }
+
   /// Gets the next paycheck.
-  static DateTime get() => findAfter(DateTimeExt.today());
+  static DateTime next() => findAfter(DateTimeExt.today());
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
 import 'package:runway/models/recurring_date.dart';
@@ -8,7 +9,6 @@ import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/currency.dart';
-import 'package:runway/utils/expense_util.dart';
 import 'package:runway/utils/paycheck.dart';
 import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
@@ -60,10 +60,7 @@ class _HomeViewState extends State<HomeView> {
 
           final expenses = snapshot.data!;
           final today = DateTimeExt.today();
-          final paycheck = Paycheck.get();
-
-          // Calculate minimum
-          final expenseFloor = ExpenseUtil.floor(expenses, paycheck);
+          final paycheck = Paycheck.findAfter(today);
 
           // Pre-calculate all values
           final expenseData = expenses.map((expense) {
@@ -92,7 +89,7 @@ class _HomeViewState extends State<HomeView> {
                 0.0,
                 (sum, data) => sum + (data['accrued'] as double),
               ) -
-              expenseFloor;
+              expenses.calculateFloor(today);
 
           DateTime dueBefore = paycheck;
           String dueBeforeNoun = "Paycheck";
