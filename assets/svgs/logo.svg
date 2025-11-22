@@ -1,0 +1,21 @@
+<svg width="1024" height="1024" viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- <rect x="-60", y="-60" width="120" height="120" fill="#6C5CE0" /> -->
+  <g id="base">
+    <path d="
+      M-8 40
+      L-10 8
+      L-34 26
+      L-32 6
+      L-10 -16
+      L-8 -28
+      Q-6 -36 0 -40
+      Q6 -36 8 -28
+      L10 -16
+      L32 6
+      L34 26
+      L10 8
+      L8 40
+      "
+    fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5" />
+  </g>
+</svg>
