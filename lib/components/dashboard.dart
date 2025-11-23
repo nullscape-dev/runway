@@ -6,8 +6,9 @@ import 'package:runway/utils/currency.dart';
 
 class Dashboard extends StatelessWidget {
   final Snapshot snapshot;
+  final String duePhrase;
 
-  const Dashboard({super.key, required this.snapshot});
+  const Dashboard({super.key, required this.snapshot, required this.duePhrase});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingL),
         Text(
-          'Due This Paycheck: ${Currency.format(snapshot.totalDue)}',
+          'Due $duePhrase: ${Currency.format(snapshot.totalDue)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,

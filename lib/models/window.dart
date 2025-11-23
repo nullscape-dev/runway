@@ -2,9 +2,13 @@ import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/utils/paycheck.dart';
 
 enum Window {
-  current,
-  nextPaycheck,
-  thisMonth;
+  current('This Paycheck'),
+  nextPaycheck('Next Paycheck'),
+  thisMonth('This Month');
+
+  final String duePhrase;
+
+  const Window(this.duePhrase);
 
   ({DateTime start, DateTime end}) getDates() {
     DateTime today = DateTime.now().getDate();

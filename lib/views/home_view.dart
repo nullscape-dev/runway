@@ -73,7 +73,10 @@ class _HomeViewState extends State<HomeView> {
                 color: AppColors.accentTeal,
                 child: Column(
                   children: [
-                    Dashboard(snapshot: expenses),
+                    Dashboard(
+                      snapshot: expenses,
+                      duePhrase: selectedWindow.duePhrase,
+                    ),
                     SizedBox(height: AppTheme.spacingXXL),
                     WindowPills(
                       initialValue: Window.current,
