@@ -5,7 +5,7 @@ import 'package:runway/models/settings.dart';
 sealed class Paycheck {
   static RecurringDate get schedule => AppSettings.paySchedule;
 
-  static bool isDaily() => AppSettings.paySchedule.frequency == Period.daily;
+  static bool isDaily() => AppSettings.paySchedule.period == Period.daily;
 
   /// Finds the next paycheck after a date.
   static DateTime findAfter(DateTime date) {

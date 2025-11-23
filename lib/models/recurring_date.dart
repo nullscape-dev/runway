@@ -7,7 +7,7 @@ part 'recurring_date.g.dart';
 class RecurringDate {
   late DateTime origin;
   @enumerated
-  late Period frequency;
+  late Period period;
 
   DateTime _find(DateTime date, bool before, bool inclusive) {
     final origin = this.origin.getDate();
@@ -21,7 +21,7 @@ class RecurringDate {
     final direction = candidate.isBefore(date) ? 1 : -1;
 
     while (true) {
-      final next = frequency.step(origin, steps);
+      final next = period.step(origin, steps);
       if (next.isDate(date)) {
         return next;
       }

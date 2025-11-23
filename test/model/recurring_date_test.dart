@@ -6,7 +6,7 @@ void main() {
     test('findBeforeOrSame when date matches occurrence', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 15)); // Returns the occurrence itself
@@ -15,7 +15,7 @@ void main() {
     test('findBefore when date matches occurrence', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBefore(DateTime(2024, 11, 15));
       expect(
@@ -27,7 +27,7 @@ void main() {
     test('findAfterOrSame when date matches occurrence', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfterOrSame(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 15)); // Returns the occurrence itself
@@ -36,7 +36,7 @@ void main() {
     test('findAfter when date matches occurrence', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfter(DateTime(2024, 11, 15));
       expect(
@@ -50,7 +50,7 @@ void main() {
     test('findBeforeOrSame finds occurrence before date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 16));
       expect(result, DateTime(2024, 11, 15));
@@ -59,7 +59,7 @@ void main() {
     test('findBefore finds occurrence before date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBefore(DateTime(2024, 11, 16));
       expect(result, DateTime(2024, 11, 15));
@@ -68,7 +68,7 @@ void main() {
     test('findAfterOrSame finds occurrence after date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfterOrSame(DateTime(2024, 11, 16));
       expect(result, DateTime(2024, 11, 22));
@@ -77,7 +77,7 @@ void main() {
     test('findAfter finds occurrence after date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfter(DateTime(2024, 11, 16));
       expect(result, DateTime(2024, 11, 22));
@@ -88,7 +88,7 @@ void main() {
     test('findBeforeOrSame when date before origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 5));
       expect(result, DateTime(2024, 11, 1));
@@ -97,7 +97,7 @@ void main() {
     test('findBefore when date before origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBefore(DateTime(2024, 11, 5));
       expect(result, DateTime(2024, 11, 1));
@@ -106,7 +106,7 @@ void main() {
     test('findAfterOrSame when date before origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfterOrSame(DateTime(2024, 11, 5));
       expect(result, DateTime(2024, 11, 8));
@@ -115,7 +115,7 @@ void main() {
     test('findAfter when date before origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfter(DateTime(2024, 11, 5));
       expect(result, DateTime(2024, 11, 8));
@@ -126,7 +126,7 @@ void main() {
     test('findBeforeOrSame when date equals origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 15));
@@ -135,7 +135,7 @@ void main() {
     test('findBefore when date equals origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBefore(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 8));
@@ -144,7 +144,7 @@ void main() {
     test('findAfterOrSame when date equals origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfterOrSame(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 15));
@@ -153,7 +153,7 @@ void main() {
     test('findAfter when date equals origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 15)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findAfter(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 22));
@@ -164,7 +164,7 @@ void main() {
     test('handles distant past origin', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2020, 1, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 18));
       expect(result.year, 2024);
@@ -179,7 +179,7 @@ void main() {
     test('handles distant future date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2030, 6, 15));
       expect(result.year, 2030);
@@ -192,7 +192,7 @@ void main() {
     test('strips time from date date', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       // date has time component
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 15, 14, 30));
@@ -204,7 +204,7 @@ void main() {
       final recurring = RecurringDate()
         ..origin =
             DateTime(2024, 11, 1, 10, 0) // Origin has time
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final result = recurring.findBeforeOrSame(DateTime(2024, 11, 15));
       expect(result, DateTime(2024, 11, 15)); // Time should be stripped
@@ -215,7 +215,7 @@ void main() {
     test('findBefore always returns date before findBeforeOrSame', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final date = DateTime(2024, 11, 15);
       final beforeOrSame = recurring.findBeforeOrSame(date);
@@ -230,7 +230,7 @@ void main() {
     test('findAfter always returns date after findAfterOrSame', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final date = DateTime(2024, 11, 15);
       final afterOrSame = recurring.findAfterOrSame(date);
@@ -245,7 +245,7 @@ void main() {
     test('findBefore and findAfter are never equal', () {
       final recurring = RecurringDate()
         ..origin = DateTime(2024, 11, 1)
-        ..frequency = Period.weekly;
+        ..period = Period.weekly;
 
       final date = DateTime(2024, 11, 15);
       final before = recurring.findBefore(date);

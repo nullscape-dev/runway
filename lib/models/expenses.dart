@@ -23,7 +23,7 @@ class Expenses {
   static Expense create() {
     RecurringDate schedule = RecurringDate()
       ..origin = DateTimeExt.today()
-      ..frequency = Period.monthly;
+      ..period = Period.monthly;
     return Expense()
       ..name = ''
       ..amount = 0.0

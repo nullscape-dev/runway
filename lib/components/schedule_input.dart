@@ -15,7 +15,7 @@ class ScheduleInput extends StatelessWidget {
 
   Widget _buildPeriodInput(BuildContext context) {
     return DropdownButtonFormField<Period>(
-      initialValue: value.frequency,
+      initialValue: value.period,
       decoration: AppTheme.buildInputDecoration(
         context,
         labelText: 'Period',
@@ -34,7 +34,7 @@ class ScheduleInput extends StatelessWidget {
           .toList(),
       onChanged: (value) {
         if (value != null) {
-          this.value.frequency = value;
+          this.value.period = value;
           onChanged(this.value);
         }
       },

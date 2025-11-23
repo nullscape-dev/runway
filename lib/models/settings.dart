@@ -8,7 +8,7 @@ sealed class AppSettings {
   static late RecurringDate paySchedule;
 
   static Future<void> save() async {
-    await _prefs.setInt("payFrequency", paySchedule.frequency.index);
+    await _prefs.setInt("payFrequency", paySchedule.period.index);
     await _prefs.setInt(
       "payStartDate",
       paySchedule.origin.millisecondsSinceEpoch,
@@ -17,7 +17,7 @@ sealed class AppSettings {
 
   static Future<void> load() async {
     paySchedule = RecurringDate()
-      ..frequency = Period.values[await _prefs.getInt("payFrequency") ?? 0]
+      ..period = Period.values[await _prefs.getInt("payFrequency") ?? 0]
       ..origin = DateTime.fromMillisecondsSinceEpoch(
         await _prefs.getInt("payStartDate") ??
             DateTimeExt.today().millisecondsSinceEpoch,
