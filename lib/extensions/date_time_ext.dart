@@ -15,6 +15,14 @@ extension DateTimeExt on DateTime {
     return freq.step(this, count);
   }
 
+  DateTime tomorrow() {
+    return Period.daily.step(this, 1);
+  }
+
+  DateTime yesterday() {
+    return Period.daily.step(this, -1);
+  }
+
   /// Gets a DateTime object for today without the time.
   static DateTime today() {
     return DateTime.now().getDate();
