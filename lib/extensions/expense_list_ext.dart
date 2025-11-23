@@ -2,43 +2,12 @@ import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/snapshot.dart';
+import 'package:runway/models/window.dart';
 import 'package:runway/utils/paycheck.dart';
 
 extension ExpenseListExt on List<Expense> {
-  double getAccrued(DateTime date) {
-    return fold<double>(0, (sum, expense) => sum + expense.getAccrued(date));
-  }
-
-  double getDueBetween(DateTime start, DateTime end) {
-    return fold<double>(
-      0,
-      (sum, expense) => sum + expense.getDueBetween(start, end),
-    );
-  }
-
-  double calculateFloor(DateTime today) {
-    if (isEmpty) return 0;
-
-    double minreq = double.infinity;
-    for (final expense in this) {
-      final due = expense.schedule.findAfterOrSame(today).yesterday();
-      final paycheck = Paycheck.findAfter(due);
-
-      double req = fold<double>(
-        0,
-        (sum, e) => e.getAccrued(paycheck.yesterday(), includeDue: false),
-      );
-
-      if (req < minreq) {
-        minreq = req;
-      }
-    }
-
-    return minreq;
-  }
-
   /// Gets a snapshot of all expenses between start (inclusive) and end (exclusive).
-  Snapshot snapshot(DateTime start, DateTime end) {
+  Snapshot snapshot(DateTime start, DateTime end, {filterExpenses = false}) {
     if (isEmpty) {
       return Snapshot.empty(start: start, end: end);
     }
@@ -61,6 +30,12 @@ extension ExpenseListExt on List<Expense> {
         floor = accruedEop;
         floorDate = target;
       }
+    }
+
+    if (filterExpenses) {
+      expenses = expenses
+          .where((es) => es.nextDue.isBetween(start, end))
+          .toList();
     }
 
     return Snapshot(
@@ -98,5 +73,10 @@ extension ExpenseListExt on List<Expense> {
     // Sort by due date.
     expenses.sort((a, b) => a.nextDue.compareTo(b.nextDue));
     return expenses;
+  }
+
+  Snapshot snapshotWindow(Window window, {filterExpenses = false}) {
+    final dates = window.getDates();
+    return snapshot(dates.start, dates.end, filterExpenses: filterExpenses);
   }
 }

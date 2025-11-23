@@ -11,6 +11,11 @@ extension DateTimeExt on DateTime {
     return other.year == year && other.month == month && other.day == day;
   }
 
+  /// Gets whether this dates is between start (inclusive) or end (exclusive).
+  bool isBetween(DateTime start, DateTime end) {
+    return (isAfter(start) || isDate(start)) && isBefore(end);
+  }
+
   DateTime step(Period freq, int count) {
     return freq.step(this, count);
   }

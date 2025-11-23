@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
-import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
+import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/paycheck.dart';
 import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
@@ -19,6 +19,8 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  Window selectedWindow = Window.current;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,17 +58,32 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final today = DateTimeExt.today();
-          final paycheck = Paycheck.findAfter(today);
-          final expenses = snapshot.data!.snapshot(today, paycheck);
+          final expenses = snapshot.data!.snapshotWindow(
+            selectedWindow,
+            filterExpenses: selectedWindow != Window.current,
+          );
 
           return Column(
             children: [
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(AppTheme.spacingXL),
+                padding: EdgeInsets.all(
+                  AppTheme.spacingXL,
+                ).copyWith(bottom: AppTheme.spacingM),
                 color: AppColors.accentTeal,
-                child: Dashboard(snapshot: expenses),
+                child: Column(
+                  children: [
+                    Dashboard(snapshot: expenses),
+                    SizedBox(height: AppTheme.spacingXXL),
+                    WindowPills(
+                      initialValue: Window.current,
+                      value: selectedWindow,
+                      onChanged: (window) => setState(() {
+                        selectedWindow = window;
+                      }),
+                    ),
+                  ],
+                ),
               ),
 
               // Expense list
