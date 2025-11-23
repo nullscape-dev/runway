@@ -44,7 +44,7 @@ class WindowPills extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
-          border: Border.all(color: Colors.white, width: 1),
+          border: Border.all(color: Colors.white, width: 1.4),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
