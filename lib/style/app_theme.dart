@@ -27,6 +27,39 @@ sealed class AppTheme {
   static const FontWeight fontWeightMedium = FontWeight.w500;
   static const FontWeight fontWeightBold = FontWeight.w700;
 
+  static InputDecoration buildInputDecoration(
+    BuildContext context, {
+    required String labelText,
+    Widget? prefixIcon,
+  }) {
+    return InputDecoration(
+      labelText: labelText,
+      labelStyle: TextStyle(
+        color: AppColors.of(context).textSecondary, // Softer label color
+      ),
+      // Remove the border by default (or use minimal styling)
+      border: const UnderlineInputBorder(),
+      focusedBorder: UnderlineInputBorder(
+        borderSide: BorderSide(
+          // Use your brand color when the field is active
+          color: AppColors.of(context).primary,
+          width: 2.0,
+        ),
+      ),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(
+          color: AppColors.of(
+            context,
+          ).secondary.withValues(alpha: 0.5), // Light, subtle line
+        ),
+      ),
+      prefixIcon: prefixIcon,
+      contentPadding: const EdgeInsets.only(
+        bottom: 12,
+      ), // Adjust padding for line style
+    );
+  }
+
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,

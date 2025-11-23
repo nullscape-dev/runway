@@ -13,7 +13,6 @@ class AppColors {
   final Color primary;
   final Color secondary;
   final Color tertiary;
-  final Color border;
 
   // Text Colors
   Color get textPrimary => primary;
@@ -26,7 +25,6 @@ class AppColors {
     this.primary,
     this.secondary,
     this.tertiary,
-    this.border,
   );
 
   static AppColors of(BuildContext context) {
@@ -39,7 +37,6 @@ class AppColors {
           AppColorsDark.primary,
           AppColorsDark.secondary,
           AppColorsDark.tertiary,
-          AppColorsDark.border,
         );
 
       case Brightness.light:
@@ -49,7 +46,6 @@ class AppColors {
           AppColorsLight.primary,
           AppColorsLight.secondary,
           AppColorsLight.tertiary,
-          AppColorsLight.border,
         );
     }
   }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
+import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
 class ExpenseView extends StatefulWidget {
@@ -38,21 +40,21 @@ class _ExpenseViewState extends State<ExpenseView> {
     super.dispose();
   }
 
-  Future<void> _saveExpense() async {
+  Future<({bool valid, String message})> _saveExpense() async {
     // Validate
     if (_nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please enter a name')));
-      return;
+      return (
+        valid: widget.expense.id == Isar.autoIncrement,
+        message: 'Please enter a valid name.',
+      );
     }
 
     final amount = double.tryParse(_amountController.text);
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount')),
+      return (
+        valid: widget.expense.id == Isar.autoIncrement,
+        message: 'Please enter a valid amount',
       );
-      return;
     }
 
     // Update expense
@@ -62,11 +64,7 @@ class _ExpenseViewState extends State<ExpenseView> {
 
     // Save to database
     await Expenses.save(widget.expense);
-
-    // Go back
-    if (mounted) {
-      Navigator.pop(context);
-    }
+    return (valid: true, message: 'Saved your expense.');
   }
 
   Future<void> _deleteExpense() async {
@@ -107,100 +105,95 @@ class _ExpenseViewState extends State<ExpenseView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.expense.name.isEmpty ? 'New Expense' : widget.expense.name,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+
+        final result = await _saveExpense();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result.message,
+                style: TextStyle(color: AppColorsDark.primary),
+              ),
+              backgroundColor: result.valid
+                  ? AppColors.positive
+                  : AppColors.negative,
+              duration: Duration(milliseconds: result.valid ? 1500 : 2000),
+            ),
+          );
+
+          if (result.valid) {
+            Navigator.pop(context);
+          }
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.expense.name.isEmpty ? 'New Expense' : widget.expense.name,
+          ),
         ),
-        actions: [
-          IconButton(icon: const Icon(Icons.delete), onPressed: _deleteExpense),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(AppTheme.spacingM),
-        child: Column(
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Expense Name',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: AppTheme.spacingM),
-            TextField(
-              controller: _amountController,
-              decoration: const InputDecoration(
-                labelText: 'Amount',
-                border: OutlineInputBorder(),
-                prefixText: '\$',
-              ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spacingM),
-            ListTile(
-              title: const Text('Start Date'),
-              subtitle: Text(
-                '${_schedule.origin.month}/${_schedule.origin.day}/${_schedule.origin.year}',
-              ),
-              trailing: const Icon(Icons.calendar_today),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-                side: BorderSide(color: AppColors.of(context).primary),
-              ),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _schedule.origin,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null) {
-                  setState(() {
-                    _schedule.origin = picked;
-                  });
-                }
-              },
-            ),
-            const SizedBox(height: AppTheme.spacingM),
-            DropdownButtonFormField<Period>(
-              initialValue: _schedule.frequency,
-              decoration: const InputDecoration(
-                labelText: 'Frequency',
-                border: OutlineInputBorder(),
-              ),
-              items: Period.values
-                  .map(
-                    (freq) => DropdownMenuItem(
-                      value: freq,
-                      child: Text(
-                        freq.name[0].toUpperCase() + freq.name.substring(1),
-                      ),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _schedule.frequency = value;
-                  });
-                }
-              },
-            ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppTheme.spacingM),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _saveExpense,
-                  child: const Text('Save'),
+        body: Padding(
+          padding: const EdgeInsets.all(AppTheme.spacingM),
+          child: Column(
+            children: [
+              TextField(
+                controller: _nameController,
+                decoration: AppTheme.buildInputDecoration(
+                  context,
+                  labelText: 'Expense Name',
+                  prefixIcon: Icon(
+                    Icons.wallet,
+                    color: AppColors.of(context).textSecondary,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppTheme.spacingM),
+              TextField(
+                controller: _amountController,
+                decoration: AppTheme.buildInputDecoration(
+                  context,
+                  labelText: 'Amount',
+                  prefixIcon: Icon(
+                    Icons.attach_money,
+                    color: AppColors.of(context).textSecondary,
+                  ),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacingM),
+              ScheduleInput(
+                value: _schedule,
+                onChanged: (value) => setState(() {
+                  _schedule = value;
+                }),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppTheme.spacingM),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _deleteExpense,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(
+                        AppColors.negative,
+                      ),
+                    ),
+                    child: const Text(
+                      'Delete',
+                      style: TextStyle(color: AppColorsDark.textPrimary),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
