@@ -71,7 +71,17 @@ class _HomeViewState extends State<HomeView> {
                 padding: EdgeInsets.all(
                   AppTheme.spacingXXL,
                 ).copyWith(bottom: AppTheme.spacingM),
-                color: AppColors.accentTeal,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color.fromARGB(255, 82, 115, 255),
+                      AppColors.positive,
+                    ],
+                    begin: AlignmentGeometry.topCenter,
+                    end: AlignmentGeometry.bottomCenter,
+                    stops: [0.0, 0.7],
+                  ),
+                ),
                 child: Column(
                   children: [
                     Dashboard(

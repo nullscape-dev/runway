@@ -27,8 +27,11 @@ class ExpenseListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: isDueToday
-          ? Icon(Icons.warning, color: AppColors.accentRed)
-          : Icon(Icons.attach_money, color: AppColors.accentTeal),
+          ? Icon(Icons.schedule, color: AppColors.negative)
+          : Icon(
+              Icons.attach_money,
+              color: AppColors.of(context).textSecondary,
+            ),
       title: Text(name.isEmpty ? '(Unnamed)' : name),
       subtitle: Text(Currency.format(totalAmount)),
       trailing: Text(
@@ -37,10 +40,8 @@ class ExpenseListItem extends StatelessWidget {
           fontSize: AppTheme.fontSizeM,
           fontWeight: FontWeight.bold,
           color: isDueToday
-              ? AppColors.accentRed
-              : AppColors.of(
-                  context,
-                ).textTertiary, // Changed from Colors.black54
+              ? AppColors.negative
+              : AppColors.of(context).textTertiary,
         ),
       ),
       onTap: onTap,

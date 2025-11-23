@@ -4,8 +4,8 @@ import 'package:runway/style/app_colors_light.dart';
 
 class AppColors {
   // Accent colors
-  static final Color accentTeal = Color.fromARGB(255, 108, 92, 224);
-  static final Color accentRed = Color.fromARGB(255, 207, 79, 109);
+  static final Color positive = Color.fromARGB(255, 108, 92, 224);
+  static final Color negative = Color.fromARGB(255, 207, 79, 109);
 
   // Colors
   final Color background;

@@ -36,7 +36,7 @@ sealed class AppTheme {
         primary: AppColorsDark.primary,
         secondary: AppColorsDark.secondary,
         surface: AppColorsDark.surface,
-        error: AppColors.accentRed,
+        error: AppColors.negative,
       ),
       scaffoldBackgroundColor: AppColorsDark.background,
       appBarTheme: const AppBarTheme(
@@ -59,7 +59,7 @@ sealed class AppTheme {
         primary: AppColorsLight.primary,
         secondary: AppColorsLight.secondary,
         surface: AppColorsLight.surface,
-        error: AppColors.accentRed,
+        error: AppColors.negative,
       ),
       scaffoldBackgroundColor: AppColorsLight.background,
       appBarTheme: const AppBarTheme(

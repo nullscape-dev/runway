@@ -86,7 +86,7 @@ class _ExpenseViewState extends State<ExpenseView> {
               onPressed: () => Navigator.pop(context, true),
               child: Text(
                 'Delete',
-                style: TextStyle(color: AppColors.accentRed),
+                style: TextStyle(color: AppColors.negative),
               ),
             ),
           ],
