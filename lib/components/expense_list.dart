@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/expense.dart';
+import 'package:runway/models/expenses.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/expense_view.dart';
 
 class ExpenseList extends StatelessWidget {
@@ -10,22 +14,30 @@ class ExpenseList extends StatelessWidget {
 
   const ExpenseList({super.key, required this.snapshot});
 
-  @override
-  Widget build(BuildContext context) {
-    return snapshot.expenses.isEmpty
-        ? _buildEmpty(context)
-        : _buildList(context);
-  }
-
   Widget _buildEmpty(BuildContext context) {
-    return Center(
-      child: Text(
-        'No expenses yet.\nTap + to add one.',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 16,
-          color: AppColors.of(context).textSecondary,
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(AppTheme.spacingL),
+      child: Column(
+        children: [
+          Text(
+            'Ready for peace of mind?',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: AppTheme.fontSizeXL),
+          ),
+          const SizedBox(height: AppTheme.spacingS),
+          ElevatedButton(
+            onPressed: () => _editExpense(context, Expenses.create()),
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.all<Color>(
+                AppColors.positive,
+              ),
+            ),
+            child: const Text(
+              'Add an Expense',
+              style: TextStyle(color: AppColorsDark.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -43,16 +55,23 @@ class ExpenseList extends StatelessWidget {
           totalAmount: es.expense.amount,
           isDueToday: es.nextDue.isDate(today),
           nextDue: es.nextDue,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ExpenseView(expense: es.expense),
-              ),
-            );
-          },
+          onTap: () => _editExpense(context, es.expense),
         );
       },
     );
+  }
+
+  void _editExpense(BuildContext context, Expense expense) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ExpenseView(expense: expense)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return snapshot.expenses.isEmpty
+        ? _buildEmpty(context)
+        : _buildList(context);
   }
 }
