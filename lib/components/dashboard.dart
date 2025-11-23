@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:runway/models/snapshot.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/currency.dart';
+
+class Dashboard extends StatelessWidget {
+  final Snapshot snapshot;
+
+  const Dashboard({super.key, required this.snapshot});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          'Required Balance',
+          style: TextStyle(
+            fontSize: AppTheme.fontSizeL,
+            color: AppColorsDark.textSecondary,
+          ),
+        ),
+        Text(
+          Currency.formatInt(snapshot.requiredBalance.ceil()),
+          style: TextStyle(
+            fontSize: AppTheme.fontSizeXXXL,
+            fontWeight: AppTheme.fontWeightBold,
+            color: AppColorsDark.textPrimary,
+          ),
+        ),
+        SizedBox(height: AppTheme.spacingL),
+        Text(
+          'Due This Paycheck: ${Currency.format(snapshot.totalDue)}',
+          style: TextStyle(
+            fontSize: AppTheme.fontSizeL,
+            color: AppColorsDark.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
