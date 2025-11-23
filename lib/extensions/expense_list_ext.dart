@@ -38,7 +38,7 @@ extension ExpenseListExt on List<Expense> {
           .toList();
     }
 
-    return Snapshot(
+    Snapshot snap = Snapshot(
       expenses: expenses,
       start: start,
       end: end,
@@ -47,6 +47,7 @@ extension ExpenseListExt on List<Expense> {
       floor: floor,
       floorDate: floorDate,
     );
+    return snap;
   }
 
   List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start, DateTime end) {
@@ -78,5 +79,10 @@ extension ExpenseListExt on List<Expense> {
   Snapshot snapshotWindow(Window window, {filterExpenses = false}) {
     final dates = window.getDates();
     return snapshot(dates.start, dates.end, filterExpenses: filterExpenses);
+  }
+
+  double getRequiredIncome(Snapshot s0, DateTime next) {
+    Snapshot s1 = snapshot(s0.end, next);
+    return s1.requiredBalance - (s0.totalAccrued - s0.floor);
   }
 }

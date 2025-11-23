@@ -6,9 +6,15 @@ import 'package:runway/utils/currency.dart';
 
 class Dashboard extends StatelessWidget {
   final Snapshot snapshot;
+  final double requiredIncome;
   final String duePhrase;
 
-  const Dashboard({super.key, required this.snapshot, required this.duePhrase});
+  const Dashboard({
+    super.key,
+    required this.snapshot,
+    required this.requiredIncome,
+    required this.duePhrase,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +27,7 @@ class Dashboard extends StatelessWidget {
             color: AppColorsDark.textSecondary,
           ),
         ),
+        SizedBox(height: AppTheme.spacingS),
         Text(
           Currency.formatInt(snapshot.requiredBalance.ceil()),
           style: TextStyle(
@@ -29,9 +36,17 @@ class Dashboard extends StatelessWidget {
             color: AppColorsDark.textPrimary,
           ),
         ),
-        SizedBox(height: AppTheme.spacingL),
+        SizedBox(height: AppTheme.spacingXL),
         Text(
           'Due $duePhrase: ${Currency.format(snapshot.totalDue)}',
+          style: TextStyle(
+            fontSize: AppTheme.fontSizeL,
+            color: AppColorsDark.textSecondary,
+          ),
+        ),
+        SizedBox(height: AppTheme.spacingS),
+        Text(
+          'Minimum Income: ${Currency.format(requiredIncome)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,

@@ -8,6 +8,7 @@ import 'package:runway/models/expenses.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/paycheck.dart';
 import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
@@ -58,7 +59,7 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final expenses = snapshot.data!.snapshotWindow(
+          final snap = snapshot.data!.snapshotWindow(
             selectedWindow,
             filterExpenses: selectedWindow != Window.current,
           );
@@ -68,13 +69,17 @@ class _HomeViewState extends State<HomeView> {
               Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(
-                  AppTheme.spacingXL,
+                  AppTheme.spacingXXL,
                 ).copyWith(bottom: AppTheme.spacingM),
                 color: AppColors.accentTeal,
                 child: Column(
                   children: [
                     Dashboard(
-                      snapshot: expenses,
+                      snapshot: snap,
+                      requiredIncome: snapshot.data!.getRequiredIncome(
+                        snap,
+                        Paycheck.schedule.findAfter(snap.end),
+                      ),
                       duePhrase: selectedWindow.duePhrase,
                     ),
                     SizedBox(height: AppTheme.spacingXXL),
@@ -90,7 +95,7 @@ class _HomeViewState extends State<HomeView> {
               ),
 
               // Expense list
-              Expanded(child: ExpenseList(snapshot: expenses)),
+              Expanded(child: ExpenseList(snapshot: snap)),
             ],
           );
         },
