@@ -21,7 +21,7 @@ class Dashboard extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'Required Balance',
+          'Target Balance',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,
@@ -33,6 +33,7 @@ class Dashboard extends StatelessWidget {
           style: TextStyle(
             fontSize: AppTheme.fontSizeXXXL,
             fontWeight: AppTheme.fontWeightBold,
+            letterSpacing: 3,
             color: AppColorsDark.textPrimary,
           ),
         ),
