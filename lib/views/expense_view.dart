@@ -42,18 +42,16 @@ class _ExpenseViewState extends State<ExpenseView> {
 
   Future<({bool valid, String message})> _saveExpense() async {
     // Validate
+    final isNew = widget.expense.id == Isar.autoIncrement;
     if (_nameController.text.trim().isEmpty) {
-      return (
-        valid: widget.expense.id == Isar.autoIncrement,
-        message: 'Please enter a valid name.',
-      );
+      return (valid: isNew, message: isNew ? '' : 'Please enter a valid name.');
     }
 
     final amount = double.tryParse(_amountController.text);
     if (amount == null || amount <= 0) {
       return (
-        valid: widget.expense.id == Isar.autoIncrement,
-        message: 'Please enter a valid amount',
+        valid: isNew,
+        message: isNew ? '' : 'Please enter a valid amount',
       );
     }
 
@@ -112,18 +110,20 @@ class _ExpenseViewState extends State<ExpenseView> {
 
         final result = await _saveExpense();
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                result.message,
-                style: TextStyle(color: AppColorsDark.primary),
+          if (result.message.isNotEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.message,
+                  style: TextStyle(color: AppColorsDark.primary),
+                ),
+                backgroundColor: result.valid
+                    ? AppColors.positive
+                    : AppColors.negative,
+                duration: Duration(milliseconds: result.valid ? 1500 : 2000),
               ),
-              backgroundColor: result.valid
-                  ? AppColors.positive
-                  : AppColors.negative,
-              duration: Duration(milliseconds: result.valid ? 1500 : 2000),
-            ),
-          );
+            );
+          }
 
           if (result.valid) {
             Navigator.pop(context);
