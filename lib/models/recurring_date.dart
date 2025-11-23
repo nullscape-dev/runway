@@ -22,7 +22,7 @@ class RecurringDate {
 
     while (true) {
       final next = frequency.step(origin, steps);
-      if (inclusive && next.isDate(date)) {
+      if (next.isDate(date)) {
         return next;
       }
 
@@ -42,7 +42,6 @@ class RecurringDate {
 
       steps += direction;
     }
-
     return candidate;
   }
 

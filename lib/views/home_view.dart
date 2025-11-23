@@ -4,7 +4,6 @@ import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
-import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
@@ -58,55 +57,9 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final expenses = snapshot.data!;
           final today = DateTimeExt.today();
           final paycheck = Paycheck.findAfter(today);
-
-          // Pre-calculate all values
-          final expenseData = expenses.map((expense) {
-            final nextDue = expense.schedule.findAfterOrSame(today);
-            return {
-              'expense': expense,
-              'accrued': Paycheck.isDaily()
-                  ? expense.getAccrued(today)
-                  : expense.getAccruedBetween(today, paycheck),
-              'total': expense.amount,
-              'isDueToday': expense.isDueToday(),
-              'nextDue': nextDue,
-            };
-          }).toList();
-
-          // Sort by next due date
-          expenseData.sort((a, b) {
-            final dateA = a['nextDue'] as DateTime;
-            final dateB = b['nextDue'] as DateTime;
-            return dateA.compareTo(dateB);
-          });
-
-          // Calculate totals
-          final totalShouldHave =
-              expenseData.fold<double>(
-                0.0,
-                (sum, data) => sum + (data['accrued'] as double),
-              ) -
-              expenses.calculateFloor(today);
-
-          DateTime dueBefore = paycheck;
-          String dueBeforeNoun = "Paycheck";
-          if (Paycheck.isDaily()) {
-            dueBefore = today.step(Period.weekly, 1);
-            dueBeforeNoun = "Week";
-          }
-          final dueBeforeAmount = expenseData.fold<double>(0.0, (sum, data) {
-            final nextDue = data['nextDue'] as DateTime;
-            final expense = data['expense'] as Expense;
-
-            // If expense is due this paycheck.
-            if (nextDue.isBefore(dueBefore)) {
-              return sum + expense.amount;
-            }
-            return sum;
-          });
+          final expenses = snapshot.data!.snapshot(today, paycheck);
 
           return Column(
             children: [
@@ -124,7 +77,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                     ),
                     Text(
-                      Currency.formatInt(totalShouldHave.ceil()),
+                      Currency.formatInt(expenses.requiredBalance.ceil()),
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeXXXL,
                         fontWeight: AppTheme.fontWeightBold,
@@ -133,7 +86,7 @@ class _HomeViewState extends State<HomeView> {
                     ),
                     SizedBox(height: AppTheme.spacingL),
                     Text(
-                      'Due This $dueBeforeNoun: ${Currency.format(dueBeforeAmount)}',
+                      'Due This Paycheck: ${Currency.format(expenses.totalDue)}',
                       style: TextStyle(
                         fontSize: AppTheme.fontSizeL,
                         color: AppColorsDark.textSecondary,
@@ -145,31 +98,33 @@ class _HomeViewState extends State<HomeView> {
 
               // Expense list
               Expanded(
-                child: expenses.isEmpty
-                    ? const Center(
+                child: expenses.expenses.isEmpty
+                    ? Center(
                         child: Text(
                           'No expenses yet.\nTap + to add one.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16, color: Colors.white70),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: AppColors.of(context).textSecondary,
+                          ),
                         ),
                       )
                     : ListView.builder(
-                        itemCount: expenseData.length,
+                        itemCount: expenses.expenses.length,
                         itemBuilder: (context, index) {
-                          final data = expenseData[index];
-                          final expense = data['expense'] as Expense;
+                          final es = expenses.expenses[index];
                           return ExpenseListItem(
-                            name: expense.name,
-                            accruedAmount: data['accrued'] as double,
-                            totalAmount: data['total'] as double,
-                            isDueToday: data['isDueToday'] as bool,
-                            nextDue: data['nextDue'] as DateTime,
+                            name: es.expense.name,
+                            accruedAmount: es.accrued,
+                            totalAmount: es.expense.amount,
+                            isDueToday: es.nextDue.isDate(today),
+                            nextDue: es.nextDue,
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      ExpenseView(expense: expense),
+                                      ExpenseView(expense: es.expense),
                                 ),
                               );
                             },
