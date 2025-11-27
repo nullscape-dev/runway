@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
+import 'package:runway/components/floating_icon_button.dart';
+import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
@@ -24,34 +26,21 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Runway'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsView()),
-              );
-              setState(() {});
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              final newExpense = Expenses.create();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ExpenseView(expense: newExpense),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+    return RunwayScaffold(
+      actions: [
+        FloatingIconButton(
+          icon: Icons.add,
+          onPressed: () {
+            final newExpense = Expenses.create();
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ExpenseView(expense: newExpense),
+              ),
+            );
+          },
+        ),
+      ],
       body: StreamBuilder<List<Expense>>(
         stream: Expenses.watch(),
         builder: (context, snapshot) {
@@ -71,17 +60,6 @@ class _HomeViewState extends State<HomeView> {
                 padding: EdgeInsets.all(
                   AppTheme.spacingXXL,
                 ).copyWith(bottom: AppTheme.spacingM),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color.fromARGB(255, 82, 115, 255),
-                      AppColors.positive,
-                    ],
-                    begin: AlignmentGeometry.topCenter,
-                    end: AlignmentGeometry.bottomCenter,
-                    stops: [0.0, 0.7],
-                  ),
-                ),
                 child: Column(
                   children: [
                     Dashboard(
