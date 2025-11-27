@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
+import 'package:runway/components/expense_modal.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
@@ -8,10 +9,8 @@ import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
 import 'package:runway/models/window.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/paycheck.dart';
-import 'package:runway/views/settings_view.dart';
 import 'expense_view.dart';
 
 class HomeView extends StatefulWidget {
@@ -31,13 +30,7 @@ class _HomeViewState extends State<HomeView> {
         FloatingIconButton(
           icon: Icons.add,
           onPressed: () {
-            final newExpense = Expenses.create();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ExpenseView(expense: newExpense),
-              ),
-            );
+            _showExpenseModal(Expenses.create());
           },
         ),
       ],
@@ -83,11 +76,26 @@ class _HomeViewState extends State<HomeView> {
               ),
 
               // Expense list
-              Expanded(child: ExpenseList(snapshot: snap)),
+              Expanded(
+                child: ExpenseList(
+                  snapshot: snap,
+                  onExpenseTap: (expense) {
+                    _showExpenseModal(expense);
+                  },
+                ),
+              ),
             ],
           );
         },
       ),
+    );
+  }
+
+  void _showExpenseModal(Expense expense) async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ExpenseModal(expense: expense),
     );
   }
 }

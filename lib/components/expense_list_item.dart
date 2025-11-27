@@ -11,7 +11,7 @@ class ExpenseListItem extends StatelessWidget {
   final double totalAmount;
   final bool isDueToday;
   final DateTime nextDue;
-  final VoidCallback onTap;
+  final void Function() onTap;
 
   const ExpenseListItem({
     super.key,

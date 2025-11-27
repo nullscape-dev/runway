@@ -7,12 +7,16 @@ import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/views/expense_view.dart';
 
 class ExpenseList extends StatelessWidget {
   final Snapshot snapshot;
+  final void Function(Expense expense) onExpenseTap;
 
-  const ExpenseList({super.key, required this.snapshot});
+  const ExpenseList({
+    super.key,
+    required this.snapshot,
+    required this.onExpenseTap,
+  });
 
   Widget _buildEmpty(BuildContext context) {
     return Padding(
@@ -26,7 +30,7 @@ class ExpenseList extends StatelessWidget {
           ),
           const SizedBox(height: AppTheme.spacingS),
           ElevatedButton(
-            onPressed: () => _editExpense(context, Expenses.create()),
+            onPressed: () => onExpenseTap(Expenses.create()),
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all<Color>(
                 AppColors.positive,
@@ -56,17 +60,10 @@ class ExpenseList extends StatelessWidget {
             totalAmount: es.expense.amount,
             isDueToday: es.nextDue.isDate(today),
             nextDue: es.nextDue,
-            onTap: () => _editExpense(context, es.expense),
+            onTap: () => onExpenseTap(es.expense),
           );
         },
       ),
-    );
-  }
-
-  void _editExpense(BuildContext context, Expense expense) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ExpenseView(expense: expense)),
     );
   }
 
@@ -76,7 +73,7 @@ class ExpenseList extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.of(context).surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTheme.spacingM),
+          top: Radius.circular(AppTheme.spacingL),
         ),
       ),
       child: snapshot.expenses.isEmpty

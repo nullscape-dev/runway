@@ -12,6 +12,8 @@ class Expense {
   late double amount;
   late RecurringDate schedule;
 
+  bool get isSaved => id != Isar.autoIncrement;
+
   double getAccrued(DateTime date, {bool includeDue = false}) {
     final prev = schedule.findBeforeOrSame(date);
     final next = schedule.findAfter(date);

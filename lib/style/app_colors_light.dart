@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 sealed class AppColorsLight {
   // Colors
-  static const Color background = Colors.white;
-  static final Color surface = Colors.white;
+  static const Color background = Color(0xFFDFDFDF);
+  static final Color surface = Color(0xFFDFDFDF);
   static const Color primary = Colors.black;
   static final Color secondary = Color(0xB4000000);
   static final Color tertiary = Color(0x5A000000);

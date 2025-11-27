@@ -82,9 +82,8 @@ class ScheduleInput extends StatelessWidget {
       },
       child: AbsorbPointer(
         // Prevents keyboard from appearing
-        child: TextField(
+        child: TextFormField(
           controller: TextEditingController(
-            // Use intl package for clean date formatting
             text:
                 '${value.origin.month}/${value.origin.day}/${value.origin.year}',
           ),
