@@ -47,7 +47,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingS),
         Text(
-          'Minimum Income: ${Currency.format(requiredIncome)}',
+          'Target Income: ${Currency.format(requiredIncome)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,
