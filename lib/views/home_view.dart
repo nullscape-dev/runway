@@ -11,7 +11,6 @@ import 'package:runway/models/expenses.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/paycheck.dart';
-import 'expense_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
