@@ -11,11 +11,13 @@ import 'package:runway/style/app_theme.dart';
 class ExpenseList extends StatelessWidget {
   final Snapshot snapshot;
   final void Function(Expense expense) onExpenseTap;
+  final void Function(Expense expense) onExpenseDismiss;
 
   const ExpenseList({
     super.key,
     required this.snapshot,
     required this.onExpenseTap,
+    required this.onExpenseDismiss,
   });
 
   Widget _buildEmpty(BuildContext context) {
@@ -50,42 +52,39 @@ class ExpenseList extends StatelessWidget {
     DateTime today = DateTimeExt.today();
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppTheme.spacingS,
-          horizontal: AppTheme.spacingXXS,
-        ),
-        child: ListView.builder(
-          itemCount: snapshot.expenses.length,
-          itemBuilder: (context, index) {
-            final es = snapshot.expenses[index];
-            return ExpenseListItem(
-              name: es.expense.name,
-              accruedAmount: es.accrued,
-              totalAmount: es.expense.amount,
-              isDueToday: es.nextDue.isDate(today),
-              nextDue: es.nextDue,
-              onTap: () => onExpenseTap(es.expense),
-            );
-          },
-        ),
+      child: ListView.builder(
+        itemCount: snapshot.expenses.length,
+        itemBuilder: (context, index) {
+          final es = snapshot.expenses[index];
+          return ExpenseListItem(
+            key: Key(es.expense.id.toString()),
+            name: es.expense.name,
+            accruedAmount: es.accrued,
+            totalAmount: es.expense.amount,
+            isDueToday: es.nextDue.isDate(today),
+            nextDue: es.nextDue,
+            isFirst: index == 0,
+            onTap: () => onExpenseTap(es.expense),
+            onDismiss: () => onExpenseDismiss(es.expense),
+          );
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTheme.spacingXL),
-        ),
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppTheme.spacingXL),
       ),
-      child: snapshot.expenses.isEmpty
-          ? _buildEmpty(context)
-          : _buildList(context),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(color: AppColors.of(context).surface),
+        child: snapshot.expenses.isEmpty
+            ? _buildEmpty(context)
+            : _buildList(context),
+      ),
     );
   }
 }

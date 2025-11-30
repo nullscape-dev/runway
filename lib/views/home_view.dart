@@ -81,6 +81,9 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseTap: (expense) {
                     _showExpenseModal(expense);
                   },
+                  onExpenseDismiss: (expense) async {
+                    await Expenses.delete(expense.id);
+                  },
                 ),
               ),
             ],
