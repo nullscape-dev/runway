@@ -50,19 +50,25 @@ class ExpenseList extends StatelessWidget {
     DateTime today = DateTimeExt.today();
 
     return SafeArea(
-      child: ListView.builder(
-        itemCount: snapshot.expenses.length,
-        itemBuilder: (context, index) {
-          final es = snapshot.expenses[index];
-          return ExpenseListItem(
-            name: es.expense.name,
-            accruedAmount: es.accrued,
-            totalAmount: es.expense.amount,
-            isDueToday: es.nextDue.isDate(today),
-            nextDue: es.nextDue,
-            onTap: () => onExpenseTap(es.expense),
-          );
-        },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: AppTheme.spacingS,
+          horizontal: AppTheme.spacingXXS,
+        ),
+        child: ListView.builder(
+          itemCount: snapshot.expenses.length,
+          itemBuilder: (context, index) {
+            final es = snapshot.expenses[index];
+            return ExpenseListItem(
+              name: es.expense.name,
+              accruedAmount: es.accrued,
+              totalAmount: es.expense.amount,
+              isDueToday: es.nextDue.isDate(today),
+              nextDue: es.nextDue,
+              onTap: () => onExpenseTap(es.expense),
+            );
+          },
+        ),
       ),
     );
   }
@@ -70,10 +76,11 @@ class ExpenseList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.of(context).surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTheme.spacingL),
+          top: Radius.circular(AppTheme.spacingXL),
         ),
       ),
       child: snapshot.expenses.isEmpty

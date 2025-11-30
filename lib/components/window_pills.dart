@@ -40,7 +40,7 @@ class WindowPills extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: AppTheme.spacingM,
-          vertical: AppTheme.spacingS,
+          vertical: AppTheme.spacingXS,
         ),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,

@@ -39,9 +39,8 @@ class RunwayScaffold extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTheme.spacingM,
-                    vertical: AppTheme.spacingS,
+                  padding: const EdgeInsets.all(
+                    AppTheme.spacingM,
                   ).copyWith(bottom: 0),
                   child: Row(
                     children: [
