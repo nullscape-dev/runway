@@ -3,6 +3,7 @@ import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
 import 'package:runway/components/expense_modal.dart';
 import 'package:runway/components/floating_icon_button.dart';
+import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
@@ -25,6 +26,7 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return RunwayScaffold(
+      view: RunwayView.home,
       actions: [
         FloatingIconButton(
           icon: Icons.add,

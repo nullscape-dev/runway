@@ -3,6 +3,7 @@ import 'package:runway/models/expenses.dart';
 import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
+import 'package:runway/views/settings_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +23,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      home: const HomeView(),
+      routes: {
+        '/': (context) => HomeView(),
+        '/settings': (context) => SettingsView(),
+      },
+      initialRoute: '/',
     );
   }
 }
