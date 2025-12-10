@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/settings.dart';
@@ -23,8 +26,6 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, _) async {
@@ -33,30 +34,68 @@ class _SettingsViewState extends State<SettingsView> {
         AppSettings.paySchedule = _paySchedule;
         await AppSettings.save();
       },
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Settings')),
+      child: RunwayScaffold(
+        view: RunwayView.settings,
+        showBack: true,
+        title: 'Settings',
         body: Padding(
-          padding: EdgeInsets.all(AppTheme.spacingL),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'PAYCHECK',
-                style: TextStyle(
-                  fontSize: AppTheme.fontSizeS,
-                  fontWeight: AppTheme.fontWeightMedium,
-                  letterSpacing: 1.5,
-                  color: colors.tertiary,
-                ),
+          padding: const EdgeInsets.only(top: AppTheme.spacingS),
+          child: ContentSheet(
+            child: Padding(
+              padding: EdgeInsets.all(AppTheme.spacingL),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PAYCHECK',
+                    style: TextStyle(
+                      fontSize: AppTheme.fontSizeM,
+                      fontWeight: AppTheme.fontWeightMedium,
+                      letterSpacing: 1.5,
+                      color: AppColors.positive,
+                    ),
+                  ),
+                  SizedBox(height: AppTheme.spacingM),
+                  ScheduleInput(
+                    value: _paySchedule,
+                    onChanged: (value) => setState(() {
+                      _paySchedule = value;
+                    }),
+                  ),
+                  SizedBox(height: AppTheme.spacingXL),
+                  Text(
+                    'TARGET BALANCE',
+                    style: TextStyle(
+                      fontSize: AppTheme.fontSizeM,
+                      fontWeight: AppTheme.fontWeightMedium,
+                      letterSpacing: 1.5,
+                      color: AppColors.positive,
+                    ),
+                  ),
+                  SizedBox(height: AppTheme.spacingM),
+                  TextFormField(
+                    decoration: AppTheme.buildInputDecoration(
+                      context,
+                      labelText: 'Buffer',
+                      prefixIcon: Icon(
+                        Icons.attach_money,
+                        color: AppColors.of(context).textSecondary,
+                      ),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (value) {
+                      final amount = double.tryParse(value ?? '0');
+                      if ((amount == null || amount <= 0)) {
+                        return 'Enter a valid amount.';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
               ),
-              SizedBox(height: AppTheme.spacingM),
-              ScheduleInput(
-                value: _paySchedule,
-                onChanged: (value) => setState(() {
-                  _paySchedule = value;
-                }),
-              ),
-            ],
+            ),
           ),
         ),
       ),
