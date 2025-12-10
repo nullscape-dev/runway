@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -33,6 +34,7 @@ class WindowPills extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        SystemSound.play(SystemSoundType.click);
         if (!isSelected) {
           onChanged(window);
         }
