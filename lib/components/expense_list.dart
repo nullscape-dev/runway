@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
@@ -74,17 +75,10 @@ class ExpenseList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppTheme.spacingXL),
-      ),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(color: AppColors.of(context).surface),
-        child: snapshot.expenses.isEmpty
-            ? _buildEmpty(context)
-            : _buildList(context),
-      ),
+    return ContentSheet(
+      child: snapshot.expenses.isEmpty
+          ? _buildEmpty(context)
+          : _buildList(context),
     );
   }
 }
