@@ -81,6 +81,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
             children: [
               TextFormField(
                 controller: _nameController,
+                autofocus: _nameController.text.isEmpty,
                 decoration: AppTheme.buildInputDecoration(
                   context,
                   labelText: 'Expense Name',
