@@ -6,6 +6,12 @@ class AppColors {
   // Accent colors
   static final Color positive = Color.fromARGB(255, 108, 92, 224);
   static final Color negative = Color.fromARGB(255, 207, 79, 109);
+  static final Gradient defaultGradient = LinearGradient(
+    colors: [Color.fromARGB(255, 82, 115, 255), AppColors.positive],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomRight,
+    stops: [0.0, 0.35],
+  );
 
   // Colors
   final Color background;

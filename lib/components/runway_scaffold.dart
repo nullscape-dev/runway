@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_drawer.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -10,6 +9,10 @@ class RunwayScaffold extends StatelessWidget {
   final List<Widget> actions;
   final bool showBack;
   final String title;
+
+  final Color? background;
+  final Gradient? gradient;
+
   final Widget? body;
 
   const RunwayScaffold({
@@ -18,6 +21,8 @@ class RunwayScaffold extends StatelessWidget {
     this.actions = const [],
     this.showBack = false,
     this.title = '',
+    this.gradient,
+    this.background,
     this.body,
   });
 
@@ -30,17 +35,7 @@ class RunwayScaffold extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color.fromARGB(255, 82, 115, 255),
-                    AppColors.positive,
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.0, 0.35],
-                ),
-              ),
+              decoration: BoxDecoration(gradient: gradient, color: background),
             ),
           ),
           SafeArea(

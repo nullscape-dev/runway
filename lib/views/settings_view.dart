@@ -38,6 +38,7 @@ class _SettingsViewState extends State<SettingsView> {
         view: RunwayView.settings,
         showBack: true,
         title: 'Settings',
+        background: AppColors.positive,
         body: Padding(
           padding: const EdgeInsets.only(top: AppTheme.spacingS),
           child: ContentSheet(

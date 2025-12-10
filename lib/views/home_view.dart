@@ -10,6 +10,7 @@ import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expenses.dart';
 import 'package:runway/models/window.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/paycheck.dart';
 
@@ -27,6 +28,7 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     return RunwayScaffold(
       view: RunwayView.home,
+      gradient: AppColors.defaultGradient,
       actions: [
         FloatingIconButton(
           icon: Icons.add,
