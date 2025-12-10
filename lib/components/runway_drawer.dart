@@ -76,7 +76,6 @@ class RunwayDrawer extends StatelessWidget {
     bool replace,
   ) {
     return () {
-      print(route);
       Navigator.pop(context);
       if (replace) {
         Navigator.pushReplacementNamed(context, route);
