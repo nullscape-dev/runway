@@ -19,12 +19,11 @@ enum Window {
         DateTime start = Paycheck.schedule.findAfter(today);
         return (start: start, end: Paycheck.schedule.findAfter(start));
       case Window.thisMonth:
-        return (
-          start: today,
-          end: Paycheck.schedule.findAfterOrSame(
-            DateTime(today.year, today.month + 1, 1),
-          ),
-        );
+        DateTime end = today;
+        while (end.month == today.month) {
+          end = Paycheck.schedule.findAfter(end);
+        }
+        return (start: today, end: end);
     }
   }
 }
