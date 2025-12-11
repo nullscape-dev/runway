@@ -14,21 +14,15 @@ extension ExpenseListExt on List<Expense> {
     List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(start, end);
 
     double totalAccrued = 0, totalDue = 0;
-    double floor = double.infinity;
-    DateTime floorDate = start;
+    double floor = _getAccruedEndOfPeriod(start);
     for (final es in expenses) {
       totalAccrued += es.accrued;
       totalDue += es.due;
 
-      final target = Paycheck.schedule.findAfter(es.nextDue).yesterday();
-      final accruedEop = fold<double>(
-        0,
-        (sum, ex) => sum + ex.getAccrued(target, includeDue: false),
-      );
-
+      // Accrued End of Period
+      final accruedEop = _getAccruedEndOfPeriod(es.nextDue);
       if (accruedEop < floor) {
         floor = accruedEop;
-        floorDate = target;
       }
     }
 
@@ -45,9 +39,16 @@ extension ExpenseListExt on List<Expense> {
       totalAccrued: totalAccrued,
       totalDue: totalDue,
       floor: floor,
-      floorDate: floorDate,
     );
     return snap;
+  }
+
+  double _getAccruedEndOfPeriod(DateTime date) {
+    final target = Paycheck.schedule.findAfter(date).yesterday();
+    return fold<double>(
+      0,
+      (sum, ex) => sum + ex.getAccrued(target, includeDue: false),
+    );
   }
 
   List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start, DateTime end) {
