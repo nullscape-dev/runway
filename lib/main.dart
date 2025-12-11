@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/models/expenses.dart';
+import 'package:runway/models/database.dart';
 import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
@@ -7,7 +7,7 @@ import 'package:runway/views/settings_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Expenses.init();
+  await Database.init();
   await AppSettings.load();
   runApp(const MyApp());
 }

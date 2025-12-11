@@ -7,8 +7,9 @@ import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
+import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expenses.dart';
+import 'package:runway/models/expense_repository.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
@@ -33,12 +34,12 @@ class _HomeViewState extends State<HomeView> {
         FloatingIconButton(
           icon: Icons.add,
           onPressed: () {
-            _showExpenseModal(Expenses.create());
+            _showExpenseModal(Database.expenses.create());
           },
         ),
       ],
       body: StreamBuilder<List<Expense>>(
-        stream: Expenses.watch(),
+        stream: Database.expenses.watch(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -86,7 +87,7 @@ class _HomeViewState extends State<HomeView> {
                     _showExpenseModal(expense);
                   },
                   onExpenseDismiss: (expense) async {
-                    await Expenses.delete(expense.id);
+                    await Database.expenses.delete(expense.id);
                   },
                 ),
               ),

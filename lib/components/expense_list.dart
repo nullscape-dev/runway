@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expenses.dart';
+import 'package:runway/models/expense_repository.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
@@ -33,7 +34,7 @@ class ExpenseList extends StatelessWidget {
           ),
           const SizedBox(height: AppTheme.spacingS),
           ElevatedButton(
-            onPressed: () => onExpenseTap(Expenses.create()),
+            onPressed: () => onExpenseTap(Database.expenses.create()),
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all<Color>(
                 AppColors.positive,

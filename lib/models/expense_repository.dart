@@ -1,0 +1,50 @@
+import 'package:isar/isar.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/expense.dart';
+import 'package:runway/models/recurring_date.dart';
+
+class ExpenseRepository {
+  final Isar _isar;
+
+  ExpenseRepository(this._isar);
+
+  /// Creates an expense with sensible defaults.
+  Expense create() {
+    RecurringDate schedule = RecurringDate()
+      ..origin = DateTimeExt.today()
+      ..period = Period.monthly;
+    return Expense()
+      ..name = ''
+      ..amount = 0.0
+      ..schedule = schedule;
+  }
+
+  /// Gets all expenses.
+  Future<List<Expense>> all() async {
+    return await _isar.expenses.where().findAll();
+  }
+
+  /// Gets an expense by ID.
+  Future<Expense?> get(Id id) async {
+    return await _isar.expenses.get(id);
+  }
+
+  /// Saves an expense.
+  Future<void> save(Expense expense) async {
+    await _isar.writeTxn(() async {
+      await _isar.expenses.put(expense);
+    });
+  }
+
+  /// Deletes an expense.
+  Future<void> delete(int id) async {
+    await _isar.writeTxn(() async {
+      await _isar.expenses.delete(id);
+    });
+  }
+
+  /// Watches all expenses for changes.
+  Stream<List<Expense>> watch() {
+    return _isar.expenses.where().watch(fireImmediately: true);
+  }
+}
