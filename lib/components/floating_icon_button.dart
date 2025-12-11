@@ -17,7 +17,7 @@ class FloatingIconButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.of(context).surface,
-        shape: .circle,
+        shape: BoxShape.circle,
       ),
       child: ClipOval(
         child: Material(

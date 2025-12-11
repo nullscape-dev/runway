@@ -4,7 +4,6 @@ import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expense_repository.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';

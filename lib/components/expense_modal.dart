@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expense_repository.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';

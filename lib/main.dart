@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:runway/models/database.dart';
+import 'package:runway/models/expense.dart';
 import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
@@ -9,6 +11,14 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Database.init();
   await AppSettings.load();
+
+  if (await Database.accounts.isEmpty()) {
+    final account = Database.accounts.create();
+    Database.accounts.save(account);
+
+    // TODO: Start onboarding
+  }
+
   runApp(const MyApp());
 }
 

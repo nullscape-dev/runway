@@ -9,7 +9,6 @@ import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expense_repository.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';

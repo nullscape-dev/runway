@@ -2,13 +2,13 @@ import 'package:isar/isar.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
+import 'package:runway/models/repository.dart';
 
-class ExpenseRepository {
-  final Isar _isar;
-
-  ExpenseRepository(this._isar);
+class ExpenseRepository extends Repository<Expense> {
+  ExpenseRepository(super.isar);
 
   /// Creates an expense with sensible defaults.
+  @override
   Expense create() {
     RecurringDate schedule = RecurringDate()
       ..origin = DateTimeExt.today()
@@ -20,31 +20,41 @@ class ExpenseRepository {
   }
 
   /// Gets all expenses.
+  @override
   Future<List<Expense>> all() async {
-    return await _isar.expenses.where().findAll();
+    return await isar.expenses.where().findAll();
   }
 
   /// Gets an expense by ID.
+  @override
   Future<Expense?> get(Id id) async {
-    return await _isar.expenses.get(id);
+    return await isar.expenses.get(id);
   }
 
   /// Saves an expense.
+  @override
   Future<void> save(Expense expense) async {
-    await _isar.writeTxn(() async {
-      await _isar.expenses.put(expense);
+    await isar.writeTxn(() async {
+      await isar.expenses.put(expense);
     });
   }
 
   /// Deletes an expense.
+  @override
   Future<void> delete(int id) async {
-    await _isar.writeTxn(() async {
-      await _isar.expenses.delete(id);
+    await isar.writeTxn(() async {
+      await isar.expenses.delete(id);
     });
   }
 
   /// Watches all expenses for changes.
+  @override
   Stream<List<Expense>> watch() {
-    return _isar.expenses.where().watch(fireImmediately: true);
+    return isar.expenses.where().watch(fireImmediately: true);
+  }
+
+  @override
+  Future<int> count() async {
+    return await isar.expenses.count();
   }
 }

@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/account.dart';
 import 'package:runway/models/recurring_date.dart';
 
 part 'expense.g.dart';
@@ -11,6 +12,7 @@ class Expense {
   late String name;
   late double amount;
   late RecurringDate schedule;
+  final account = IsarLink<Account>();
 
   bool get isSaved => id != Isar.autoIncrement;
 
