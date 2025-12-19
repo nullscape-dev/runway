@@ -1,26 +1,31 @@
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
+import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/models/window.dart';
-import 'package:runway/utils/paycheck.dart';
 
 extension ExpenseListExt on List<Expense> {
   /// Gets a snapshot of all expenses between start (inclusive) and end (exclusive).
-  Snapshot snapshot(DateTime start, DateTime end, {filterExpenses = false}) {
+  Snapshot snapshot(
+    DateTime start,
+    DateTime end,
+    RecurringDate paySchedule, {
+    filterExpenses = false,
+  }) {
     if (isEmpty) {
       return Snapshot.empty(start: start, end: end);
     }
     List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(start, end);
 
     double totalAccrued = 0, totalDue = 0;
-    double floor = _getAccruedEndOfPeriod(start);
+    double floor = _getAccruedEndOfPeriod(start, paySchedule);
     for (final es in expenses) {
       totalAccrued += es.accrued;
       totalDue += es.due;
 
       // Accrued End of Period
-      final accruedEop = _getAccruedEndOfPeriod(es.nextDue);
+      final accruedEop = _getAccruedEndOfPeriod(es.nextDue, paySchedule);
       if (accruedEop < floor) {
         floor = accruedEop;
       }
@@ -43,8 +48,8 @@ extension ExpenseListExt on List<Expense> {
     return snap;
   }
 
-  double _getAccruedEndOfPeriod(DateTime date) {
-    final target = Paycheck.schedule.findAfter(date).yesterday();
+  double _getAccruedEndOfPeriod(DateTime date, RecurringDate paySchedule) {
+    final target = paySchedule.findAfter(date).yesterday();
     return fold<double>(
       0,
       (sum, ex) => sum + ex.getAccrued(target, includeDue: false),
@@ -77,13 +82,26 @@ extension ExpenseListExt on List<Expense> {
     return expenses;
   }
 
-  Snapshot snapshotWindow(Window window, {filterExpenses = false}) {
-    final dates = window.getDates();
-    return snapshot(dates.start, dates.end, filterExpenses: filterExpenses);
+  Snapshot snapshotWindow(
+    Window window,
+    RecurringDate paycheck, {
+    filterExpenses = false,
+  }) {
+    final dates = window.getDates(paycheck);
+    return snapshot(
+      dates.start,
+      dates.end,
+      paycheck,
+      filterExpenses: filterExpenses,
+    );
   }
 
-  double getRequiredIncome(Snapshot s0, DateTime next) {
-    Snapshot s1 = snapshot(s0.end, next);
+  double getRequiredIncome(
+    Snapshot s0,
+    DateTime next,
+    RecurringDate paySchedule,
+  ) {
+    Snapshot s1 = snapshot(s0.end, next, paySchedule);
     return s1.requiredBalance - (s0.totalAccrued - s0.floor);
   }
 }

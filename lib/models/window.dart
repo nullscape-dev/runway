@@ -1,5 +1,5 @@
 import 'package:runway/extensions/date_time_ext.dart';
-import 'package:runway/utils/paycheck.dart';
+import 'package:runway/models/recurring_date.dart';
 
 enum Window {
   current('This Paycheck'),
@@ -10,18 +10,18 @@ enum Window {
 
   const Window(this.duePhrase);
 
-  ({DateTime start, DateTime end}) getDates() {
+  ({DateTime start, DateTime end}) getDates(RecurringDate paySchedule) {
     DateTime today = DateTime.now().getDate();
     switch (this) {
       case Window.current:
-        return (start: today, end: Paycheck.schedule.findAfter(today));
+        return (start: today, end: paySchedule.findAfter(today));
       case Window.nextPaycheck:
-        DateTime start = Paycheck.schedule.findAfter(today);
-        return (start: start, end: Paycheck.schedule.findAfter(start));
+        DateTime start = paySchedule.findAfter(today);
+        return (start: start, end: paySchedule.findAfter(start));
       case Window.thisMonth:
         DateTime end = today;
         while (end.month == today.month) {
-          end = Paycheck.schedule.findAfter(end);
+          end = paySchedule.findAfter(end);
         }
         return (start: today, end: end);
     }

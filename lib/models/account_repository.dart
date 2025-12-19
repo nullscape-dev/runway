@@ -18,6 +18,10 @@ class AccountRepository extends Repository<Account> {
   }
 
   @override
+  Account build(_) {
+    return create();
+  }
+
   Account create() {
     RecurringDate schedule = RecurringDate()
       ..origin = DateTimeExt.today()

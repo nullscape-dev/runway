@@ -1,5 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/repository.dart';
@@ -9,14 +12,15 @@ class ExpenseRepository extends Repository<Expense> {
 
   /// Creates an expense with sensible defaults.
   @override
-  Expense create() {
+  Expense build(BuildContext context) {
     RecurringDate schedule = RecurringDate()
       ..origin = DateTimeExt.today()
       ..period = Period.monthly;
     return Expense()
       ..name = ''
       ..amount = 0.0
-      ..schedule = schedule;
+      ..schedule = schedule
+      ..account.value = context.read<AccountState>().current;
   }
 
   /// Gets all expenses.

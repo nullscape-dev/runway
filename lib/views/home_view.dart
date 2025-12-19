@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
 import 'package:runway/components/expense_modal.dart';
@@ -7,12 +8,12 @@ import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/paycheck.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -33,7 +34,7 @@ class _HomeViewState extends State<HomeView> {
         FloatingIconButton(
           icon: Icons.add,
           onPressed: () {
-            _showExpenseModal(Database.expenses.create());
+            _showExpenseModal(Database.expenses.build(context));
           },
         ),
       ],
@@ -44,8 +45,10 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           }
 
+          final account = context.read<AccountState>().current;
           final snap = snapshot.data!.snapshotWindow(
             selectedWindow,
+            account.paySchedule,
             filterExpenses: selectedWindow != Window.current,
           );
 
@@ -62,7 +65,8 @@ class _HomeViewState extends State<HomeView> {
                       snapshot: snap,
                       requiredIncome: snapshot.data!.getRequiredIncome(
                         snap,
-                        Paycheck.schedule.findAfter(snap.end),
+                        account.paySchedule.findAfter(snap.end),
+                        account.paySchedule,
                       ),
                       duePhrase: selectedWindow.duePhrase,
                     ),

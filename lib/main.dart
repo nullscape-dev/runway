@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
+import 'package:provider/provider.dart';
+import 'package:runway/models/account.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/models/expense.dart';
 import 'package:runway/models/settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
@@ -12,14 +14,26 @@ void main() async {
   await Database.init();
   await AppSettings.load();
 
+  Account current;
   if (await Database.accounts.isEmpty()) {
     final account = Database.accounts.create();
     Database.accounts.save(account);
+    current = account;
 
     // TODO: Start onboarding
+  } else {
+    Account? account = await Database.accounts.get(
+      AppSettings.defaultAccountId,
+    );
+    if (account == null) {
+      account = (await Database.isar.accounts.where().findFirst())!;
+      AppSettings.defaultAccountId = account.id;
+      await AppSettings.save();
+    }
+    current = account;
   }
 
-  runApp(const MyApp());
+  runApp(Provider(create: (_) => AccountState(current), child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
