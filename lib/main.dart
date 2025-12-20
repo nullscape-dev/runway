@@ -33,7 +33,12 @@ void main() async {
     current = account;
   }
 
-  runApp(Provider(create: (_) => AccountState(current), child: const MyApp()));
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AccountState(current),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
