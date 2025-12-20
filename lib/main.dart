@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/models/settings.dart';
+import 'package:runway/models/app_settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
 import 'package:runway/views/settings_view.dart';
