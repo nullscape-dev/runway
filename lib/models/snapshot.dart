@@ -1,6 +1,8 @@
+import 'package:runway/models/account.dart';
 import 'package:runway/models/expense_snapshot.dart';
 
 class Snapshot {
+  final Account account;
   final List<ExpenseSnapshot> expenses;
   final DateTime start, end;
 
@@ -9,9 +11,12 @@ class Snapshot {
 
   final double floor;
 
-  double get requiredBalance => totalAccrued + totalDue - floor;
+  double get requiredBalance {
+    return totalAccrued + totalDue - floor + account.buffer;
+  }
 
   Snapshot({
+    required this.account,
     required this.expenses,
     required this.start,
     required this.end,
@@ -20,8 +25,13 @@ class Snapshot {
     required this.floor,
   });
 
-  static Snapshot empty({required DateTime start, required DateTime end}) {
+  static Snapshot empty({
+    required Account account,
+    required DateTime start,
+    required DateTime end,
+  }) {
     return Snapshot(
+      account: account,
       expenses: [],
       start: start,
       end: end,

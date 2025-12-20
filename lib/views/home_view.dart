@@ -47,8 +47,8 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           }
           final snap = snapshot.data!.snapshotWindow(
+            account,
             selectedWindow,
-            account.paySchedule,
             filterExpenses: selectedWindow != Window.current,
           );
 
@@ -66,7 +66,6 @@ class _HomeViewState extends State<HomeView> {
                       requiredIncome: snapshot.data!.getRequiredIncome(
                         snap,
                         account.paySchedule.findAfter(snap.end),
-                        account.paySchedule,
                       ),
                       duePhrase: selectedWindow.duePhrase,
                     ),

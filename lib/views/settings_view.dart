@@ -66,6 +66,10 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                   SizedBox(height: AppTheme.spacingM),
                   TextFormField(
+                    initialValue: state.current.buffer.toString(),
+                    onChanged: (value) {
+                      state.current.buffer = double.tryParse(value) ?? 0;
+                    },
                     decoration: AppTheme.buildInputDecoration(
                       context,
                       labelText: 'Buffer',
