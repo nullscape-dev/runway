@@ -27,6 +27,8 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final account = context.watch<AccountState>().current;
+
     return RunwayScaffold(
       view: RunwayView.home,
       gradient: AppColors.defaultGradient,
@@ -34,18 +36,16 @@ class _HomeViewState extends State<HomeView> {
         FloatingIconButton(
           icon: Icons.add,
           onPressed: () {
-            _showExpenseModal(Database.expenses.build(context));
+            _showExpenseModal(Database.expenses.create(context));
           },
         ),
       ],
       body: StreamBuilder<List<Expense>>(
-        stream: Database.expenses.watch(),
+        stream: Database.expenses.watchInAccount(account.id),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          final account = context.read<AccountState>().current;
           final snap = snapshot.data!.snapshotWindow(
             selectedWindow,
             account.paySchedule,

@@ -33,7 +33,7 @@ class ExpenseList extends StatelessWidget {
           ),
           const SizedBox(height: AppTheme.spacingS),
           ElevatedButton(
-            onPressed: () => onExpenseTap(Database.expenses.build(context)),
+            onPressed: () => onExpenseTap(Database.expenses.create(context)),
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all<Color>(
                 AppColors.positive,
