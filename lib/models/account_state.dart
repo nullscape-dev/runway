@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:runway/models/account.dart';
+import 'package:runway/models/database.dart';
 
 class AccountState extends ChangeNotifier {
   Account _current;
@@ -7,9 +8,16 @@ class AccountState extends ChangeNotifier {
 
   AccountState(this._current);
 
-  void switchAccount(Account account) {
+  /// Swaps the current account with a new account.
+  void swap(Account account) {
     if (_current.id == account.id) return;
     _current = account;
+    notifyListeners();
+  }
+
+  /// Saves the current account.
+  Future<void> save() async {
+    await Database.accounts.save(_current);
     notifyListeners();
   }
 }

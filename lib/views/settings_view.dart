@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
-import 'package:runway/models/recurring_date.dart';
-import 'package:runway/models/settings.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -16,23 +16,14 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  late RecurringDate _paySchedule;
-
-  @override
-  void initState() {
-    super.initState();
-    _paySchedule = AppSettings.paySchedule;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final state = context.read<AccountState>();
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) return;
-
-        AppSettings.paySchedule = _paySchedule;
-        await AppSettings.save();
+        await state.save();
       },
       child: RunwayScaffold(
         view: RunwayView.settings,
@@ -58,9 +49,9 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                   SizedBox(height: AppTheme.spacingM),
                   ScheduleInput(
-                    value: _paySchedule,
+                    value: state.current.paySchedule,
                     onChanged: (value) => setState(() {
-                      _paySchedule = value;
+                      state.current.paySchedule = value;
                     }),
                   ),
                   SizedBox(height: AppTheme.spacingXL),
