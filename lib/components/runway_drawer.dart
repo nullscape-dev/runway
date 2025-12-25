@@ -45,18 +45,18 @@ class RunwayDrawer extends StatelessWidget {
               selected: view == RunwayView.home,
               onTap: _buildNavigator(context, '/', true),
             ),
-            RunwayDrawerButton(
-              icon: Icons.date_range_rounded,
-              label: 'Runway',
-              selected: view == RunwayView.runway,
-              onTap: _buildNavigator(context, '/', true),
-            ),
-            RunwayDrawerButton(
-              icon: Icons.show_chart,
-              label: 'Outlook',
-              selected: view == RunwayView.projection,
-              onTap: _buildNavigator(context, '/', true),
-            ),
+            // RunwayDrawerButton(
+            //   icon: Icons.date_range_rounded,
+            //   label: 'Runway',
+            //   selected: view == RunwayView.runway,
+            //   onTap: _buildNavigator(context, '/', true),
+            // ),
+            // RunwayDrawerButton(
+            //   icon: Icons.show_chart,
+            //   label: 'Outlook',
+            //   selected: view == RunwayView.projection,
+            //   onTap: _buildNavigator(context, '/', true),
+            // ),
             Spacer(),
             RunwayDrawerButton(
               icon: Icons.settings_rounded,
