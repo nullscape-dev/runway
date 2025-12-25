@@ -14,7 +14,6 @@ class AppColors {
   );
 
   // Colors
-  final Color background;
   final Color surface;
   final Color primary;
   final Color secondary;
@@ -27,7 +26,6 @@ class AppColors {
   Color get textTertiary => tertiary;
 
   AppColors(
-    this.background,
     this.surface,
     this.primary,
     this.secondary,
@@ -40,7 +38,6 @@ class AppColors {
     switch (brightness) {
       case Brightness.dark:
         return AppColors(
-          AppColorsDark.background,
           AppColorsDark.surface,
           AppColorsDark.primary,
           AppColorsDark.secondary,
@@ -50,7 +47,6 @@ class AppColors {
 
       case Brightness.light:
         return AppColors(
-          AppColorsLight.background,
           AppColorsLight.surface,
           AppColorsLight.primary,
           AppColorsLight.secondary,

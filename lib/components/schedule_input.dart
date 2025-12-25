@@ -49,31 +49,6 @@ class ScheduleInput extends StatelessWidget {
           initialDate: value.origin,
           firstDate: DateTime(2020),
           lastDate: DateTime(2030),
-          builder: (context, child) {
-            // Apply your app's theme to the date picker for consistency
-            return Theme(
-              data: Theme.of(context).copyWith(
-                colorScheme: ColorScheme.dark(
-                  primary: AppColors.of(
-                    context,
-                  ).primary, // Your app's primary color
-                  onPrimary: Colors.white,
-                  onSurface: AppColors.of(context).secondary, // Text color
-                  surface: AppColors.of(
-                    context,
-                  ).background, // Background of the picker itself
-                ),
-                textButtonTheme: TextButtonThemeData(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.of(
-                      context,
-                    ).primary, // Buttons in picker
-                  ),
-                ),
-              ),
-              child: child!,
-            );
-          },
         );
         if (picked != null) {
           value.origin = picked;

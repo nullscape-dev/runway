@@ -72,14 +72,7 @@ sealed class AppTheme {
         surface: AppColorsDark.surface,
         error: AppColors.negative,
       ),
-      scaffoldBackgroundColor: AppColorsDark.background,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColorsDark.background,
-        foregroundColor: AppColorsDark.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
+      scaffoldBackgroundColor: AppColorsDark.surface,
       cardColor: AppColorsDark.surface,
     );
   }
@@ -95,14 +88,7 @@ sealed class AppTheme {
         surface: AppColorsLight.surface,
         error: AppColors.negative,
       ),
-      scaffoldBackgroundColor: AppColorsLight.background,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColorsLight.background,
-        foregroundColor: AppColorsLight.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
+      scaffoldBackgroundColor: AppColorsLight.surface,
       cardColor: AppColorsLight.surface,
     );
   }
