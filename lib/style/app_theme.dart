@@ -12,6 +12,7 @@ sealed class AppTheme {
   static const double spacingL = 24.0;
   static const double spacingXL = 32.0;
   static const double spacingXXL = 48.0;
+  static const double spacingXXXL = 64.0;
 
   // Font sizes
   static const double fontSizeXS = 10.0;

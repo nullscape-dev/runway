@@ -42,11 +42,12 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
               height: 1.15,
             ),
           ),
-          SizedBox(height: AppTheme.spacingXXL),
+          SizedBox(height: AppTheme.spacingXXXL),
           ScheduleInput(
             value: _schedule,
             onChanged: (value) => setState(() => _schedule = value),
           ),
+          SizedBox(height: AppTheme.spacingXXXL),
         ],
       ),
     );
