@@ -14,11 +14,16 @@ class ExpenseList extends StatelessWidget {
   final void Function(Expense expense) onExpenseTap;
   final void Function(Expense expense) onExpenseDismiss;
 
+  final String emptyText;
+  final bool showAddButton;
+
   const ExpenseList({
     super.key,
     required this.snapshot,
     required this.onExpenseTap,
     required this.onExpenseDismiss,
+    required this.emptyText,
+    required this.showAddButton,
   });
 
   Widget _buildEmpty(BuildContext context) {
@@ -26,24 +31,26 @@ class ExpenseList extends StatelessWidget {
       padding: const EdgeInsets.all(AppTheme.spacingL),
       child: Column(
         children: [
+          const SizedBox(height: AppTheme.spacingXXS),
           Text(
-            'Ready for peace of mind?',
+            emptyText,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppTheme.fontSizeXL),
           ),
-          const SizedBox(height: AppTheme.spacingS),
-          ElevatedButton(
-            onPressed: () => onExpenseTap(Database.expenses.create(context)),
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.all<Color>(
-                AppColors.positive,
+          const SizedBox(height: AppTheme.spacingM),
+          if (showAddButton)
+            ElevatedButton(
+              onPressed: () => onExpenseTap(Database.expenses.create(context)),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all<Color>(
+                  AppColors.positive,
+                ),
+              ),
+              child: const Text(
+                'Add a Bill',
+                style: TextStyle(color: AppColorsDark.textPrimary),
               ),
             ),
-            child: const Text(
-              'Add a Bill',
-              style: TextStyle(color: AppColorsDark.textPrimary),
-            ),
-          ),
         ],
       ),
     );

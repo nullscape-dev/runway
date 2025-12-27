@@ -46,6 +46,8 @@ class _HomeViewState extends State<HomeView> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
+
+          final hasNoExpenses = snapshot.data!.isEmpty;
           final snap = snapshot.data!.snapshotWindow(
             account,
             selectedWindow,
@@ -91,6 +93,10 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseDismiss: (expense) async {
                     await Database.expenses.delete(expense.id);
                   },
+                  emptyText: hasNoExpenses
+                      ? 'Ready for financial clarity?'
+                      : 'Nothing is due ${selectedWindow.duePhrase.toLowerCase()}!',
+                  showAddButton: hasNoExpenses,
                 ),
               ),
             ],
