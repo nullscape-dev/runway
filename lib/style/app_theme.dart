@@ -19,7 +19,7 @@ sealed class AppTheme {
   static const double fontSizeM = 14.0;
   static const double fontSizeL = 16.0;
   static const double fontSizeXL = 24.0;
-  static const double fontSizeXXL = 48.0;
+  static const double fontSizeXXL = 36.0;
   static const double fontSizeXXXL = 64.0;
 
   // Font weights
