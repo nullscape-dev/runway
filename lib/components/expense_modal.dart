@@ -84,7 +84,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                 autofocus: _nameController.text.isEmpty,
                 decoration: AppTheme.buildInputDecoration(
                   context,
-                  labelText: 'Expense Name',
+                  labelText: 'Name',
                   prefixIcon: Icon(
                     Icons.wallet,
                     color: AppColors.of(context).textSecondary,
