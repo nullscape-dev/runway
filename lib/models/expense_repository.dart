@@ -46,6 +46,7 @@ class ExpenseRepository {
   Future<void> save(Expense expense) async {
     await _isar.writeTxn(() async {
       await _isar.expenses.put(expense);
+      await expense.account.save();
     });
   }
 

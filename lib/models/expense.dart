@@ -14,6 +14,7 @@ class Expense {
   late RecurringDate schedule;
   final account = IsarLink<Account>();
 
+  @ignore
   bool get isSaved => id != Isar.autoIncrement;
 
   double getAccrued(DateTime date, {bool includeDue = false}) {

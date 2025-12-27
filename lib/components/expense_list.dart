@@ -40,7 +40,7 @@ class ExpenseList extends StatelessWidget {
               ),
             ),
             child: const Text(
-              'Add an Expense',
+              'Add a Bill',
               style: TextStyle(color: AppColorsDark.textPrimary),
             ),
           ),
