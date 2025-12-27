@@ -103,6 +103,8 @@ extension ExpenseListExt on List<Expense> {
 
   double getRequiredIncome(Snapshot s0, DateTime next) {
     Snapshot s1 = snapshot(s0.account, s0.end, next);
-    return s1.requiredBalance - (s0.totalAccrued - s0.floor);
+    return s1.requiredBalance -
+        (s0.totalAccrued - s0.floor) -
+        s0.account.buffer;
   }
 }
