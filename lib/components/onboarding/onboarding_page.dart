@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/style/app_theme.dart';
 
 class OnboardingPage extends StatelessWidget {
-  final void Function() onContinue;
+  final void Function()? onContinue;
   final String continueText;
   final Widget child;
 

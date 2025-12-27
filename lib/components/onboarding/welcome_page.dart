@@ -46,7 +46,7 @@ class _WelcomePageState extends State<WelcomePage> {
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
-      onContinue: widget.onContinue,
+      onContinue: _showThird ? widget.onContinue : null,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
