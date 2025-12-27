@@ -49,6 +49,12 @@ class ScheduleInput extends StatelessWidget {
           initialDate: value.origin,
           firstDate: DateTime(2020),
           lastDate: DateTime(2030),
+          builder: (context, child) => Theme(
+            data: MediaQuery.of(context).platformBrightness == Brightness.light
+                ? AppTheme.lightTheme
+                : AppTheme.darkTheme,
+            child: child!,
+          ),
         );
         if (picked != null) {
           value.origin = picked;

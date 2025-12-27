@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:runway/components/onboarding/info_text.dart';
 import 'package:runway/components/onboarding/onboarding_page.dart';
+import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
 class WelcomePage extends StatefulWidget {
@@ -61,6 +62,7 @@ class _WelcomePageState extends State<WelcomePage> {
               child: Text(
                 'Welcome to\nRunway',
                 style: TextStyle(
+                  color: AppColorsDark.textPrimary,
                   fontSize: AppTheme.fontSizeXXXL,
                   fontWeight: AppTheme.fontWeightBold,
                   height: 1.15,

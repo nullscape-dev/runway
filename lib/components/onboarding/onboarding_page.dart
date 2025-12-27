@@ -17,9 +17,12 @@ class OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingL),
-          child: child,
+        Theme(
+          data: AppTheme.darkTheme,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingL),
+            child: child,
+          ),
         ),
         Positioned(
           bottom: AppTheme.spacingL,

@@ -3,6 +3,7 @@ import 'package:runway/components/onboarding/onboarding_page.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/recurring_date.dart';
+import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
 class AccountSetupPage extends StatefulWidget {
@@ -37,6 +38,7 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
           Text(
             'Setup your\nPay Cycle',
             style: TextStyle(
+              color: AppColorsDark.textPrimary,
               fontSize: AppTheme.fontSizeXXXL,
               fontWeight: AppTheme.fontWeightBold,
               height: 1.15,

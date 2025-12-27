@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:runway/components/onboarding/info_text.dart';
 import 'package:runway/components/onboarding/onboarding_page.dart';
+import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,6 +23,7 @@ class LegalPage extends StatelessWidget {
           Text(
             'Privacy and\nTerms',
             style: TextStyle(
+              color: AppColorsDark.textPrimary,
               fontSize: AppTheme.fontSizeXXXL,
               fontWeight: AppTheme.fontWeightBold,
               height: 1.15,
@@ -44,6 +46,7 @@ class LegalPage extends StatelessWidget {
           RichText(
             text: TextSpan(
               style: TextStyle(
+                color: AppColorsDark.textPrimary,
                 fontSize: AppTheme.fontSizeM,
                 fontFamily: 'EncodeSansSemiCondensed',
               ),
