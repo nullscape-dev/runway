@@ -43,7 +43,7 @@ class RunwayDrawer extends StatelessWidget {
               icon: Icons.home_rounded,
               label: 'Home',
               selected: view == RunwayView.home,
-              onTap: _buildNavigator(context, '/', true),
+              onTap: _buildNavigator(context, '/home', true),
             ),
             // RunwayDrawerButton(
             //   icon: Icons.date_range_rounded,

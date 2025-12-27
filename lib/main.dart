@@ -8,6 +8,7 @@ import 'package:runway/models/database.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
+import 'package:runway/views/onboarding_view.dart';
 import 'package:runway/views/settings_view.dart';
 
 void main() async {
@@ -18,12 +19,11 @@ void main() async {
   await AppSettings.load();
 
   Account current;
+  bool onboard;
   if (await Database.accounts.isEmpty()) {
     final account = Database.accounts.create();
-    Database.accounts.save(account);
     current = account;
-
-    // TODO: Start onboarding
+    onboard = true;
   } else {
     Account? account = await Database.accounts.get(
       AppSettings.defaultAccountId,
@@ -34,18 +34,20 @@ void main() async {
       await AppSettings.save();
     }
     current = account;
+    onboard = false;
   }
 
   runApp(
     ChangeNotifierProvider(
       create: (_) => AccountState(current),
-      child: const MyApp(),
+      child: MyApp(onboard: onboard),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final bool onboard;
+  const MyApp({super.key, required this.onboard});
 
   // This widget is the root of your application.
   @override
@@ -55,11 +57,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
+      home: onboard ? OnboardingView() : HomeView(),
       routes: {
-        '/': (context) => HomeView(),
+        '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),
       },
-      initialRoute: '/',
     );
   }
 }
