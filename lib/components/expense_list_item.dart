@@ -4,7 +4,7 @@ import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/currency.dart';
+import 'package:runway/utils/formats.dart';
 
 class ExpenseListItem extends StatelessWidget {
   @override
@@ -112,7 +112,7 @@ class ExpenseListItem extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Text(Currency.format(totalAmount)),
+                Text(Formats.currency(totalAmount)),
               ],
             ),
           ),
@@ -153,7 +153,7 @@ class ExpenseListItem extends StatelessWidget {
       ];
       return days[nextDue.weekday - 1];
     } else {
-      return '${nextDue.month}/${nextDue.day}';
+      return Formats.date(nextDue);
     }
   }
 }

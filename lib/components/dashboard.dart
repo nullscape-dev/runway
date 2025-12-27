@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/currency.dart';
+import 'package:runway/utils/formats.dart';
 
 class Dashboard extends StatelessWidget {
   final Snapshot snapshot;
@@ -29,7 +29,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingS),
         Text(
-          Currency.formatInt(snapshot.requiredBalance.ceil()),
+          Formats.currencyInt(snapshot.requiredBalance.ceil()),
           style: TextStyle(
             fontSize: AppTheme.fontSizeXXXL,
             fontWeight: AppTheme.fontWeightBold,
@@ -39,7 +39,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingXL),
         Text(
-          'Due $duePhrase: ${Currency.format(snapshot.totalDue)}',
+          'Due $duePhrase: ${Formats.currency(snapshot.totalDue)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,
@@ -47,7 +47,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingS),
         Text(
-          'Target Income: ${Currency.format(requiredIncome)}',
+          'Target Income: ${Formats.currency(requiredIncome)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,

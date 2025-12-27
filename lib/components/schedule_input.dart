@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/formats.dart';
 
 class ScheduleInput extends StatelessWidget {
   final RecurringDate value;
@@ -65,13 +66,12 @@ class ScheduleInput extends StatelessWidget {
         // Prevents keyboard from appearing
         child: TextFormField(
           controller: TextEditingController(
-            text:
-                '${value.origin.month}/${value.origin.day}/${value.origin.year}',
+            text: Formats.date(value.origin, year: true),
           ),
           readOnly: true, // Prevents manual editing
           decoration: AppTheme.buildInputDecoration(
             context,
-            labelText: 'Start Date',
+            labelText: 'Date',
             prefixIcon: Icon(
               Icons.calendar_today,
               color: AppColors.of(context).secondary,
