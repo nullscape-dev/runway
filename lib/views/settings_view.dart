@@ -27,7 +27,7 @@ class _SettingsViewState extends State<SettingsView> {
       },
       child: RunwayScaffold(
         view: RunwayView.settings,
-        showBack: true,
+        navigationButton: NavigationButton.back,
         title: 'Settings',
         background: AppColors.positive,
         body: Padding(

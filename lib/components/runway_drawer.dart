@@ -86,4 +86,4 @@ class RunwayDrawer extends StatelessWidget {
   }
 }
 
-enum RunwayView { home, runway, projection, settings }
+enum RunwayView { home, onboarding, runway, projection, settings }

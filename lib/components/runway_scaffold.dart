@@ -7,23 +7,25 @@ import 'package:runway/style/app_theme.dart';
 class RunwayScaffold extends StatelessWidget {
   final RunwayView view;
   final List<Widget> actions;
-  final bool showBack;
+  final NavigationButton navigationButton;
   final String title;
+  final bool displayAppBar;
 
   final Color? background;
   final Gradient? gradient;
 
-  final Widget? body;
+  final Widget body;
 
   const RunwayScaffold({
     super.key,
     required this.view,
+    required this.body,
     this.actions = const [],
-    this.showBack = false,
+    this.navigationButton = NavigationButton.menu,
     this.title = '',
+    this.displayAppBar = true,
     this.gradient,
     this.background,
-    this.body,
   });
 
   @override
@@ -32,6 +34,7 @@ class RunwayScaffold extends StatelessWidget {
       extendBodyBehindAppBar: true,
       drawer: RunwayDrawer(view: view),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Container(
@@ -42,39 +45,42 @@ class RunwayScaffold extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(
-                    AppTheme.spacingM,
-                  ).copyWith(bottom: 0),
-                  child: Row(
-                    children: [
-                      Builder(
-                        builder: (context) => FloatingIconButton(
-                          icon: showBack ? Icons.arrow_back : Icons.menu,
-                          onPressed: () {
-                            if (showBack) {
-                              Navigator.pop(context);
-                            } else {
-                              Scaffold.of(context).openDrawer();
-                            }
-                          },
+                if (displayAppBar)
+                  Padding(
+                    padding: const EdgeInsets.all(
+                      AppTheme.spacingM,
+                    ).copyWith(bottom: 0),
+                    child: Row(
+                      children: [
+                        Builder(
+                          builder: (context) => FloatingIconButton(
+                            icon: navigationButton == NavigationButton.back
+                                ? Icons.arrow_back
+                                : Icons.menu,
+                            onPressed: () {
+                              if (navigationButton == NavigationButton.back) {
+                                Navigator.pop(context);
+                              } else {
+                                Scaffold.of(context).openDrawer();
+                              }
+                            },
+                          ),
                         ),
-                      ),
-                      SizedBox(width: AppTheme.spacingM),
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: AppTheme.fontSizeXL,
-                          fontWeight: AppTheme.fontWeightBold,
-                          color: AppColorsDark.textPrimary,
+                        SizedBox(width: AppTheme.spacingM),
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: AppTheme.fontSizeXL,
+                            fontWeight: AppTheme.fontWeightBold,
+                            color: AppColorsDark.textPrimary,
+                          ),
                         ),
-                      ),
-                      Spacer(),
-                      ...actions,
-                    ],
+                        Spacer(),
+                        ...actions,
+                      ],
+                    ),
                   ),
-                ),
-                if (body != null) Expanded(child: body!),
+                Expanded(child: body),
               ],
             ),
           ),
@@ -83,3 +89,5 @@ class RunwayScaffold extends StatelessWidget {
     );
   }
 }
+
+enum NavigationButton { back, menu }
