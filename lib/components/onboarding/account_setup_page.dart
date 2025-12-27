@@ -35,7 +35,7 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Setup\nPay Cycle',
+            'Setup your\nPay Cycle',
             style: TextStyle(
               fontSize: AppTheme.fontSizeXXXL,
               fontWeight: AppTheme.fontWeightBold,
