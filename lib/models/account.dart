@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 

@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 
 part 'recurring_date.g.dart';
