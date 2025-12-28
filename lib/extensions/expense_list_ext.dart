@@ -55,10 +55,7 @@ extension ExpenseListExt on List<Expense> {
 
   double _getAccruedEndOfPeriod(DateTime date, RecurringDate paySchedule) {
     final target = paySchedule.findAfter(date).yesterday();
-    return fold<double>(
-      0,
-      (sum, ex) => sum + ex.getAccrued(target, includeDue: false),
-    );
+    return fold<double>(0, (sum, ex) => sum + ex.getAccrued(target));
   }
 
   List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start, DateTime end) {
@@ -67,7 +64,7 @@ extension ExpenseListExt on List<Expense> {
     // Build the expense snapshots.
     for (Expense expense in this) {
       final nextDue = expense.schedule.findAfterOrSame(start);
-      final accrued = expense.getAccrued(end.yesterday(), includeDue: false);
+      final accrued = expense.getAccrued(end.yesterday());
       final due = expense.getDueBetween(start, end);
 
       expenses.add(

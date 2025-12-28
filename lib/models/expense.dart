@@ -17,18 +17,14 @@ class Expense {
   @ignore
   bool get isSaved => id != Isar.autoIncrement;
 
-  double getAccrued(DateTime date, {bool includeDue = false}) {
+  double getAccrued(DateTime date) {
     final prev = schedule.findBeforeOrSame(date);
     final next = schedule.findAfter(date);
 
-    if (prev.isDate(date) && includeDue) {
-      return amount;
-    } else {
-      int cycle = next.difference(prev).inDays;
-      int elapsed = date.difference(prev).inDays;
-      double t = elapsed / cycle;
-      return amount * t;
-    }
+    int cycle = next.difference(prev).inDays;
+    int elapsed = date.difference(prev).inDays;
+    double t = elapsed / cycle;
+    return amount * t;
   }
 
   /// Gets the accrued amount that should be available between start (inclusive) and end (exclusive) dates.
@@ -36,7 +32,7 @@ class Expense {
     if (start.isDate(end)) {
       return getAccrued(start);
     }
-    final accrued = getAccrued(end.yesterday(), includeDue: false);
+    final accrued = getAccrued(end.yesterday());
     final due = getDueBetween(start, end);
     return accrued + due;
   }
