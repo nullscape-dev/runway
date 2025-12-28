@@ -9,7 +9,11 @@ class RecurringDate {
   @enumerated
   late Period period;
 
-  DateTime _find(DateTime date, bool before, bool inclusive) {
+  ({DateTime date, int index}) _find(
+    DateTime date,
+    bool before,
+    bool inclusive,
+  ) {
     final origin = this.origin.getDate();
     date = date.getDate();
     if (!inclusive) {
@@ -23,7 +27,7 @@ class RecurringDate {
     while (true) {
       final next = period.step(origin, steps);
       if (next.isDate(date)) {
-        return next;
+        return (date: date, index: steps);
       }
 
       if (direction == 1 && next.isAfter(date)) {
@@ -42,13 +46,35 @@ class RecurringDate {
 
       steps += direction;
     }
-    return candidate;
+    return (date: candidate, index: steps);
   }
 
-  DateTime findBefore(DateTime date) => _find(date, true, false);
-  DateTime findBeforeOrSame(DateTime date) => _find(date, true, true);
-  DateTime findAfter(DateTime date) => _find(date, false, false);
-  DateTime findAfterOrSame(DateTime date) => _find(date, false, true);
+  /// Finds the occurrence exclusively before [date].
+  DateTime findBefore(DateTime date) => _find(date, true, false).date;
+
+  /// Finds the occurrence inclusively before [date].
+  DateTime findBeforeOrSame(DateTime date) => _find(date, true, true).date;
+
+  /// Finds the occurrence exclusively after [date].
+  DateTime findAfter(DateTime date) => _find(date, false, false).date;
+
+  /// Finds the occurrence inclusively after [date].
+  DateTime findAfterOrSame(DateTime date) => _find(date, false, true).date;
+
+  /// Returns an occurrence from [index].
+  DateTime fromIndex(int index) {
+    return period.step(origin, index);
+  }
+
+  /// Finds the occurrence index from [date] or null if it's not an occurrence.
+  int? getIndex(DateTime date) {
+    final result = _find(date, true, true);
+    if (result.date.isDate(date)) {
+      return result.index;
+    } else {
+      return null;
+    }
+  }
 }
 
 enum Period {

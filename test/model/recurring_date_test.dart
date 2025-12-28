@@ -254,4 +254,105 @@ void main() {
       expect(before.isAtSameMomentAs(after), false);
     });
   });
+
+  group('RecurringDate - Indexing checks', () {
+    test('fromIndex 0 returns origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 11, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.fromIndex(0);
+      expect(result, DateTime(2024, 11, 1));
+    });
+
+    test('fromIndex 1 returns occurrence after origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 11, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.fromIndex(1);
+      expect(result, DateTime(2024, 11, 8));
+    });
+
+    test('fromIndex -1 returns occurrence before origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 11, 25)
+        ..period = Period.weekly;
+
+      final result = recurring.fromIndex(-1);
+      expect(result, DateTime(2024, 11, 18));
+    });
+
+    test('fromIndex returns distant occurrence after origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.fromIndex(12);
+      expect(result, DateTime(2026, 3, 26));
+    });
+
+    test('fromIndex returns distant occurrence before origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.fromIndex(-15);
+      expect(result, DateTime(2025, 9, 18));
+    });
+
+    test('getIndex origin returns 0', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(recurring.origin);
+      expect(result, 0);
+    });
+
+    test('getIndex previous occurrence returns -1', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(DateTime(2025, 12, 25));
+      expect(result, -1);
+    });
+
+    test('getIndex next occurrence returns 1', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(DateTime(2026, 1, 8));
+      expect(result, 1);
+    });
+
+    test('getIndex returns distant index after origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(DateTime(2026, 3, 26));
+      expect(result, 12);
+    });
+
+    test('getIndex returns distant index before origin', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(DateTime(2025, 9, 18));
+      expect(result, -15);
+    });
+
+    test('getIndex returns null on non-occurrence date', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2026, 1, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.getIndex(DateTime(2025, 9, 17));
+      expect(result, null);
+    });
+  });
 }
