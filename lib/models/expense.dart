@@ -53,4 +53,24 @@ class Expense {
     DateTime today = DateTimeExt.today();
     return today.isDate(schedule.findAfterOrSame(today));
   }
+
+  /// Converts this expense to JSON.
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'amount': amount,
+      'schedule': schedule.toJson(),
+      'account': account.value!.id,
+    };
+  }
+
+  /// Creates an expense from JSON without an account link.
+  static Expense fromJson(Map<String, dynamic> json) {
+    return Expense()
+      ..id = json['id']
+      ..name = json['name']
+      ..amount = json['amount']
+      ..schedule = RecurringDate.fromJson(json['schedule']);
+  }
 }

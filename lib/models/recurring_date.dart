@@ -75,6 +75,16 @@ class RecurringDate {
       return null;
     }
   }
+
+  Map<String, dynamic> toJson() {
+    return {'origin': origin.toIso8601String(), 'period': period.name};
+  }
+
+  static RecurringDate fromJson(Map<String, dynamic> json) {
+    return RecurringDate()
+      ..origin = DateTime.parse(json['origin'])
+      ..period = Period.values.firstWhere((e) => e.name == json['period']);
+  }
 }
 
 enum Period {
