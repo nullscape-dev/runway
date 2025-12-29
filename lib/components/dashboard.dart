@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/components/info_tool_tip.dart';
 import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
@@ -20,11 +21,16 @@ class Dashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          'Target Balance',
-          style: TextStyle(
-            fontSize: AppTheme.fontSizeL,
-            color: AppColorsDark.textSecondary,
+        InfoToolTip(
+          tip:
+              'Target Balance is how much you need today to pay this and future cycle\'s bills on time.',
+          footer: 'Not financial advice, informational only',
+          child: Text(
+            'Target Balance',
+            style: TextStyle(
+              fontSize: AppTheme.fontSizeL,
+              color: AppColorsDark.textSecondary,
+            ),
           ),
         ),
         SizedBox(height: AppTheme.spacingS),
@@ -46,11 +52,16 @@ class Dashboard extends StatelessWidget {
           ),
         ),
         SizedBox(height: AppTheme.spacingS),
-        Text(
-          'Target Income: ${Formats.currency(requiredIncome)}',
-          style: TextStyle(
-            fontSize: AppTheme.fontSizeL,
-            color: AppColorsDark.textSecondary,
+        InfoToolTip(
+          tip:
+              'Target Income is how much you need to earn next paycheck to stay on track with Target Balance.',
+          footer: 'Not financial advice, informational only',
+          child: Text(
+            'Target Income: ${Formats.currency(requiredIncome)}',
+            style: TextStyle(
+              fontSize: AppTheme.fontSizeL,
+              color: AppColorsDark.textSecondary,
+            ),
           ),
         ),
       ],
