@@ -49,6 +49,8 @@ class Database {
 
   /// Imports a [json] string to the database.
   static Future<void> importJson(String json) async {
+    print(json);
+
     final data = jsonDecode(json) as Map<String, dynamic>;
     final accounts = (data['accounts'] as List)
         .map((e) => Account.fromJson(e))
@@ -65,7 +67,7 @@ class Database {
 
       for (int i = 0; i < expenses.length; i++) {
         final expense = expenses[i];
-        final accountId = expenseData[i]['accountId'];
+        final accountId = expenseData[i]['account'];
 
         expense.account.value = accounts.firstWhere((e) => e.id == accountId);
         await expense.account.save();

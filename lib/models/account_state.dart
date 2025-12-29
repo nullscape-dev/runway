@@ -9,8 +9,9 @@ class AccountState extends ChangeNotifier {
   AccountState(this._current);
 
   /// Swaps the current account with a new account.
-  void swap(Account account) {
-    if (_current.id == account.id) return;
+  void swap(Account account, {force = false}) {
+    if (!force && _current.id == account.id) return;
+
     _current = account;
     notifyListeners();
   }
