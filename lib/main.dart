@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:isar_community/isar.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
@@ -25,15 +24,7 @@ void main() async {
     current = account;
     onboard = true;
   } else {
-    Account? account = await Database.accounts.get(
-      AppSettings.defaultAccountId,
-    );
-    if (account == null) {
-      account = (await Database.isar.accounts.where().findFirst())!;
-      AppSettings.defaultAccountId = account.id;
-      await AppSettings.save();
-    }
-    current = account;
+    current = await AppSettings.findDefaultAccount();
     onboard = false;
   }
 
