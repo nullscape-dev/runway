@@ -49,8 +49,6 @@ class Database {
 
   /// Imports a [json] string to the database.
   static Future<void> importJson(String json) async {
-    print(json);
-
     final data = jsonDecode(json) as Map<String, dynamic>;
     final accounts = (data['accounts'] as List)
         .map((e) => Account.fromJson(e))
