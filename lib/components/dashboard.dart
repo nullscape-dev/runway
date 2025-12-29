@@ -23,7 +23,7 @@ class Dashboard extends StatelessWidget {
       children: [
         InfoToolTip(
           tip:
-              'Target Balance is how much you need today to pay this and future cycle\'s bills on time.',
+              'Target Balance is how much you need today to pay this and future cycle\'s bills on time. Includes a small safety buffer.',
           footer: 'Not financial advice, informational only',
           child: Text(
             'Target Balance',

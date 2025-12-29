@@ -32,7 +32,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
 
     _nameController = TextEditingController(text: widget.expense.name);
     _amountController = TextEditingController(
-      text: widget.expense.amount > 0 ? widget.expense.amount.toString() : '',
+      text: widget.expense.amount.toStringAsFixed(2),
     );
     _schedule = widget.expense.schedule;
   }

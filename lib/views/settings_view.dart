@@ -66,13 +66,13 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                   SizedBox(height: AppTheme.spacingM),
                   TextFormField(
-                    initialValue: state.current.buffer.toString(),
+                    initialValue: state.current.buffer.toStringAsFixed(2),
                     onChanged: (value) {
-                      state.current.buffer = double.tryParse(value) ?? 0;
+                      state.current.buffer = double.tryParse(value) ?? 0.0;
                     },
                     decoration: AppTheme.buildInputDecoration(
                       context,
-                      labelText: 'Buffer',
+                      labelText: 'Safety Buffer',
                       prefixIcon: Icon(
                         Icons.attach_money,
                         color: AppColors.of(context).textSecondary,
