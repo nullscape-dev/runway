@@ -90,9 +90,7 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseTap: (expense) {
                     _showExpenseModal(expense);
                   },
-                  onExpenseDismiss: (expense) async {
-                    await Database.expenses.delete(expense.id);
-                  },
+                  onExpenseDismiss: _deleteExpense,
                   emptyText: hasNoExpenses
                       ? 'Ready for financial clarity?'
                       : 'Nothing is due ${selectedWindow.duePhrase.toLowerCase()}!',
@@ -110,7 +108,14 @@ class _HomeViewState extends State<HomeView> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => ExpenseModal(expense: expense),
+      builder: (context) => ExpenseModal(
+        expense: expense,
+        onDelete: expense.isSaved ? () => _deleteExpense(expense) : null,
+      ),
     );
+  }
+
+  Future<void> _deleteExpense(Expense expense) async {
+    await Database.expenses.delete(expense.id);
   }
 }

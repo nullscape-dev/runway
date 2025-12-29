@@ -4,6 +4,7 @@ import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/dialogs.dart';
 import 'package:runway/utils/formats.dart';
 
 class ExpenseListItem extends StatelessWidget {
@@ -38,30 +39,7 @@ class ExpenseListItem extends StatelessWidget {
       key: key,
       direction: DismissDirection.endToStart,
       confirmDismiss: (direction) async {
-        return await showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: AppColors.of(context).surface,
-            title: Text('Delete $name?'),
-            content: Text('This action cannot be undone.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(
-                  'Cancel',
-                  style: TextStyle(color: AppColors.of(context).textPrimary),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(
-                  'Delete',
-                  style: TextStyle(color: AppColors.negative),
-                ),
-              ),
-            ],
-          ),
-        );
+        return await Dialogs.confirmDeletion(context, name);
       },
       onDismissed: (direction) => onDismiss(),
       background: Container(

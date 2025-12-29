@@ -5,11 +5,13 @@ import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/dialogs.dart';
 
 class ExpenseModal extends StatefulWidget {
   final Expense expense;
+  final Future<void> Function()? onDelete;
 
-  const ExpenseModal({super.key, required this.expense});
+  const ExpenseModal({super.key, required this.expense, this.onDelete});
 
   @override
   State<ExpenseModal> createState() => _ExpenseModalState();
@@ -56,6 +58,15 @@ class _ExpenseModalState extends State<ExpenseModal> {
     return true;
   }
 
+  Future<void> _delete() async {
+    if (await Dialogs.confirmDeletion(context, widget.expense.name)) {
+      await widget.onDelete!();
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -66,6 +77,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
         if (didPop) return;
         if (await _submit() && context.mounted) {
           Navigator.pop(context);
+          return;
         }
       },
       child: Padding(
@@ -128,6 +140,28 @@ class _ExpenseModalState extends State<ExpenseModal> {
                   _isDirty = true;
                   _schedule = value;
                 }),
+              ),
+              if (widget.onDelete != null)
+                const SizedBox(height: AppTheme.spacingM),
+              if (widget.onDelete != null)
+                TextButton(
+                  onPressed: _delete,
+                  child: Text(
+                    'Delete',
+                    style: TextStyle(
+                      color: AppColors.negative,
+                      fontSize: AppTheme.fontSizeL,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: AppTheme.spacingL),
+              Text(
+                'Saves on close',
+                style: TextStyle(
+                  color: AppColors.of(context).textTertiary,
+                  fontSize: AppTheme.fontSizeM,
+                  fontWeight: AppTheme.fontWeightMedium,
+                ),
               ),
             ],
           ),
