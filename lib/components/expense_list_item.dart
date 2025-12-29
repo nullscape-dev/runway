@@ -144,7 +144,7 @@ class ExpenseListItem extends StatelessWidget {
       // Due this week - show day of week
       const days = [
         'Monday',
-        'Tueday',
+        'Tuesday',
         'Wednesday',
         'Thursday',
         'Friday',
