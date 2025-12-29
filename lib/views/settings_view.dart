@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/privacy_and_terms.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
@@ -89,6 +90,8 @@ class _SettingsViewState extends State<SettingsView> {
                       return null;
                     },
                   ),
+                  Spacer(),
+                  PrivacyAndTerms(color: AppColors.of(context).textPrimary),
                 ],
               ),
             ),

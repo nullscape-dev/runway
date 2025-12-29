@@ -1,10 +1,9 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:runway/components/onboarding/info_text.dart';
 import 'package:runway/components/onboarding/onboarding_page.dart';
+import 'package:runway/components/privacy_and_terms.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class LegalPage extends StatelessWidget {
   final void Function() onContinue;
@@ -43,45 +42,9 @@ class LegalPage extends StatelessWidget {
             text: 'Not financial advice - informational tool only',
           ),
           SizedBox(height: AppTheme.spacingXXL),
-          RichText(
-            text: TextSpan(
-              style: TextStyle(
-                color: AppColorsDark.textPrimary,
-                fontSize: AppTheme.fontSizeM,
-                fontFamily: 'EncodeSansSemiCondensed',
-              ),
-              children: [
-                TextSpan(text: 'Read our '),
-                TextSpan(
-                  text: 'Privacy Policy',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                  recognizer: _buildLinkRecognizer(
-                    'https://runway.nullscape.dev/privacy',
-                  ),
-                ),
-                TextSpan(text: ' and '),
-                TextSpan(
-                  text: 'Terms of Service',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                  recognizer: _buildLinkRecognizer(
-                    'https://runway.nullscape.dev/terms',
-                  ),
-                ),
-              ],
-            ),
-          ),
+          PrivacyAndTerms(color: AppColorsDark.textPrimary, prefix: true),
         ],
       ),
     );
-  }
-
-  TapGestureRecognizer _buildLinkRecognizer(String url) {
-    return TapGestureRecognizer()
-      ..onTap = () async {
-        final Uri uri = Uri.parse(url);
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri);
-        }
-      };
   }
 }
