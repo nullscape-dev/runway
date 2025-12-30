@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
@@ -12,24 +13,27 @@ class ExpenseListItem extends StatelessWidget {
   // ignore: overridden_fields
   final Key key;
 
-  final String name;
-  final double accruedAmount;
-  final double totalAmount;
-  final bool isDueToday;
-  final bool isOverdue;
-  final DateTime nextDue;
+  final ExpenseSnapshot es;
   final bool isFirst;
   final void Function() onTap;
   final void Function() onDismiss;
 
+  String get name => es.expense.name;
+  double get amount => es.expense.amount;
+
+  ExpenseDueState get due {
+    if (es.expense.isOverdue) {
+      return ExpenseDueState.overdue;
+    } else if (es.nextDue.isDate(DateTimeExt.today())) {
+      return ExpenseDueState.due;
+    } else {
+      return ExpenseDueState.upcoming;
+    }
+  }
+
   const ExpenseListItem({
     required this.key,
-    required this.name,
-    required this.accruedAmount,
-    required this.totalAmount,
-    required this.isDueToday,
-    required this.isOverdue,
-    required this.nextDue,
+    required this.es,
     required this.isFirst,
     required this.onTap,
     required this.onDismiss,
@@ -69,23 +73,23 @@ class ExpenseListItem extends StatelessWidget {
       ).copyWith(top: isFirst ? AppTheme.spacingL : AppTheme.spacingM),
       child: Row(
         children: [
-          isOverdue
-              ? Icon(
-                  Icons.warning_rounded,
-                  color: AppColors.negative,
-                  size: AppTheme.fontSizeXL,
-                )
-              : isDueToday
-              ? Icon(
-                  Icons.schedule,
-                  color: AppColors.negative,
-                  size: AppTheme.fontSizeXL,
-                )
-              : Icon(
-                  Icons.attach_money,
-                  color: AppColors.of(context).textSecondary,
-                  size: AppTheme.fontSizeXL,
-                ),
+          switch (due) {
+            ExpenseDueState.overdue => Icon(
+              Icons.warning_rounded,
+              color: AppColors.negative,
+              size: AppTheme.fontSizeXL,
+            ),
+            ExpenseDueState.due => Icon(
+              Icons.schedule,
+              color: AppColors.negative,
+              size: AppTheme.fontSizeXL,
+            ),
+            ExpenseDueState.upcoming => Icon(
+              Icons.attach_money,
+              color: AppColors.of(context).textSecondary,
+              size: AppTheme.fontSizeXL,
+            ),
+          },
           SizedBox(width: AppTheme.spacingM),
           Expanded(
             child: Column(
@@ -98,7 +102,7 @@ class ExpenseListItem extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Text(Formats.currency(totalAmount)),
+                Text(Formats.currency(amount)),
               ],
             ),
           ),
@@ -107,7 +111,7 @@ class ExpenseListItem extends StatelessWidget {
             style: TextStyle(
               fontSize: AppTheme.fontSizeM,
               fontWeight: FontWeight.w500,
-              color: isDueToday
+              color: due != ExpenseDueState.upcoming
                   ? AppColors.negative
                   : AppColors.of(context).textTertiary,
             ),
@@ -119,15 +123,15 @@ class ExpenseListItem extends StatelessWidget {
   }
 
   String _getDueDateText() {
-    if (isOverdue) return 'Overdue';
+    if (due == ExpenseDueState.overdue) return 'Overdue';
+    if (due == ExpenseDueState.due) return 'Today';
+
     final today = DateTimeExt.today();
     final tomorrow = today.add(const Duration(days: 1));
 
-    if (nextDue == today) {
-      return 'Today';
-    } else if (nextDue == tomorrow) {
+    if (es.nextDue == tomorrow) {
       return 'Tomorrow';
-    } else if (nextDue.isBefore(Period.weekly.step(today, 1))) {
+    } else if (es.nextDue.isBefore(Period.weekly.step(today, 1))) {
       // Due this week - show day of week
       const days = [
         'Monday',
@@ -138,9 +142,11 @@ class ExpenseListItem extends StatelessWidget {
         'Saturday',
         'Sunday',
       ];
-      return days[nextDue.weekday - 1];
+      return days[es.nextDue.weekday - 1];
     } else {
-      return Formats.date(nextDue);
+      return Formats.date(es.nextDue);
     }
   }
 }
+
+enum ExpenseDueState { upcoming, due, overdue }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
-import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/snapshot.dart';
@@ -57,8 +56,6 @@ class ExpenseList extends StatelessWidget {
   }
 
   Widget _buildList(BuildContext context) {
-    DateTime today = DateTimeExt.today();
-
     return SafeArea(
       child: ListView.builder(
         itemCount: snapshot.expenses.length,
@@ -66,12 +63,7 @@ class ExpenseList extends StatelessWidget {
           final es = snapshot.expenses[index];
           return ExpenseListItem(
             key: Key(es.expense.id.toString()),
-            name: es.expense.name,
-            accruedAmount: es.accrued,
-            totalAmount: es.expense.amount,
-            isOverdue: es.expense.isOverdue,
-            isDueToday: es.nextDue.isDate(today),
-            nextDue: es.nextDue,
+            es: es,
             isFirst: index == 0,
             onTap: () => onExpenseTap(es.expense),
             onDismiss: () => onExpenseDismiss(es.expense),
