@@ -71,5 +71,6 @@ class Database {
         await expense.account.save();
       }
     });
+    await Database.expenses.processOverdueExpenses();
   }
 }
