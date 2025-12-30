@@ -8,11 +8,12 @@ class Snapshot {
 
   final double totalAccrued;
   final double totalDue;
+  final double totalOverdue;
 
   final double floor;
 
   double get requiredBalance {
-    return totalAccrued + totalDue - floor + account.buffer;
+    return totalAccrued + totalDue + totalOverdue - floor + account.buffer;
   }
 
   Snapshot({
@@ -22,6 +23,7 @@ class Snapshot {
     required this.end,
     required this.totalAccrued,
     required this.totalDue,
+    required this.totalOverdue,
     required this.floor,
   });
 
@@ -37,6 +39,7 @@ class Snapshot {
       end: end,
       totalAccrued: 0,
       totalDue: 0,
+      totalOverdue: 0,
       floor: 0,
     );
   }

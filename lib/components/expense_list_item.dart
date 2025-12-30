@@ -16,6 +16,7 @@ class ExpenseListItem extends StatelessWidget {
   final double accruedAmount;
   final double totalAmount;
   final bool isDueToday;
+  final bool isOverdue;
   final DateTime nextDue;
   final bool isFirst;
   final void Function() onTap;
@@ -27,6 +28,7 @@ class ExpenseListItem extends StatelessWidget {
     required this.accruedAmount,
     required this.totalAmount,
     required this.isDueToday,
+    required this.isOverdue,
     required this.nextDue,
     required this.isFirst,
     required this.onTap,
@@ -67,7 +69,13 @@ class ExpenseListItem extends StatelessWidget {
       ).copyWith(top: isFirst ? AppTheme.spacingL : AppTheme.spacingM),
       child: Row(
         children: [
-          isDueToday
+          isOverdue
+              ? Icon(
+                  Icons.warning_rounded,
+                  color: AppColors.negative,
+                  size: AppTheme.fontSizeXL,
+                )
+              : isDueToday
               ? Icon(
                   Icons.schedule,
                   color: AppColors.negative,
@@ -111,6 +119,7 @@ class ExpenseListItem extends StatelessWidget {
   }
 
   String _getDueDateText() {
+    if (isOverdue) return 'Overdue';
     final today = DateTimeExt.today();
     final tomorrow = today.add(const Duration(days: 1));
 

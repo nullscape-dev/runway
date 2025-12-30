@@ -7,12 +7,13 @@ part 'expense.g.dart';
 
 @collection
 class Expense {
-  Id id = Isar.autoIncrement; // you can also use id = null to auto increment
+  Id id = Isar.autoIncrement;
 
   late String name;
   late double amount;
-  late RecurringDate schedule;
+  RecurringDate? schedule;
   int? lastClearedIndex;
+  bool isClearedManually = false;
 
   final account = IsarLink<Account>();
 
@@ -20,30 +21,81 @@ class Expense {
   bool get isSaved => id != Isar.autoIncrement;
 
   @ignore
+  bool get isOverdue => schedule == null;
+
+  @ignore
   DateTime get lastCleared {
+    if (isOverdue) {
+      throw StateError('Cannot get lastCleared of an overdue expense.');
+    }
     return lastClearedIndex == null
-        ? schedule.findBefore(DateTimeExt.today())
-        : schedule.fromIndex(lastClearedIndex!);
+        ? schedule!.findBefore(DateTimeExt.today())
+        : schedule!.fromIndex(lastClearedIndex!);
   }
 
-  /// Progresses lastClearedIndex or sets to the next due date's index.
+  /// Increments [lastClearedIndex] or sets to the next due date's index.
   void clear() {
+    if (isOverdue) {
+      throw StateError('Cannot clear an overdue expense, delete it instead.');
+    }
     if (lastClearedIndex == null) {
-      lastClearedIndex = schedule.getIndex(
-        schedule.findAfterOrSame(DateTimeExt.today()),
+      lastClearedIndex = schedule!.getIndex(
+        schedule!.findAfterOrSame(DateTimeExt.today()),
       );
     } else {
       lastClearedIndex = lastClearedIndex! + 1;
     }
   }
 
+  /// Decrements [lastClearedIndex] or sets to the previous due date's index.
+  void unclear() {
+    if (isOverdue) {
+      throw StateError('Cannot unclear an overdue expense.');
+    }
+    if (lastClearedIndex == null) {
+      lastClearedIndex =
+          schedule!.getIndex(schedule!.findBefore(DateTimeExt.today()))! - 1;
+    } else {
+      lastClearedIndex = lastClearedIndex! - 1;
+    }
+  }
+
+  /// Resets the [lastClearedIndex]
+  void resetCleared() {
+    if (isOverdue) {
+      throw StateError('Cannot reset cleared an overdue expense.');
+    }
+
+    lastClearedIndex = isClearedManually
+        ? schedule!.getIndex(schedule!.findBefore(DateTimeExt.today()))
+        : null;
+  }
+
+  Expense? tryCreateOverdueExpense() {
+    if (isOverdue) {
+      throw StateError(
+        'Cannot create an overdue expense from an overdue expense.',
+      );
+    }
+    if (DateTimeExt.today().isAfter(
+      schedule!.fromIndex(lastClearedIndex! + 1),
+    )) {
+      return Expense()
+        ..name = name
+        ..amount = amount
+        ..account.value = account.value;
+    } else {
+      return null;
+    }
+  }
+
   /// Get the amount accrued on a specific date.
   double getAccrued(DateTime date) {
-    if (date.isBefore(lastCleared)) {
+    if (isOverdue || date.isBeforeOrSame(lastCleared)) {
       return 0;
     } else {
-      final prev = schedule.findBeforeOrSame(date);
-      final next = schedule.findAfter(date);
+      final prev = schedule!.findBeforeOrSame(date);
+      final next = schedule!.findAfter(date);
 
       int cycle = next.difference(prev).inDays;
       int elapsed = date.difference(prev).inDays;
@@ -54,14 +106,17 @@ class Expense {
 
   /// Gets the amount due between two dates.
   double getDueBetween(DateTime start, DateTime end) {
-    double amount = 0;
-    DateTime due = schedule.findAfterOrSame(start);
-    while (due.isBefore(end)) {
-      amount += due.isAfter(lastCleared) ? this.amount : 0;
-      due = schedule.findAfter(due);
+    if (isOverdue) {
+      return amount;
+    } else {
+      double amount = 0;
+      DateTime due = schedule!.findAfterOrSame(start);
+      while (due.isBefore(end)) {
+        amount += due.isAfter(lastCleared) ? this.amount : 0;
+        due = schedule!.findAfter(due);
+      }
+      return amount;
     }
-
-    return amount;
   }
 
   /// Converts this expense to JSON.
@@ -70,8 +125,9 @@ class Expense {
       'id': id,
       'name': name,
       'amount': amount,
-      'schedule': schedule.toJson(),
+      if (schedule != null) 'schedule': schedule!.toJson(),
       if (lastClearedIndex != null) 'lastClearedIndex': lastClearedIndex,
+      'isClearedManually': isClearedManually,
       'account': account.value!.id,
     };
   }
@@ -82,7 +138,10 @@ class Expense {
       ..id = json['id']
       ..name = json['name']
       ..amount = json['amount']
+      ..schedule = json['schedule'] != null
+          ? RecurringDate.fromJson(json['schedule'])
+          : null
       ..lastClearedIndex = json['lastClearedIndex']
-      ..schedule = RecurringDate.fromJson(json['schedule']);
+      ..isClearedManually = json['isClearedManually'] ?? false;
   }
 }

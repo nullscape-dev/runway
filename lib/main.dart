@@ -25,6 +25,7 @@ void main() async {
     onboard = true;
   } else {
     current = await AppSettings.findDefaultAccount();
+    await Database.expenses.processOverdueExpenses();
     onboard = false;
   }
 
@@ -36,9 +37,33 @@ void main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final bool onboard;
   const MyApp({super.key, required this.onboard});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      await Database.expenses.processOverdueExpenses();
+    }
+  }
 
   // This widget is the root of your application.
   @override
@@ -48,7 +73,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      home: onboard ? OnboardingView() : HomeView(),
+      home: widget.onboard ? OnboardingView() : HomeView(),
       routes: {
         '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),

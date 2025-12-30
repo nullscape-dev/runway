@@ -127,7 +127,13 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> _unclearExpense(Expense expense) async {
-    expense.lastClearedIndex = null;
+    expense.unclear();
+    Expense? overdue = expense.tryCreateOverdueExpense();
+    if (overdue != null) {
+      await Database.expenses.save(overdue);
+      expense.clear();
+    }
+
     await Database.expenses.save(expense);
   }
 }

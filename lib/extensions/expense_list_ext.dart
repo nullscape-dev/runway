@@ -19,11 +19,15 @@ extension ExpenseListExt on List<Expense> {
     }
     List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(start, end);
 
-    double totalAccrued = 0, totalDue = 0;
+    double totalAccrued = 0, totalDue = 0, totalOverdue = 0;
     double floor = _getAccruedEndOfPeriod(start, account.paySchedule);
     for (final es in expenses) {
       totalAccrued += es.accrued;
-      totalDue += es.due;
+      if (es.expense.isOverdue) {
+        totalOverdue += es.due;
+      } else {
+        totalDue += es.due;
+      }
 
       // Accrued End of Period
       final accruedEop = _getAccruedEndOfPeriod(
@@ -48,6 +52,7 @@ extension ExpenseListExt on List<Expense> {
       end: end,
       totalAccrued: totalAccrued,
       totalDue: totalDue,
+      totalOverdue: totalOverdue,
       floor: floor,
     );
     return snap;
@@ -63,9 +68,14 @@ extension ExpenseListExt on List<Expense> {
 
     // Build the expense snapshots.
     for (Expense expense in this) {
-      var nextDue = expense.schedule.findAfterOrSame(start);
-      while (nextDue.isBeforeOrSame(expense.lastCleared)) {
-        nextDue = expense.schedule.findAfter(nextDue);
+      DateTime nextDue;
+      if (expense.isOverdue) {
+        nextDue = start;
+      } else {
+        nextDue = expense.schedule!.findAfterOrSame(start);
+        while (nextDue.isBeforeOrSame(expense.lastCleared)) {
+          nextDue = expense.schedule!.findAfter(nextDue);
+        }
       }
 
       final accrued = expense.getAccrued(end.yesterday());
@@ -84,7 +94,13 @@ extension ExpenseListExt on List<Expense> {
     }
 
     // Sort by due date.
-    expenses.sort((a, b) => a.nextDue.compareTo(b.nextDue));
+    expenses.sort((a, b) {
+      if (a.expense.isOverdue != b.expense.isOverdue) {
+        return a.expense.isOverdue ? -1 : 1;
+      } else {
+        return a.nextDue.compareTo(b.nextDue);
+      }
+    });
     return expenses;
   }
 
@@ -104,8 +120,7 @@ extension ExpenseListExt on List<Expense> {
 
   double getRequiredIncome(Snapshot s0, DateTime next) {
     Snapshot s1 = snapshot(s0.account, s0.end, next);
-    return s1.requiredBalance -
-        (s0.totalAccrued - s0.floor) -
-        s0.account.buffer;
+    return (s1.requiredBalance - s1.totalOverdue - s1.account.buffer) -
+        (s0.totalAccrued - s0.floor);
   }
 }

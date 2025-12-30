@@ -69,6 +69,7 @@ class ExpenseList extends StatelessWidget {
             name: es.expense.name,
             accruedAmount: es.accrued,
             totalAmount: es.expense.amount,
+            isOverdue: es.expense.isOverdue,
             isDueToday: es.nextDue.isDate(today),
             nextDue: es.nextDue,
             isFirst: index == 0,

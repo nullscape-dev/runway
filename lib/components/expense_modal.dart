@@ -31,7 +31,8 @@ class _ExpenseModalState extends State<ExpenseModal> {
 
   late TextEditingController _nameController;
   late TextEditingController _amountController;
-  late RecurringDate _schedule;
+  late bool _isClearedManually;
+  RecurringDate? _schedule;
 
   bool _isDirty = false;
   bool _resetClear = false;
@@ -45,6 +46,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
       text: widget.expense.amount.toStringAsFixed(2),
     );
     _schedule = widget.expense.schedule;
+    _isClearedManually = widget.expense.isClearedManually;
   }
 
   @override
@@ -62,10 +64,11 @@ class _ExpenseModalState extends State<ExpenseModal> {
     widget.expense.name = _nameController.text.trim();
     widget.expense.amount = double.parse(_amountController.text.trim());
     widget.expense.schedule = _schedule;
+    widget.expense.isClearedManually = _isClearedManually;
 
     // Reset lastClearedIndex if schedule changed
     if (_resetClear) {
-      widget.expense.lastClearedIndex = null;
+      widget.expense.resetCleared();
     }
 
     // Save to database
@@ -115,77 +118,141 @@ class _ExpenseModalState extends State<ExpenseModal> {
             bottom: media.viewPadding.bottom + media.viewInsets.bottom,
           ),
         ),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                autofocus: _nameController.text.isEmpty,
-                decoration: AppTheme.buildInputDecoration(
-                  context,
-                  labelText: 'Name',
-                  prefixIcon: Icon(
-                    Icons.wallet,
-                    color: AppColors.of(context).textSecondary,
-                  ),
-                ),
-                onChanged: (_) => _isDirty = true,
-                validator: (value) {
-                  if (_isDirty && (value == null || value.isEmpty)) {
-                    return 'You must enter a name.';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppTheme.spacingM),
-              TextFormField(
-                controller: _amountController,
-                decoration: AppTheme.buildInputDecoration(
-                  context,
-                  labelText: 'Amount',
-                  prefixIcon: Icon(
-                    Icons.attach_money,
-                    color: AppColors.of(context).textSecondary,
-                  ),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (_) => _isDirty = true,
-                validator: (value) {
-                  final amount = double.tryParse(value ?? '0');
-                  if (_isDirty && (amount == null || amount <= 0)) {
-                    return 'Enter a valid amount.';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppTheme.spacingM),
-              ScheduleInput(
-                value: _schedule,
-                onChanged: (value) => setState(() {
-                  _isDirty = true;
-                  _resetClear = true;
-                  _schedule = value;
-                }),
-              ),
-              const SizedBox(height: AppTheme.spacingXL),
-              ..._buildActions(),
-              Text(
-                'Saves on close',
-                style: TextStyle(
-                  color: AppColors.of(context).textTertiary,
-                  fontSize: AppTheme.fontSizeM,
-                  fontWeight: AppTheme.fontWeightMedium,
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: widget.expense.isOverdue
+            ? _buildOverdueModal()
+            : _buildExpenseModal(),
       ),
     );
+  }
+
+  Widget _buildOverdueModal() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Mark ${widget.expense.name} as paid',
+          style: TextStyle(fontSize: AppTheme.fontSizeXL),
+        ),
+        SizedBox(height: AppTheme.spacingM),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _delete,
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.all<Color>(
+                AppColors.positive,
+              ),
+            ),
+            child: const Icon(
+              Icons.check,
+              size: AppTheme.fontSizeL,
+              color: AppColorsDark.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExpenseModal() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ..._buildFields(),
+          ..._buildActions(),
+          Text(
+            'Saves on close',
+            style: TextStyle(
+              color: AppColors.of(context).textTertiary,
+              fontSize: AppTheme.fontSizeM,
+              fontWeight: AppTheme.fontWeightMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildFields() {
+    return [
+      TextFormField(
+        controller: _nameController,
+        autofocus: _nameController.text.isEmpty,
+        decoration: AppTheme.buildInputDecoration(
+          context,
+          labelText: 'Name',
+          prefixIcon: Icon(
+            Icons.wallet,
+            color: AppColors.of(context).textSecondary,
+          ),
+        ),
+        onChanged: (_) => _isDirty = true,
+        validator: (value) {
+          if (_isDirty && (value == null || value.isEmpty)) {
+            return 'You must enter a name.';
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: AppTheme.spacingM),
+      TextFormField(
+        controller: _amountController,
+        decoration: AppTheme.buildInputDecoration(
+          context,
+          labelText: 'Amount',
+          prefixIcon: Icon(
+            Icons.attach_money,
+            color: AppColors.of(context).textSecondary,
+          ),
+        ),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => _isDirty = true,
+        validator: (value) {
+          final amount = double.tryParse(value ?? '0');
+          if (_isDirty && (amount == null || amount <= 0)) {
+            return 'Enter a valid amount.';
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: AppTheme.spacingM),
+      ScheduleInput(
+        value: _schedule!,
+        onChanged: (value) => setState(() {
+          _isDirty = true;
+          _resetClear = true;
+          _schedule = value;
+        }),
+      ),
+      const SizedBox(height: AppTheme.spacingM),
+      DropdownButtonFormField<bool>(
+        initialValue: widget.expense.isClearedManually,
+        decoration: AppTheme.buildInputDecoration(
+          context,
+          labelText: 'Clearing Mode',
+          prefixIcon: Icon(
+            Icons.check_circle_outline,
+            color: AppColors.of(context).textSecondary,
+          ),
+        ),
+        items: [
+          DropdownMenuItem(value: false, child: Text('Automatic')),
+          DropdownMenuItem(value: true, child: Text('Manual')),
+        ],
+        onChanged: (value) {
+          if (value != null) {
+            setState(() {
+              _isDirty = true;
+              _resetClear = true;
+              _isClearedManually = value;
+            });
+          }
+        },
+      ),
+      const SizedBox(height: AppTheme.spacingXL),
+    ];
   }
 
   List<Widget> _buildActions() {
@@ -204,7 +271,11 @@ class _ExpenseModalState extends State<ExpenseModal> {
                       onTap: _resetClear ? null : _unclear,
                       child: SizedBox(
                         height: 40,
-                        child: Icon(Icons.replay, size: AppTheme.fontSizeL),
+                        child: Icon(
+                          Icons.replay,
+                          size: AppTheme.fontSizeL,
+                          color: AppColorsDark.textPrimary,
+                        ),
                       ),
                     ),
                   ),
@@ -218,7 +289,11 @@ class _ExpenseModalState extends State<ExpenseModal> {
                       onTap: _resetClear ? null : _clear,
                       child: SizedBox(
                         height: 40,
-                        child: Icon(Icons.check, size: AppTheme.fontSizeL),
+                        child: Icon(
+                          Icons.check,
+                          size: AppTheme.fontSizeL,
+                          color: AppColorsDark.textPrimary,
+                        ),
                       ),
                     ),
                   ),

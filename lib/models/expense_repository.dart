@@ -72,4 +72,18 @@ class ExpenseRepository {
   Future<int> count() async {
     return await _isar.expenses.count();
   }
+
+  Future<void> processOverdueExpenses() async {
+    List<Expense> expenses = await all();
+    for (Expense expense in expenses) {
+      if (!expense.isClearedManually) continue;
+
+      Expense? overdue;
+      while ((overdue = expense.tryCreateOverdueExpense()) != null) {
+        expense.clear();
+        await save(overdue!);
+        await save(expense);
+      }
+    }
+  }
 }
