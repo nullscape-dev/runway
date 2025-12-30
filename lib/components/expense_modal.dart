@@ -118,106 +118,98 @@ class _ExpenseModalState extends State<ExpenseModal> {
             bottom: media.viewPadding.bottom + media.viewInsets.bottom,
           ),
         ),
-        child: widget.expense.isOverdue
-            ? _buildOverdueModal()
-            : _buildExpenseModal(),
-      ),
-    );
-  }
-
-  Widget _buildOverdueModal() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'Mark ${widget.expense.name} as paid',
-          style: TextStyle(fontSize: AppTheme.fontSizeXL),
-        ),
-        SizedBox(height: AppTheme.spacingM),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _delete,
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.all<Color>(
-                AppColors.positive,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                autofocus: _nameController.text.isEmpty,
+                decoration: AppTheme.buildInputDecoration(
+                  context,
+                  labelText: 'Name',
+                  prefixIcon: Icon(
+                    Icons.wallet,
+                    color: AppColors.of(context).textSecondary,
+                  ),
+                ),
+                onChanged: (_) => _isDirty = true,
+                validator: (value) {
+                  if (_isDirty && (value == null || value.isEmpty)) {
+                    return 'You must enter a name.';
+                  }
+                  return null;
+                },
               ),
-            ),
-            child: const Icon(
-              Icons.check,
-              size: AppTheme.fontSizeL,
-              color: AppColorsDark.textPrimary,
-            ),
+              const SizedBox(height: AppTheme.spacingM),
+              TextFormField(
+                controller: _amountController,
+                decoration: AppTheme.buildInputDecoration(
+                  context,
+                  labelText: 'Amount',
+                  prefixIcon: Icon(
+                    Icons.attach_money,
+                    color: AppColors.of(context).textSecondary,
+                  ),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (_) => _isDirty = true,
+                validator: (value) {
+                  final amount = double.tryParse(value ?? '0');
+                  if (_isDirty && (amount == null || amount <= 0)) {
+                    return 'Enter a valid amount.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppTheme.spacingM),
+              if (widget.expense.isOverdue) ..._buildOverdue(),
+              if (!widget.expense.isOverdue) ..._buildExpense(),
+              Text(
+                'Saves on close',
+                style: TextStyle(
+                  color: AppColors.of(context).textTertiary,
+                  fontSize: AppTheme.fontSizeM,
+                  fontWeight: AppTheme.fontWeightMedium,
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildExpenseModal() {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ..._buildFields(),
-          ..._buildActions(),
-          Text(
-            'Saves on close',
-            style: TextStyle(
-              color: AppColors.of(context).textTertiary,
-              fontSize: AppTheme.fontSizeM,
-              fontWeight: AppTheme.fontWeightMedium,
-            ),
+  List<Widget> _buildOverdue() {
+    return [
+      const SizedBox(height: AppTheme.fontSizeXS),
+      SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: _clear,
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.all<Color>(AppColors.positive),
           ),
-        ],
+          child: const Icon(
+            Icons.check,
+            size: AppTheme.fontSizeL,
+            color: AppColorsDark.textPrimary,
+          ),
+        ),
       ),
-    );
+      const SizedBox(height: AppTheme.fontSizeL),
+    ];
+  }
+
+  List<Widget> _buildExpense() {
+    return [..._buildFields(), ..._buildActions()];
   }
 
   List<Widget> _buildFields() {
     return [
-      TextFormField(
-        controller: _nameController,
-        autofocus: _nameController.text.isEmpty,
-        decoration: AppTheme.buildInputDecoration(
-          context,
-          labelText: 'Name',
-          prefixIcon: Icon(
-            Icons.wallet,
-            color: AppColors.of(context).textSecondary,
-          ),
-        ),
-        onChanged: (_) => _isDirty = true,
-        validator: (value) {
-          if (_isDirty && (value == null || value.isEmpty)) {
-            return 'You must enter a name.';
-          }
-          return null;
-        },
-      ),
-      const SizedBox(height: AppTheme.spacingM),
-      TextFormField(
-        controller: _amountController,
-        decoration: AppTheme.buildInputDecoration(
-          context,
-          labelText: 'Amount',
-          prefixIcon: Icon(
-            Icons.attach_money,
-            color: AppColors.of(context).textSecondary,
-          ),
-        ),
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onChanged: (_) => _isDirty = true,
-        validator: (value) {
-          final amount = double.tryParse(value ?? '0');
-          if (_isDirty && (amount == null || amount <= 0)) {
-            return 'Enter a valid amount.';
-          }
-          return null;
-        },
-      ),
-      const SizedBox(height: AppTheme.spacingM),
       ScheduleInput(
         value: _schedule!,
         onChanged: (value) => setState(() {

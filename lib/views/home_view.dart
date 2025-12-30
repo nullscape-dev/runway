@@ -122,8 +122,12 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> _clearExpense(Expense expense) async {
-    expense.clear();
-    await Database.expenses.save(expense);
+    if (expense.isOverdue) {
+      await Database.expenses.delete(expense.id);
+    } else {
+      expense.clear();
+      await Database.expenses.save(expense);
+    }
   }
 
   Future<void> _unclearExpense(Expense expense) async {
