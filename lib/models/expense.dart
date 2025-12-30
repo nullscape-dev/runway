@@ -12,29 +12,44 @@ class Expense {
   late String name;
   late double amount;
   late RecurringDate schedule;
+  int? lastClearedIndex;
+
   final account = IsarLink<Account>();
 
   @ignore
   bool get isSaved => id != Isar.autoIncrement;
 
-  double getAccrued(DateTime date) {
-    final prev = schedule.findBeforeOrSame(date);
-    final next = schedule.findAfter(date);
-
-    int cycle = next.difference(prev).inDays;
-    int elapsed = date.difference(prev).inDays;
-    double t = elapsed / cycle;
-    return amount * t;
+  @ignore
+  DateTime get lastCleared {
+    return lastClearedIndex == null
+        ? schedule.findBefore(DateTimeExt.today())
+        : schedule.fromIndex(lastClearedIndex!);
   }
 
-  /// Gets the accrued amount that should be available between start (inclusive) and end (exclusive) dates.
-  double getAccruedBetween(DateTime start, DateTime end) {
-    if (start.isDate(end)) {
-      return getAccrued(start);
+  /// Progresses lastClearedIndex or sets to the next due date's index.
+  void clear() {
+    if (lastClearedIndex == null) {
+      lastClearedIndex = schedule.getIndex(
+        schedule.findAfterOrSame(DateTimeExt.today()),
+      );
+    } else {
+      lastClearedIndex = lastClearedIndex! + 1;
     }
-    final accrued = getAccrued(end.yesterday());
-    final due = getDueBetween(start, end);
-    return accrued + due;
+  }
+
+  /// Get the amount accrued on a specific date.
+  double getAccrued(DateTime date) {
+    if (date.isBefore(lastCleared)) {
+      return 0;
+    } else {
+      final prev = schedule.findBeforeOrSame(date);
+      final next = schedule.findAfter(date);
+
+      int cycle = next.difference(prev).inDays;
+      int elapsed = date.difference(prev).inDays;
+      double t = elapsed / cycle;
+      return amount * t;
+    }
   }
 
   /// Gets the amount due between two dates.
@@ -42,16 +57,11 @@ class Expense {
     double amount = 0;
     DateTime due = schedule.findAfterOrSame(start);
     while (due.isBefore(end)) {
-      amount += this.amount;
+      amount += due.isAfter(lastCleared) ? this.amount : 0;
       due = schedule.findAfter(due);
     }
 
     return amount;
-  }
-
-  bool isDueToday() {
-    DateTime today = DateTimeExt.today();
-    return today.isDate(schedule.findAfterOrSame(today));
   }
 
   /// Converts this expense to JSON.
@@ -71,6 +81,9 @@ class Expense {
       ..id = json['id']
       ..name = json['name']
       ..amount = json['amount']
+      ..lastClearedIndex = json.containsKey('lastClearedIndex')
+          ? json['lastClearedIndex']
+          : null
       ..schedule = RecurringDate.fromJson(json['schedule']);
   }
 }

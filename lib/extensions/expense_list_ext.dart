@@ -63,7 +63,11 @@ extension ExpenseListExt on List<Expense> {
 
     // Build the expense snapshots.
     for (Expense expense in this) {
-      final nextDue = expense.schedule.findAfterOrSame(start);
+      var nextDue = expense.schedule.findAfterOrSame(start);
+      while (nextDue.isBeforeOrSame(expense.lastCleared)) {
+        nextDue = expense.schedule.findAfter(nextDue);
+      }
+
       final accrued = expense.getAccrued(end.yesterday());
       final due = expense.getDueBetween(start, end);
 

@@ -110,12 +110,24 @@ class _HomeViewState extends State<HomeView> {
       isScrollControlled: true,
       builder: (context) => ExpenseModal(
         expense: expense,
-        onDelete: expense.isSaved ? () => _deleteExpense(expense) : null,
+        onDelete: () => _deleteExpense(expense),
+        onClear: () => _clearExpense(expense),
+        onUnclear: () => _unclearExpense(expense),
       ),
     );
   }
 
   Future<void> _deleteExpense(Expense expense) async {
     await Database.expenses.delete(expense.id);
+  }
+
+  Future<void> _clearExpense(Expense expense) async {
+    expense.clear();
+    await Database.expenses.save(expense);
+  }
+
+  Future<void> _unclearExpense(Expense expense) async {
+    expense.lastClearedIndex = null;
+    await Database.expenses.save(expense);
   }
 }

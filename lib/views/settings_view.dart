@@ -105,7 +105,10 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                         child: const Text(
                           'Export',
-                          style: TextStyle(color: AppColorsDark.textPrimary),
+                          style: TextStyle(
+                            color: AppColorsDark.textPrimary,
+                            fontSize: AppTheme.fontSizeM,
+                          ),
                         ),
                       ),
                     ),
@@ -121,7 +124,10 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                         child: const Text(
                           'Import',
-                          style: TextStyle(color: AppColorsDark.textPrimary),
+                          style: TextStyle(
+                            color: AppColorsDark.textPrimary,
+                            fontSize: AppTheme.fontSizeM,
+                          ),
                         ),
                       ),
                     ),

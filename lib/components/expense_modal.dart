@@ -4,14 +4,23 @@ import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
 
 class ExpenseModal extends StatefulWidget {
   final Expense expense;
-  final Future<void> Function()? onDelete;
+  final Future<void> Function() onDelete;
+  final Future<void> Function() onClear;
+  final Future<void> Function() onUnclear;
 
-  const ExpenseModal({super.key, required this.expense, this.onDelete});
+  const ExpenseModal({
+    super.key,
+    required this.expense,
+    required this.onDelete,
+    required this.onClear,
+    required this.onUnclear,
+  });
 
   @override
   State<ExpenseModal> createState() => _ExpenseModalState();
@@ -25,6 +34,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
   late RecurringDate _schedule;
 
   bool _isDirty = false;
+  bool _resetClear = false;
 
   @override
   void initState() {
@@ -53,6 +63,11 @@ class _ExpenseModalState extends State<ExpenseModal> {
     widget.expense.amount = double.parse(_amountController.text.trim());
     widget.expense.schedule = _schedule;
 
+    // Reset lastClearedIndex if schedule changed
+    if (_resetClear) {
+      widget.expense.lastClearedIndex = null;
+    }
+
     // Save to database
     await Database.expenses.save(widget.expense);
     return true;
@@ -60,10 +75,24 @@ class _ExpenseModalState extends State<ExpenseModal> {
 
   Future<void> _delete() async {
     if (await Dialogs.confirmDeletion(context, widget.expense.name)) {
-      await widget.onDelete!();
+      await widget.onDelete();
       if (mounted) {
         Navigator.pop(context);
       }
+    }
+  }
+
+  Future<void> _unclear() async {
+    await widget.onUnclear();
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> _clear() async {
+    await widget.onClear();
+    if (mounted) {
+      Navigator.pop(context);
     }
   }
 
@@ -138,23 +167,12 @@ class _ExpenseModalState extends State<ExpenseModal> {
                 value: _schedule,
                 onChanged: (value) => setState(() {
                   _isDirty = true;
+                  _resetClear = true;
                   _schedule = value;
                 }),
               ),
-              if (widget.onDelete != null)
-                const SizedBox(height: AppTheme.spacingM),
-              if (widget.onDelete != null)
-                TextButton(
-                  onPressed: _delete,
-                  child: Text(
-                    'Delete',
-                    style: TextStyle(
-                      color: AppColors.negative,
-                      fontSize: AppTheme.fontSizeL,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: AppTheme.spacingL),
+              const SizedBox(height: AppTheme.spacingXL),
+              ..._buildActions(),
               Text(
                 'Saves on close',
                 style: TextStyle(
@@ -168,5 +186,70 @@ class _ExpenseModalState extends State<ExpenseModal> {
         ),
       ),
     );
+  }
+
+  List<Widget> _buildActions() {
+    if (widget.expense.isSaved) {
+      return [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppTheme.spacingL),
+          child: Opacity(
+            opacity: _resetClear ? 0.15 : 1.0,
+            child: Material(
+              color: AppColors.positive,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: _resetClear ? null : _unclear,
+                      child: SizedBox(
+                        height: 40,
+                        child: Icon(Icons.replay, size: AppTheme.fontSizeL),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 2,
+                    height: 40,
+                    color: AppColorsDark.highlight,
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: _resetClear ? null : _clear,
+                      child: SizedBox(
+                        height: 40,
+                        child: Icon(Icons.check, size: AppTheme.fontSizeL),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingM),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _delete,
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.all<Color>(
+                AppColors.negative,
+              ),
+            ),
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: AppColorsDark.textPrimary,
+                fontSize: AppTheme.fontSizeM,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingL),
+      ];
+    } else {
+      return [];
+    }
   }
 }
