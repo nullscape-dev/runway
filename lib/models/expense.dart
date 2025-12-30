@@ -71,6 +71,7 @@ class Expense {
       'name': name,
       'amount': amount,
       'schedule': schedule.toJson(),
+      if (lastClearedIndex != null) 'lastClearedIndex': lastClearedIndex,
       'account': account.value!.id,
     };
   }
@@ -81,9 +82,7 @@ class Expense {
       ..id = json['id']
       ..name = json['name']
       ..amount = json['amount']
-      ..lastClearedIndex = json.containsKey('lastClearedIndex')
-          ? json['lastClearedIndex']
-          : null
+      ..lastClearedIndex = json['lastClearedIndex']
       ..schedule = RecurringDate.fromJson(json['schedule']);
   }
 }
