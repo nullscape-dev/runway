@@ -5,6 +5,7 @@ import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/app_settings.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
@@ -21,6 +22,7 @@ void main() async {
   await Database.init();
   await AppSettings.load();
   await Supa.init();
+  await Premium.init();
 
   Account current;
   bool onboard;

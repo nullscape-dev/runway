@@ -5,7 +5,7 @@ import 'package:runway/style/app_colors_dark.dart';
 sealed class Messages {
   static void info(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: Duration(milliseconds: 900)),
+      SnackBar(content: Text(message), duration: Duration(milliseconds: 1250)),
     );
   }
 
@@ -17,7 +17,7 @@ sealed class Messages {
           style: TextStyle(color: AppColorsDark.textPrimary),
         ),
         backgroundColor: AppColors.negative,
-        duration: Duration(milliseconds: 1100),
+        duration: Duration(milliseconds: 1500),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
@@ -17,9 +18,15 @@ class UserView extends StatefulWidget {
 }
 
 class _UserViewState extends State<UserView> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
   Future<void> _signout() async {
     try {
       await Supa.client.auth.signOut();
+      await Premium.refresh(force: true);
       if (mounted) {
         Navigator.pop(context);
       }
@@ -48,6 +55,10 @@ class _UserViewState extends State<UserView> {
               children: [
                 Text(
                   'EMAIL: ${Supa.user?.email}',
+                  style: TextStyle(fontSize: AppTheme.fontSizeL),
+                ),
+                Text(
+                  'PREMIUM: ${Premium.isActiveLazy() ? 'active' : 'none'}',
                   style: TextStyle(fontSize: AppTheme.fontSizeL),
                 ),
                 Spacer(),

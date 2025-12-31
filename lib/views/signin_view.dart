@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
@@ -34,17 +35,26 @@ class _SigninViewState extends State<SigninView> {
     super.dispose();
   }
 
-  /// Signs up through Supabase email and pops if successful.
-  Future<void> _signup() async {
+  Future<void> _signin({bool create = false}) async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
     try {
-      final response = await Supa.client.auth.signUp(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+      late final AuthResponse response;
+      if (create) {
+        response = await Supa.client.auth.signUp(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      } else {
+        response = await Supa.client.auth.signInWithPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      }
+      await Premium.refresh(force: true);
+
       if (response.user != null && mounted) {
         Navigator.pop(context);
       }
@@ -59,30 +69,7 @@ class _SigninViewState extends State<SigninView> {
     }
   }
 
-  Future<void> _signin() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
-
-    try {
-      final response = await Supa.client.auth.signInWithPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
-
-      if (response.user != null && mounted) {
-        Navigator.pop(context);
-      }
-    } on AuthApiException catch (e) {
-      if (mounted) {
-        Messages.error(context, e.message);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
+  Future<void> _signup() async => await _signin(create: true);
 
   @override
   Widget build(BuildContext context) {

@@ -6,6 +6,7 @@ import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/messages.dart';
 
 class PremiumView extends StatefulWidget {
   const PremiumView({super.key});
@@ -159,7 +160,8 @@ class _PremiumViewState extends State<PremiumView> {
         children: [
           Expanded(
             child: ElevatedButton(
-              onPressed: () => print('Open IAP...'),
+              onPressed: () =>
+                  Messages.error(context, 'Failed to open Google Play'),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.all<Color>(
                   AppColors.positive,
