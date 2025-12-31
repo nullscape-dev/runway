@@ -282,7 +282,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                       child: SizedBox(
                         height: 40,
                         child: Icon(
-                          Icons.check,
+                          Icons.paid_outlined,
                           size: AppTheme.fontSizeL,
                           color: AppColorsDark.textPrimary,
                         ),
