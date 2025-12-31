@@ -2,15 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
-class PremiumView extends StatelessWidget {
+class PremiumView extends StatefulWidget {
   const PremiumView({super.key});
 
   @override
+  State<PremiumView> createState() => _PremiumViewState();
+}
+
+class _PremiumViewState extends State<PremiumView> {
+  Future<void> _gotoSignin(BuildContext context) async {
+    await Navigator.pushNamed(context, '/signin');
+    setState(() {});
+  }
+
+  Future<void> _gotoMyAccount(BuildContext context) async {
+    await Navigator.pushNamed(context, '/user');
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    bool isAuthenticated = Supa.isAuthenticated;
+
     return RunwayScaffold(
       view: RunwayView.premium,
       navigationButton: NavigationButton.back,
@@ -81,24 +99,16 @@ class PremiumView extends StatelessWidget {
                       ),
                     ),
                     Spacer(),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all<Color>(
-                            AppColors.positive,
-                          ),
-                        ),
-                        child: const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            color: AppColorsDark.textPrimary,
-                            fontSize: AppTheme.fontSizeM,
-                          ),
-                        ),
+                    Text(
+                      'No Ads, Privacy First.',
+                      style: TextStyle(
+                        color: AppColors.of(context).textSecondary,
+                        fontSize: AppTheme.fontSizeM,
                       ),
                     ),
+                    SizedBox(height: AppTheme.spacingS),
+                    if (!isAuthenticated) _buildSignInButton(context),
+                    if (isAuthenticated) _buildManageButtons(context),
                   ],
                 ),
               ),
@@ -118,6 +128,70 @@ class PremiumView extends StatelessWidget {
           Icon(icon, color: AppColorsDark.textPrimary, size: 42),
           SizedBox(width: AppTheme.spacingL),
           Text(text, style: TextStyle(fontSize: AppTheme.fontSizeXL)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSignInButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () => _gotoSignin(context),
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.all<Color>(AppColors.positive),
+        ),
+        child: const Text(
+          'Sign In',
+          style: TextStyle(
+            color: AppColorsDark.textPrimary,
+            fontSize: AppTheme.fontSizeM,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildManageButtons(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () => print('Open IAP...'),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all<Color>(
+                  AppColors.positive,
+                ),
+              ),
+              child: const Text(
+                'Subscribe',
+                style: TextStyle(
+                  color: AppColorsDark.textPrimary,
+                  fontSize: AppTheme.fontSizeM,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: AppTheme.spacingM),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () => _gotoMyAccount(context),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all<Color>(
+                  AppColors.positive,
+                ),
+              ),
+              child: const Text(
+                'My Account',
+                style: TextStyle(
+                  color: AppColorsDark.textPrimary,
+                  fontSize: AppTheme.fontSizeM,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

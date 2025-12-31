@@ -8,10 +8,11 @@ import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
-import 'package:runway/views/login_view.dart';
+import 'package:runway/views/signin_view.dart';
 import 'package:runway/views/onboarding_view.dart';
 import 'package:runway/views/premium_view.dart';
 import 'package:runway/views/settings_view.dart';
+import 'package:runway/views/user_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,8 +82,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       routes: {
         '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),
-        '/login': (context) => LoginView(),
         '/premium': (context) => PremiumView(),
+        '/signin': (context) => SigninView(),
+        '/user': (context) => UserView(),
       },
     );
   }

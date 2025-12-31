@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/supa.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/messages.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class UserView extends StatefulWidget {
+  const UserView({super.key});
+
+  @override
+  State<UserView> createState() => _UserViewState();
+}
+
+class _UserViewState extends State<UserView> {
+  Future<void> _signout() async {
+    try {
+      await Supa.client.auth.signOut();
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } on AuthApiException catch (e) {
+      if (mounted) {
+        Messages.error(context, e.message);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RunwayScaffold(
+      view: RunwayView.premium,
+      navigationButton: NavigationButton.back,
+      title: 'My Account',
+      background: AppColors.positive,
+      body: Padding(
+        padding: const EdgeInsets.only(top: AppTheme.spacingS),
+        child: ContentSheet(
+          child: Padding(
+            padding: EdgeInsets.all(AppTheme.spacingL),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'EMAIL: ${Supa.user?.email}',
+                  style: TextStyle(fontSize: AppTheme.fontSizeL),
+                ),
+                Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _signout,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(
+                        AppColors.positive,
+                      ),
+                    ),
+                    child: const Text(
+                      'Sign Out',
+                      style: TextStyle(
+                        color: AppColorsDark.textPrimary,
+                        fontSize: AppTheme.fontSizeM,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
