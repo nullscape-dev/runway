@@ -18,6 +18,8 @@ class UserView extends StatefulWidget {
 }
 
 class _UserViewState extends State<UserView> {
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -25,12 +27,14 @@ class _UserViewState extends State<UserView> {
 
   Future<void> _signout() async {
     try {
+      setState(() => _isLoading = true);
       await Supa.client.auth.signOut();
       await Premium.refresh(force: true);
       if (mounted) {
         Navigator.pop(context);
       }
     } on AuthApiException catch (e) {
+      setState(() => _isLoading = false);
       if (mounted) {
         Messages.error(context, e.message);
       }
@@ -44,6 +48,7 @@ class _UserViewState extends State<UserView> {
       navigationButton: NavigationButton.back,
       title: 'My Account',
       background: AppColors.positive,
+      isLoading: _isLoading,
       body: Padding(
         padding: const EdgeInsets.only(top: AppTheme.spacingS),
         child: ContentSheet(

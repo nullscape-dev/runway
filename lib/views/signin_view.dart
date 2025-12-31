@@ -59,12 +59,9 @@ class _SigninViewState extends State<SigninView> {
         Navigator.pop(context);
       }
     } on AuthApiException catch (e) {
+      setState(() => _isLoading = false);
       if (mounted) {
         Messages.error(context, e.message);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
       }
     }
   }
@@ -78,6 +75,7 @@ class _SigninViewState extends State<SigninView> {
       navigationButton: NavigationButton.back,
       title: 'My Account',
       background: AppColors.positive,
+      isLoading: _isLoading,
       body: Padding(
         padding: const EdgeInsets.only(top: AppTheme.spacingS),
         child: ContentSheet(
@@ -135,7 +133,7 @@ class _SigninViewState extends State<SigninView> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _signin,
+                      onPressed: _signin,
                       style: ButtonStyle(
                         backgroundColor: WidgetStateProperty.all<Color>(
                           AppColors.positive,
@@ -154,7 +152,7 @@ class _SigninViewState extends State<SigninView> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
-                      onPressed: _isLoading ? null : _signup,
+                      onPressed: _signup,
                       child: Text(
                         'Don\'t have an account?  Sign up instantly.',
                         style: TextStyle(

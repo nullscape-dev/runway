@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_loading_indicator.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -10,6 +13,7 @@ class RunwayScaffold extends StatelessWidget {
   final NavigationButton navigationButton;
   final String title;
   final bool displayAppBar;
+  final bool isLoading;
 
   final Color? background;
   final Gradient? gradient;
@@ -24,6 +28,7 @@ class RunwayScaffold extends StatelessWidget {
     this.navigationButton = NavigationButton.menu,
     this.title = '',
     this.displayAppBar = true,
+    this.isLoading = false,
     this.gradient,
     this.background,
   });
@@ -84,6 +89,17 @@ class RunwayScaffold extends StatelessWidget {
               ],
             ),
           ),
+
+          if (isLoading)
+            Positioned.fill(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  child: Center(child: RunwayLoadingIndicator()),
+                ),
+              ),
+            ),
         ],
       ),
     );
