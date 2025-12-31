@@ -47,19 +47,13 @@ class RunwayDrawer extends StatelessWidget {
               selected: view == RunwayView.home,
               onTap: _buildNavigator(context, '/home', true),
             ),
-            // RunwayDrawerButton(
-            //   icon: Icons.date_range_rounded,
-            //   label: 'Runway',
-            //   selected: view == RunwayView.runway,
-            //   onTap: _buildNavigator(context, '/', true),
-            // ),
-            // RunwayDrawerButton(
-            //   icon: Icons.show_chart,
-            //   label: 'Outlook',
-            //   selected: view == RunwayView.projection,
-            //   onTap: _buildNavigator(context, '/', true),
-            // ),
             Spacer(),
+            RunwayDrawerButton(
+              icon: Icons.star_rounded,
+              label: 'Premium',
+              selected: view == RunwayView.premium,
+              onTap: _buildNavigator(context, '/login', false),
+            ),
             RunwayDrawerButton(
               icon: Icons.settings_rounded,
               label: 'Settings',
@@ -88,4 +82,4 @@ class RunwayDrawer extends StatelessWidget {
   }
 }
 
-enum RunwayView { home, onboarding, runway, projection, settings }
+enum RunwayView { home, onboarding, premium, settings }

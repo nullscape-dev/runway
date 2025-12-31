@@ -8,6 +8,7 @@ import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
+import 'package:runway/views/login_view.dart';
 import 'package:runway/views/onboarding_view.dart';
 import 'package:runway/views/settings_view.dart';
 
@@ -79,6 +80,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       routes: {
         '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),
+        '/login': (context) => LoginView(),
       },
     );
   }
