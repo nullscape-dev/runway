@@ -33,13 +33,13 @@ class _PremiumViewState extends State<PremiumView> {
     return RunwayScaffold(
       view: RunwayView.premium,
       navigationButton: NavigationButton.back,
-      background: AppColors.positive,
+      gradient: AppColors.defaultGradient,
       body: Column(
         children: [
           Padding(
             padding: EdgeInsets.only(
-              bottom: AppTheme.spacingXL,
-              top: AppTheme.spacingM,
+              bottom: AppTheme.spacingXXL,
+              top: AppTheme.spacingL,
             ),
             child: Column(
               children: [
