@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_theme.dart';
+
+class PremiumView extends StatelessWidget {
+  const PremiumView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return RunwayScaffold(
+      view: RunwayView.premium,
+      navigationButton: NavigationButton.back,
+      background: AppColors.positive,
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: AppTheme.spacingXL,
+              top: AppTheme.spacingM,
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Runway+',
+                  style: TextStyle(
+                    color: AppColorsDark.textPrimary,
+                    fontSize: AppTheme.fontSizeXXXL,
+                    fontWeight: AppTheme.fontWeightBold,
+                    height: 1.15,
+                  ),
+                ),
+                SizedBox(height: AppTheme.spacingS),
+                Text(
+                  '\$5/month',
+                  style: TextStyle(
+                    color: AppColorsDark.textPrimary,
+                    fontSize: AppTheme.fontSizeXL,
+                    fontWeight: AppTheme.fontWeightMedium,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Expense list
+          Expanded(
+            child: ContentSheet(
+              child: Padding(
+                padding: EdgeInsets.all(AppTheme.spacingL),
+                child: Column(
+                  children: [
+                    IntrinsicWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildBullet(
+                            Icons.cloud_outlined,
+                            'Encrypted Cloud Backup',
+                          ),
+                          _buildBullet(
+                            Icons.layers_outlined,
+                            'Multiple Accounts',
+                          ),
+                          _buildBullet(
+                            Icons.filter_alt_outlined,
+                            'Categories and Filters',
+                          ),
+                          Center(
+                            child: Text(
+                              '+',
+                              style: TextStyle(fontSize: AppTheme.fontSizeXXL),
+                            ),
+                          ),
+                          _buildBullet(Icons.coffee, 'Support Development'),
+                        ],
+                      ),
+                    ),
+                    Spacer(),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {},
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all<Color>(
+                            AppColors.positive,
+                          ),
+                        ),
+                        child: const Text(
+                          'Sign In',
+                          style: TextStyle(
+                            color: AppColorsDark.textPrimary,
+                            fontSize: AppTheme.fontSizeM,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBullet(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingS),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColorsDark.textPrimary, size: 42),
+          SizedBox(width: AppTheme.spacingL),
+          Text(text, style: TextStyle(fontSize: AppTheme.fontSizeXL)),
+        ],
+      ),
+    );
+  }
+}

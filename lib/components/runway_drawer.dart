@@ -52,7 +52,7 @@ class RunwayDrawer extends StatelessWidget {
               icon: Icons.star_rounded,
               label: 'Premium',
               selected: view == RunwayView.premium,
-              onTap: _buildNavigator(context, '/login', false),
+              onTap: _buildNavigator(context, '/premium', false),
             ),
             RunwayDrawerButton(
               icon: Icons.settings_rounded,

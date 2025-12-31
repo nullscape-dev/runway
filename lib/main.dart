@@ -10,6 +10,7 @@ import 'package:runway/style/app_theme.dart';
 import 'package:runway/views/home_view.dart';
 import 'package:runway/views/login_view.dart';
 import 'package:runway/views/onboarding_view.dart';
+import 'package:runway/views/premium_view.dart';
 import 'package:runway/views/settings_view.dart';
 
 void main() async {
@@ -81,6 +82,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),
         '/login': (context) => LoginView(),
+        '/premium': (context) => PremiumView(),
       },
     );
   }
