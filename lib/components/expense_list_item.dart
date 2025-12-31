@@ -85,7 +85,7 @@ class ExpenseListItem extends StatelessWidget {
               size: AppTheme.fontSizeXL,
             ),
             ExpenseDueState.upcoming => Icon(
-              Icons.attach_money,
+              es.expense.tryGetCategory().icon,
               color: AppColors.of(context).textSecondary,
               size: AppTheme.fontSizeXL,
             ),

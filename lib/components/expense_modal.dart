@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/schedule_input.dart';
+import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
@@ -32,6 +33,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
   late TextEditingController _nameController;
   late TextEditingController _amountController;
   late bool _isClearedManually;
+  late Category _category;
   RecurringDate? _schedule;
 
   bool _isDirty = false;
@@ -47,6 +49,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
     );
     _schedule = widget.expense.schedule;
     _isClearedManually = widget.expense.isClearedManually;
+    _category = widget.expense.category;
   }
 
   @override
@@ -65,6 +68,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
     widget.expense.amount = double.parse(_amountController.text.trim());
     widget.expense.schedule = _schedule;
     widget.expense.isClearedManually = _isClearedManually;
+    widget.expense.category = _category;
 
     // Reset lastClearedIndex if schedule changed
     if (_resetClear) {
@@ -210,6 +214,29 @@ class _ExpenseModalState extends State<ExpenseModal> {
 
   List<Widget> _buildFields() {
     return [
+      DropdownButtonFormField<Category>(
+        initialValue: widget.expense.category,
+        decoration: AppTheme.buildInputDecoration(
+          context,
+          labelText: 'Category',
+          prefixIcon: Icon(
+            Icons.schedule,
+            color: AppColors.of(context).textSecondary,
+          ),
+        ),
+        items: Category.values
+            .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
+            .toList(),
+        onChanged: (value) {
+          if (value != null) {
+            setState(() {
+              _isDirty = true;
+              _category = value;
+            });
+          }
+        },
+      ),
+      const SizedBox(height: AppTheme.spacingM),
       ScheduleInput(
         value: _schedule!,
         onChanged: (value) => setState(() {

@@ -1,6 +1,8 @@
 import 'package:isar_community/isar.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
+import 'package:runway/models/category.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 
 part 'expense.g.dart';
@@ -14,6 +16,8 @@ class Expense {
   RecurringDate? schedule;
   int? lastClearedIndex;
   bool isClearedManually = false;
+  @enumerated
+  Category category = Category.none;
 
   final account = IsarLink<Account>();
 
@@ -119,6 +123,15 @@ class Expense {
     }
   }
 
+  /// Tries to get the category or default if not premium.
+  Category tryGetCategory() {
+    if (Premium.isActiveLazy()) {
+      return category;
+    } else {
+      return Category.none;
+    }
+  }
+
   /// Converts this expense to JSON.
   Map<String, dynamic> toJson() {
     return {
@@ -128,6 +141,7 @@ class Expense {
       if (schedule != null) 'schedule': schedule!.toJson(),
       if (lastClearedIndex != null) 'lastClearedIndex': lastClearedIndex,
       'isClearedManually': isClearedManually,
+      'category': category.name,
       'account': account.value!.id,
     };
   }
@@ -142,6 +156,7 @@ class Expense {
           ? RecurringDate.fromJson(json['schedule'])
           : null
       ..lastClearedIndex = json['lastClearedIndex']
-      ..isClearedManually = json['isClearedManually'] ?? false;
+      ..isClearedManually = json['isClearedManually'] ?? false
+      ..category = Category.parse(json['category']);
   }
 }
