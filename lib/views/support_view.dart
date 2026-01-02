@@ -28,7 +28,10 @@ class _SupportViewState extends State<SupportView> {
   }
 
   Future<void> _fetchFaqs() async {
-    _faqs = await Supa.client.from('faqs').select().order('order');
+    _faqs = await Supa.client
+        .from('faqs')
+        .select()
+        .order('order', ascending: true);
     setState(() => _isLoading = false);
   }
 
