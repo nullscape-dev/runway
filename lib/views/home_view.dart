@@ -52,17 +52,17 @@ class _HomeViewState extends State<HomeView> {
           }
 
           final hasNoExpenses = snapshot.data!.isEmpty;
-          final snap = snapshot.data!
+          final expenses = snapshot.data!
               .where(
                 (e) =>
                     !isPremium || _category == null || e.category == _category,
               )
-              .toList()
-              .snapshotWindow(
-                account,
-                _window,
-                filterExpenses: _window != Window.current,
-              );
+              .toList();
+          final snap = expenses.snapshotWindow(
+            account,
+            _window,
+            filterExpenses: _window != Window.current,
+          );
 
           return Column(
             children: [
@@ -75,7 +75,7 @@ class _HomeViewState extends State<HomeView> {
                   children: [
                     Dashboard(
                       snapshot: snap,
-                      requiredIncome: snapshot.data!.getRequiredIncome(
+                      requiredIncome: expenses.getRequiredIncome(
                         snap,
                         account.paySchedule.findAfter(snap.end),
                       ),
