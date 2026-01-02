@@ -13,6 +13,7 @@ import 'package:runway/views/signin_view.dart';
 import 'package:runway/views/onboarding_view.dart';
 import 'package:runway/views/premium_view.dart';
 import 'package:runway/views/settings_view.dart';
+import 'package:runway/views/support_view.dart';
 import 'package:runway/views/user_view.dart';
 
 void main() async {
@@ -89,6 +90,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       routes: {
         '/home': (context) => HomeView(),
         '/settings': (context) => SettingsView(),
+        '/support': (context) => SupportView(),
         '/premium': (context) => PremiumView(),
         '/signin': (context) => SigninView(),
         '/user': (context) => UserView(),

@@ -60,6 +60,12 @@ class RunwayDrawer extends StatelessWidget {
               selected: view == RunwayView.settings,
               onTap: _buildNavigator(context, '/settings', false),
             ),
+            RunwayDrawerButton(
+              icon: Icons.help_outline,
+              label: 'Support',
+              selected: view == RunwayView.settings,
+              onTap: _buildNavigator(context, '/support', false),
+            ),
           ],
         ),
       ),
