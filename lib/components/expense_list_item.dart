@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
@@ -15,6 +16,7 @@ class ExpenseListItem extends StatelessWidget {
 
   final ExpenseSnapshot es;
   final bool isFirst;
+  final bool isPremium;
   final void Function() onTap;
   final void Function() onDismiss;
 
@@ -37,6 +39,7 @@ class ExpenseListItem extends StatelessWidget {
     required this.isFirst,
     required this.onTap,
     required this.onDismiss,
+    required this.isPremium,
   }) : super(key: key);
 
   @override
@@ -85,7 +88,7 @@ class ExpenseListItem extends StatelessWidget {
               size: AppTheme.fontSizeXL,
             ),
             ExpenseDueState.upcoming => Icon(
-              es.expense.tryGetCategory().icon,
+              (isPremium ? es.expense.category : Category.none).icon,
               color: AppColors.of(context).textSecondary,
               size: AppTheme.fontSizeXL,
             ),

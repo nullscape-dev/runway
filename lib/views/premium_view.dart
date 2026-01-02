@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
@@ -55,7 +56,9 @@ class _PremiumViewState extends State<PremiumView> {
                 ),
                 SizedBox(height: AppTheme.spacingS),
                 Text(
-                  Premium.isActiveLazy() ? 'Subscribed' : '\$5/month',
+                  context.watch<Premium>().isActiveLazy()
+                      ? 'Subscribed'
+                      : '\$5/month',
                   style: TextStyle(
                     color: AppColorsDark.textPrimary,
                     fontSize: AppTheme.fontSizeXL,
@@ -169,7 +172,9 @@ class _PremiumViewState extends State<PremiumView> {
                 ),
               ),
               child: Text(
-                Premium.isActiveLazy() ? 'Manage Subscription' : 'Subscribe',
+                context.watch<Premium>().isActiveLazy()
+                    ? 'Manage Subscription'
+                    : 'Subscribe',
                 style: TextStyle(
                   color: AppColorsDark.textPrimary,
                   fontSize: AppTheme.fontSizeM,

@@ -53,7 +53,7 @@ class _SigninViewState extends State<SigninView> {
           password: _passwordController.text,
         );
       }
-      await Premium.refresh(force: true);
+      await Premium.instance.refresh(force: true);
 
       if (response.user != null && mounted) {
         Navigator.pop(context);

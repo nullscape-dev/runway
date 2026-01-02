@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:isar_community/isar.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/category.dart';
@@ -124,8 +126,8 @@ class Expense {
   }
 
   /// Tries to get the category or default if not premium.
-  Category tryGetCategory() {
-    if (Premium.isActiveLazy()) {
+  Category tryGetCategory(BuildContext context) {
+    if (context.watch<Premium>().isActiveLazy()) {
       return category;
     } else {
       return Category.none;

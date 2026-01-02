@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
@@ -171,7 +173,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
               ),
               const SizedBox(height: AppTheme.spacingM),
               if (widget.expense.isOverdue) ..._buildOverdue(),
-              if (!widget.expense.isOverdue) ..._buildExpense(),
+              if (!widget.expense.isOverdue) ..._buildExpense(context),
               Text(
                 'Saves on close',
                 style: TextStyle(
@@ -208,35 +210,39 @@ class _ExpenseModalState extends State<ExpenseModal> {
     ];
   }
 
-  List<Widget> _buildExpense() {
-    return [..._buildFields(), ..._buildActions()];
+  List<Widget> _buildExpense(BuildContext context) {
+    return [..._buildFields(context), ..._buildActions()];
   }
 
-  List<Widget> _buildFields() {
+  List<Widget> _buildFields(BuildContext context) {
+    final isActive = context.watch<Premium>().isActiveLazy();
     return [
-      DropdownButtonFormField<Category>(
-        initialValue: widget.expense.category,
-        decoration: AppTheme.buildInputDecoration(
-          context,
-          labelText: 'Category',
-          prefixIcon: Icon(
-            Icons.schedule,
-            color: AppColors.of(context).textSecondary,
+      if (isActive)
+        DropdownButtonFormField<Category>(
+          initialValue: widget.expense.category,
+          decoration: AppTheme.buildInputDecoration(
+            context,
+            labelText: 'Category',
+            prefixIcon: Icon(
+              Icons.schedule,
+              color: AppColors.of(context).textSecondary,
+            ),
           ),
+          items: Category.values
+              .map(
+                (e) => DropdownMenuItem(value: e, child: Text(e.displayName)),
+              )
+              .toList(),
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _isDirty = true;
+                _category = value;
+              });
+            }
+          },
         ),
-        items: Category.values
-            .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
-            .toList(),
-        onChanged: (value) {
-          if (value != null) {
-            setState(() {
-              _isDirty = true;
-              _category = value;
-            });
-          }
-        },
-      ),
-      const SizedBox(height: AppTheme.spacingM),
+      if (isActive) const SizedBox(height: AppTheme.spacingM),
       ScheduleInput(
         value: _schedule!,
         onChanged: (value) => setState(() {

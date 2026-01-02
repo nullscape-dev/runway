@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
@@ -29,7 +30,7 @@ class _UserViewState extends State<UserView> {
     try {
       setState(() => _isLoading = true);
       await Supa.client.auth.signOut();
-      await Premium.refresh(force: true);
+      await Premium.instance.refresh(force: true);
       if (mounted) {
         Navigator.pop(context);
       }
@@ -63,7 +64,7 @@ class _UserViewState extends State<UserView> {
                   style: TextStyle(fontSize: AppTheme.fontSizeL),
                 ),
                 Text(
-                  'PREMIUM: ${Premium.isActiveLazy() ? 'active' : 'none'}',
+                  'PREMIUM: ${context.watch<Premium>().isActiveLazy() ? 'active' : 'none'}',
                   style: TextStyle(fontSize: AppTheme.fontSizeL),
                 ),
                 Spacer(),

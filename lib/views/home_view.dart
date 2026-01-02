@@ -11,6 +11,7 @@ import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
@@ -28,6 +29,7 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     final account = context.watch<AccountState>().current;
+    final isPremium = context.watch<Premium>().isActiveLazy();
 
     return RunwayScaffold(
       view: RunwayView.home,
@@ -95,6 +97,7 @@ class _HomeViewState extends State<HomeView> {
                       ? 'Ready for financial clarity?'
                       : 'Nothing is due ${selectedWindow.duePhrase.toLowerCase()}!',
                   showAddButton: hasNoExpenses,
+                  isPremium: isPremium,
                 ),
               ),
             ],

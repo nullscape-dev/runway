@@ -15,6 +15,7 @@ class ExpenseList extends StatelessWidget {
 
   final String emptyText;
   final bool showAddButton;
+  final bool isPremium;
 
   const ExpenseList({
     super.key,
@@ -23,6 +24,7 @@ class ExpenseList extends StatelessWidget {
     required this.onExpenseDismiss,
     required this.emptyText,
     required this.showAddButton,
+    required this.isPremium,
   });
 
   Widget _buildEmpty(BuildContext context) {
@@ -67,6 +69,7 @@ class ExpenseList extends StatelessWidget {
             isFirst: index == 0,
             onTap: () => onExpenseTap(es.expense),
             onDismiss: () => onExpenseDismiss(es.expense),
+            isPremium: isPremium,
           );
         },
       ),

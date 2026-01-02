@@ -22,7 +22,9 @@ void main() async {
   await Database.init();
   await AppSettings.load();
   await Supa.init();
-  await Premium.init();
+
+  final premium = Premium();
+  await premium.init();
 
   Account current;
   bool onboard;
@@ -37,8 +39,11 @@ void main() async {
   }
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AccountState(current),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AccountState(current)),
+        ChangeNotifierProvider.value(value: premium),
+      ],
       child: MyApp(onboard: onboard),
     ),
   );
