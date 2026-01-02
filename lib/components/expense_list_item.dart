@@ -83,7 +83,7 @@ class ExpenseListItem extends StatelessWidget {
               size: AppTheme.fontSizeXL,
             ),
             ExpenseDueState.due => Icon(
-              Icons.schedule,
+              isPremium ? es.expense.category.icon : Icons.schedule,
               color: AppColors.negative,
               size: AppTheme.fontSizeXL,
             ),
