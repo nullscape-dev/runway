@@ -8,6 +8,7 @@ import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/dialogs.dart';
 import 'package:runway/utils/messages.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -42,6 +43,14 @@ class _UserViewState extends State<UserView> {
     }
   }
 
+  Future<void> _delete() async {
+    Dialogs.alert(
+      context,
+      'Delete Account',
+      'To delete your account, contact:\nsupport@nullscape.dev\n\nTo delete financial data, clear app storage or uninstall.',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return RunwayScaffold(
@@ -68,6 +77,25 @@ class _UserViewState extends State<UserView> {
                   style: TextStyle(fontSize: AppTheme.fontSizeL),
                 ),
                 Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _delete,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all<Color>(
+                        AppColors.negative,
+                      ),
+                    ),
+                    child: const Text(
+                      'Delete Account',
+                      style: TextStyle(
+                        color: AppColorsDark.textPrimary,
+                        fontSize: AppTheme.fontSizeM,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spacingM),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
