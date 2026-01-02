@@ -11,6 +11,7 @@ import 'package:runway/style/app_theme.dart';
 class ExpenseList extends StatelessWidget {
   final Snapshot snapshot;
   final void Function(Expense expense) onExpenseTap;
+  final void Function(Expense expense) onExpenseIconTap;
   final void Function(Expense expense) onExpenseDismiss;
 
   final String emptyText;
@@ -21,6 +22,7 @@ class ExpenseList extends StatelessWidget {
     super.key,
     required this.snapshot,
     required this.onExpenseTap,
+    required this.onExpenseIconTap,
     required this.onExpenseDismiss,
     required this.emptyText,
     required this.showAddButton,
@@ -67,9 +69,10 @@ class ExpenseList extends StatelessWidget {
             key: Key(es.expense.id.toString()),
             es: es,
             isFirst: index == 0,
-            onTap: () => onExpenseTap(es.expense),
-            onDismiss: () => onExpenseDismiss(es.expense),
             isPremium: isPremium,
+            onTap: () => onExpenseTap(es.expense),
+            onIconTap: () => onExpenseIconTap(es.expense),
+            onDismiss: () => onExpenseDismiss(es.expense),
           );
         },
       ),

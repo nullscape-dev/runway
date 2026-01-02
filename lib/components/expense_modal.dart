@@ -200,7 +200,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
             backgroundColor: WidgetStateProperty.all<Color>(AppColors.positive),
           ),
           child: const Icon(
-            Icons.check,
+            Icons.paid_outlined,
             size: AppTheme.fontSizeL,
             color: AppColorsDark.textPrimary,
           ),

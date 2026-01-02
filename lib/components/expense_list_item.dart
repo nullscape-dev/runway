@@ -18,6 +18,7 @@ class ExpenseListItem extends StatelessWidget {
   final bool isFirst;
   final bool isPremium;
   final void Function() onTap;
+  final void Function() onIconTap;
   final void Function() onDismiss;
 
   String get name => es.expense.name;
@@ -37,9 +38,10 @@ class ExpenseListItem extends StatelessWidget {
     required this.key,
     required this.es,
     required this.isFirst,
-    required this.onTap,
-    required this.onDismiss,
     required this.isPremium,
+    required this.onTap,
+    required this.onIconTap,
+    required this.onDismiss,
   }) : super(key: key);
 
   @override
@@ -64,7 +66,7 @@ class ExpenseListItem extends StatelessWidget {
           size: AppTheme.fontSizeL,
         ),
       ),
-      child: InkWell(onTap: onTap, child: _buildItem(context)),
+      child: _buildItem(context),
     );
   }
 
@@ -76,37 +78,43 @@ class ExpenseListItem extends StatelessWidget {
       ).copyWith(top: isFirst ? AppTheme.spacingL : AppTheme.spacingM),
       child: Row(
         children: [
-          switch (due) {
-            ExpenseDueState.overdue => Icon(
-              Icons.warning_rounded,
-              color: AppColors.negative,
-              size: AppTheme.fontSizeXL,
-            ),
-            ExpenseDueState.due => Icon(
-              isPremium ? es.expense.category.icon : Icons.schedule,
-              color: AppColors.negative,
-              size: AppTheme.fontSizeXL,
-            ),
-            ExpenseDueState.upcoming => Icon(
-              (isPremium ? es.expense.category : Category.none).icon,
-              color: AppColors.of(context).textSecondary,
-              size: AppTheme.fontSizeXL,
-            ),
-          },
+          InkWell(
+            onTap: isPremium ? onIconTap : onTap,
+            child: switch (due) {
+              ExpenseDueState.overdue => Icon(
+                Icons.warning_rounded,
+                color: AppColors.negative,
+                size: AppTheme.fontSizeXL,
+              ),
+              ExpenseDueState.due => Icon(
+                isPremium ? es.expense.category.icon : Icons.schedule,
+                color: AppColors.negative,
+                size: AppTheme.fontSizeXL,
+              ),
+              ExpenseDueState.upcoming => Icon(
+                (isPremium ? es.expense.category : Category.none).icon,
+                color: AppColors.of(context).textSecondary,
+                size: AppTheme.fontSizeXL,
+              ),
+            },
+          ),
           SizedBox(width: AppTheme.spacingM),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name.isEmpty ? '[NULL]' : name,
-                  style: TextStyle(
-                    fontSize: AppTheme.fontSizeL,
-                    fontWeight: FontWeight.w500,
+            child: InkWell(
+              onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name.isEmpty ? '[NULL]' : name,
+                    style: TextStyle(
+                      fontSize: AppTheme.fontSizeL,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                Text(Formats.currency(amount)),
-              ],
+                  Text(Formats.currency(amount)),
+                ],
+              ),
             ),
           ),
           Text(

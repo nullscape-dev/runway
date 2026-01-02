@@ -9,6 +9,7 @@ import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/account_state.dart';
+import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/premium.dart';
@@ -24,7 +25,8 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  Window selectedWindow = Window.current;
+  Window _window = Window.current;
+  Category? _category;
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +52,17 @@ class _HomeViewState extends State<HomeView> {
           }
 
           final hasNoExpenses = snapshot.data!.isEmpty;
-          final snap = snapshot.data!.snapshotWindow(
-            account,
-            selectedWindow,
-            filterExpenses: selectedWindow != Window.current,
-          );
+          final snap = snapshot.data!
+              .where(
+                (e) =>
+                    !isPremium || _category == null || e.category == _category,
+              )
+              .toList()
+              .snapshotWindow(
+                account,
+                _window,
+                filterExpenses: _window != Window.current,
+              );
 
           return Column(
             children: [
@@ -71,14 +79,14 @@ class _HomeViewState extends State<HomeView> {
                         snap,
                         account.paySchedule.findAfter(snap.end),
                       ),
-                      duePhrase: selectedWindow.duePhrase,
+                      duePhrase: _window.duePhrase,
                     ),
                     SizedBox(height: AppTheme.spacingXXL),
                     WindowPills(
                       initialValue: Window.current,
-                      value: selectedWindow,
+                      value: _window,
                       onChanged: (window) => setState(() {
-                        selectedWindow = window;
+                        _window = window;
                       }),
                     ),
                   ],
@@ -92,10 +100,17 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseTap: (expense) {
                     _showExpenseModal(expense);
                   },
+                  onExpenseIconTap: (expense) {
+                    setState(
+                      () => _category = _category == null
+                          ? expense.category
+                          : null,
+                    );
+                  },
                   onExpenseDismiss: _deleteExpense,
                   emptyText: hasNoExpenses
                       ? 'Ready for financial clarity?'
-                      : 'Nothing is due ${selectedWindow.duePhrase.toLowerCase()}!',
+                      : 'Nothing is due ${_window.duePhrase.toLowerCase()}!',
                   showAddButton: hasNoExpenses,
                   isPremium: isPremium,
                 ),
