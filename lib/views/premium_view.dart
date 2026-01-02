@@ -8,7 +8,6 @@ import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
-import 'package:runway/utils/messages.dart';
 
 class PremiumView extends StatefulWidget {
   const PremiumView({super.key});
@@ -81,14 +80,14 @@ class _PremiumViewState extends State<PremiumView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildBullet(
-                            Icons.cloud_outlined,
-                            'Encrypted Cloud Backup',
-                          ),
-                          _buildBullet(
-                            Icons.layers_outlined,
-                            'Multiple Accounts',
-                          ),
+                          // _buildBullet(
+                          //   Icons.cloud_outlined,
+                          //   'Encrypted Cloud Backup',
+                          // ),
+                          // _buildBullet(
+                          //   Icons.layers_outlined,
+                          //   'Multiple Accounts',
+                          // ),
                           _buildBullet(
                             Icons.filter_alt_outlined,
                             'Categories and Filters',
@@ -163,21 +162,23 @@ class _PremiumViewState extends State<PremiumView> {
       child: Row(
         children: [
           Expanded(
-            child: ElevatedButton(
-              onPressed: () =>
-                  Messages.error(context, 'Failed to open Google Play'),
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.all<Color>(
-                  AppColors.positive,
+            child: Opacity(
+              opacity: 0.35,
+              child: ElevatedButton(
+                onPressed: null,
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.all<Color>(
+                    AppColors.positive,
+                  ),
                 ),
-              ),
-              child: Text(
-                context.watch<Premium>().isActiveLazy()
-                    ? 'Manage Subscription'
-                    : 'Subscribe',
-                style: TextStyle(
-                  color: AppColorsDark.textPrimary,
-                  fontSize: AppTheme.fontSizeM,
+                child: Text(
+                  context.watch<Premium>().isActiveLazy()
+                      ? 'Manage Subscription'
+                      : 'Subscribe',
+                  style: TextStyle(
+                    color: AppColorsDark.textPrimary,
+                    fontSize: AppTheme.fontSizeM,
+                  ),
                 ),
               ),
             ),
