@@ -56,7 +56,7 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingXL),
         Text(
-          'Due $duePhrase: ${Formats.currency(snapshot.totalDue)}',
+          'Due $duePhrase: ${Formats.currency(snapshot.totalDue + snapshot.totalOverdue)}',
           style: TextStyle(
             fontSize: AppTheme.fontSizeL,
             color: AppColorsDark.textSecondary,
