@@ -57,11 +57,7 @@ class _HomeViewState extends State<HomeView> {
                     !isPremium || _category == null || e.category == _category,
               )
               .toList();
-          final snap = expenses.snapshotPaycheck(
-            account,
-            _selectedPaycheck,
-            filterExpenses: true,
-          );
+          final snap = expenses.snapshotPaycheck(account, _selectedPaycheck);
 
           return Column(
             children: [

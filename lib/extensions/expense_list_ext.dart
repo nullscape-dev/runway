@@ -12,7 +12,7 @@ extension ExpenseListExt on List<Expense> {
     Account account,
     DateTime start,
     DateTime end, {
-    filterExpenses = false,
+    bool includeOverdue = false,
   }) {
     if (isEmpty) {
       return Snapshot.empty(account: account, start: start, end: end);
@@ -39,11 +39,10 @@ extension ExpenseListExt on List<Expense> {
       }
     }
 
-    if (filterExpenses) {
-      expenses = expenses
-          .where((es) => es.nextDue.isBetween(start, end))
-          .toList();
-    }
+    expenses = expenses.where((es) {
+      return es.nextDue.isBetween(start, end) &&
+          (includeOverdue || !es.expense.isOverdue);
+    }).toList();
 
     Snapshot snap = Snapshot(
       account: account,
@@ -52,7 +51,7 @@ extension ExpenseListExt on List<Expense> {
       end: end,
       totalAccrued: totalAccrued,
       totalDue: totalDue,
-      totalOverdue: totalOverdue,
+      totalOverdue: includeOverdue ? totalOverdue : 0,
       floor: floor,
     );
     return snap;
@@ -104,14 +103,10 @@ extension ExpenseListExt on List<Expense> {
     return expenses;
   }
 
-  Snapshot snapshotPaycheck(
-    Account account,
-    int index, {
-    filterExpenses = false,
-  }) {
+  Snapshot snapshotPaycheck(Account account, int index) {
     final start = PaycheckPicker.getPaycheckStart(account, index);
     final end = PaycheckPicker.getPaycheckEnd(account, index);
-    return snapshot(account, start, end, filterExpenses: filterExpenses);
+    return snapshot(account, start, end, includeOverdue: index == 0);
   }
 
   double getRequiredIncome(Snapshot s0, DateTime next) {
