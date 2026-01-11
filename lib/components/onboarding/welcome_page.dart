@@ -74,7 +74,7 @@ class _WelcomePageState extends State<WelcomePage> {
           _buildBullet(Icons.autorenew, 'Add your bills once', _showFirst),
           _buildBullet(
             Icons.money_off,
-            'Setup your pay cycle, not your income',
+            'Track paycheckly, not monthly',
             _showSecond,
           ),
           _buildBullet(Icons.speed, 'See how much you need today', _showThird),

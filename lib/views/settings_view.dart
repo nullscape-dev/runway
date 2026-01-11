@@ -27,12 +27,21 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   late TextEditingController _bufferController;
+  late TextEditingController _incomeController;
   bool _reload = true;
 
   @override
   void initState() {
     _bufferController = TextEditingController();
+    _incomeController = TextEditingController();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _bufferController.dispose();
+    _incomeController.dispose();
+    super.dispose();
   }
 
   @override
@@ -41,6 +50,7 @@ class _SettingsViewState extends State<SettingsView> {
 
     if (_reload) {
       _bufferController.text = state.current.buffer.toStringAsFixed(2);
+      _incomeController.text = state.current.income.toStringAsFixed(2);
       _reload = false;
     }
 
@@ -69,6 +79,11 @@ class _SettingsViewState extends State<SettingsView> {
                       onChanged: (value) => setState(() {
                         state.current.paySchedule = value;
                       }),
+                    ),
+                    const SizedBox(height: AppTheme.spacingM),
+                    MoneyFormField(
+                      controller: _incomeController,
+                      label: 'Expected Income',
                     ),
                   ]),
                   _buildGroup(state, 'TARGET BALANCE', [
@@ -149,6 +164,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _save(AccountState state) async {
     state.current.buffer = double.tryParse(_bufferController.text) ?? 0;
+    state.current.income = double.tryParse(_incomeController.text) ?? 0;
     await state.save();
   }
 

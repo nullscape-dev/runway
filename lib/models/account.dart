@@ -10,9 +10,10 @@ class Account {
 
   late String name;
   late RecurringDate paySchedule;
+  double income;
   double buffer;
 
-  Account({this.buffer = 0});
+  Account({this.buffer = 0, this.income = 0});
 
   @Backlink(to: 'account')
   final expenses = IsarLinks<Expense>();
@@ -22,6 +23,7 @@ class Account {
       'id': id,
       'name': name,
       'paySchedule': paySchedule.toJson(),
+      'income': income,
       'buffer': buffer,
     };
   }
@@ -31,6 +33,7 @@ class Account {
       ..id = json['id']
       ..name = json['name']
       ..paySchedule = RecurringDate.fromJson(json['paySchedule'])
+      ..income = json['income'] ?? 0
       ..buffer = json['buffer'];
   }
 }

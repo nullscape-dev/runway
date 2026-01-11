@@ -35,9 +35,10 @@ class _OnboardingViewState extends State<OnboardingView> {
                 WelcomePage(onContinue: _nextPage),
                 LegalPage(onContinue: _nextPage),
                 AccountSetupPage(
-                  onContinue: (schedule) async {
+                  onContinue: (schedule, income) async {
                     final account = context.read<AccountState>().current;
                     account.paySchedule = schedule;
+                    account.income = income;
                     await Database.accounts.save(account);
 
                     if (context.mounted) {

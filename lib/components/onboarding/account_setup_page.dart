@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/onboarding/onboarding_page.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/extensions/date_time_ext.dart';
@@ -7,7 +8,7 @@ import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
 class AccountSetupPage extends StatefulWidget {
-  final void Function(RecurringDate schedule) onContinue;
+  final void Function(RecurringDate schedule, double income) onContinue;
 
   const AccountSetupPage({super.key, required this.onContinue});
 
@@ -17,26 +18,37 @@ class AccountSetupPage extends StatefulWidget {
 
 class _AccountSetupPageState extends State<AccountSetupPage> {
   late RecurringDate _schedule;
+  late TextEditingController _incomeController;
 
   @override
   void initState() {
+    super.initState();
     _schedule = RecurringDate()
       ..origin = DateTimeExt.today()
       ..period = Period.weekly;
-    super.initState();
+    _incomeController = TextEditingController(text: '0.00');
+  }
+
+  @override
+  void dispose() {
+    _incomeController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return OnboardingPage(
-      onContinue: () => widget.onContinue(_schedule),
+      onContinue: () => widget.onContinue(
+        _schedule,
+        double.tryParse(_incomeController.text) ?? 0,
+      ),
       continueText: 'Get Started',
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Setup your\nPay Cycle',
+            'Setup your\nPaycheck',
             style: TextStyle(
               color: AppColorsDark.textPrimary,
               fontSize: AppTheme.fontSizeXXXL,
@@ -48,6 +60,11 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
           ScheduleInput(
             value: _schedule,
             onChanged: (value) => setState(() => _schedule = value),
+          ),
+          SizedBox(height: AppTheme.spacingM),
+          MoneyFormField(
+            controller: _incomeController,
+            label: 'Estimated Income',
           ),
           SizedBox(height: AppTheme.spacingXXXL),
         ],

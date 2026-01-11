@@ -19,6 +19,17 @@ class Dashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var income = snapshot.account.income - requiredIncome;
+    var incomePhrase = 'Estimated Margin';
+    var incomeTip =
+        'Estimated Margin is the extra money you\'ll have on your next paycheck.';
+    if (income <= 0) {
+      income *= -1;
+      incomePhrase = 'Target Income';
+      incomeTip =
+          'Target Income is the money you\'ll need on your next paycheck to stay on track with Target Balance.';
+    }
+
     return Column(
       children: [
         InfoToolTip(
@@ -53,11 +64,10 @@ class Dashboard extends StatelessWidget {
         ),
         SizedBox(height: AppTheme.spacingS),
         InfoToolTip(
-          tip:
-              'Target Income is how much you need to earn next paycheck to stay on track with Target Balance.',
+          tip: incomeTip,
           footer: 'Not financial advice, informational only',
           child: Text(
-            'Target Income: ${Formats.currency(requiredIncome)}',
+            '$incomePhrase: ${Formats.currency(income)}',
             style: TextStyle(
               fontSize: AppTheme.fontSizeL,
               color: AppColorsDark.textSecondary,
