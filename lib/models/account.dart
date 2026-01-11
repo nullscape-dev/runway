@@ -12,7 +12,7 @@ class Account {
   late RecurringDate paySchedule;
   double buffer;
 
-  Account({this.buffer = 25});
+  Account({this.buffer = 0});
 
   @Backlink(to: 'account')
   final expenses = IsarLinks<Expense>();

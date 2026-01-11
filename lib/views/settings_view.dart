@@ -75,7 +75,7 @@ class _SettingsViewState extends State<SettingsView> {
                       controller: _bufferController,
                       decoration: AppTheme.buildInputDecoration(
                         context,
-                        labelText: 'Safety Buffer',
+                        labelText: 'Minimum Balance',
                         prefixIcon: Icon(
                           Icons.attach_money,
                           color: AppColors.of(context).textSecondary,
