@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/privacy_and_terms.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
@@ -71,26 +72,9 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                   ]),
                   _buildGroup(state, 'TARGET BALANCE', [
-                    TextFormField(
+                    MoneyFormField(
                       controller: _bufferController,
-                      decoration: AppTheme.buildInputDecoration(
-                        context,
-                        labelText: 'Minimum Balance',
-                        prefixIcon: Icon(
-                          Icons.attach_money,
-                          color: AppColors.of(context).textSecondary,
-                        ),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (value) {
-                        final amount = double.tryParse(value ?? '0');
-                        if ((amount == null || amount <= 0)) {
-                          return 'Enter a valid amount.';
-                        }
-                        return null;
-                      },
+                      label: 'Minimum Balance',
                     ),
                   ]),
                   _buildGroup(state, 'DATA', [
