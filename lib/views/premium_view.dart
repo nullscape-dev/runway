@@ -129,7 +129,7 @@ class _PremiumViewState extends State<PremiumView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColorsDark.textPrimary, size: 42),
+          Icon(icon, size: 42),
           SizedBox(width: AppTheme.spacingL),
           Text(text, style: TextStyle(fontSize: AppTheme.fontSizeXL)),
         ],
