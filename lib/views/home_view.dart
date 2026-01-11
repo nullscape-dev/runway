@@ -13,7 +13,6 @@ import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/premium.dart';
-import 'package:runway/models/window.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -79,7 +78,7 @@ class _HomeViewState extends State<HomeView> {
                         snap,
                         account.paySchedule.findAfter(snap.end),
                       ),
-                      duePhrase: Window.current.duePhrase,
+                      duePhrase: 'This Paycheck',
                     ),
                     SizedBox(height: AppTheme.spacingXXXL),
                     PaycheckPicker(
@@ -110,7 +109,7 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseDismiss: _deleteExpense,
                   emptyText: hasNoExpenses
                       ? 'Ready for financial clarity?'
-                      : 'Nothing is due ${Window.current.duePhrase.toLowerCase()}!',
+                      : 'Nothing is due this paycheck!',
                   showAddButton: hasNoExpenses,
                   isPremium: isPremium,
                 ),

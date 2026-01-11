@@ -5,7 +5,6 @@ import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/snapshot.dart';
-import 'package:runway/models/window.dart';
 
 extension ExpenseListExt on List<Expense> {
   /// Gets a snapshot of all expenses between start (inclusive) and end (exclusive).
@@ -103,20 +102,6 @@ extension ExpenseListExt on List<Expense> {
       }
     });
     return expenses;
-  }
-
-  Snapshot snapshotWindow(
-    Account account,
-    Window window, {
-    filterExpenses = false,
-  }) {
-    final dates = window.getDates(account.paySchedule);
-    return snapshot(
-      account,
-      dates.start,
-      dates.end,
-      filterExpenses: filterExpenses,
-    );
   }
 
   Snapshot snapshotPaycheck(
