@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
@@ -149,19 +150,9 @@ class _ExpenseModalState extends State<ExpenseModal> {
                 },
               ),
               const SizedBox(height: AppTheme.spacingM),
-              TextFormField(
+              MoneyFormField(
                 controller: _amountController,
-                decoration: AppTheme.buildInputDecoration(
-                  context,
-                  labelText: 'Amount',
-                  prefixIcon: Icon(
-                    Icons.attach_money,
-                    color: AppColors.of(context).textSecondary,
-                  ),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                label: 'Amount',
                 onChanged: (_) => _isDirty = true,
                 validator: (value) {
                   final amount = double.tryParse(value ?? '0');
