@@ -39,6 +39,7 @@ class PaycheckPicker extends StatelessWidget {
 
   Widget _buildItem({required String label, required int index}) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         SystemSound.play(SystemSoundType.click);
         if (selected != index) {
@@ -56,8 +57,8 @@ class PaycheckPicker extends StatelessWidget {
           ),
           SizedBox(height: AppTheme.spacingXXS),
           Container(
-            width: AppTheme.spacingM,
-            height: AppTheme.spacingM,
+            width: 20,
+            height: 20,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: selected == index ? AppColorsDark.primary : null,

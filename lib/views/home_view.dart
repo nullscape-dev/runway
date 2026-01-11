@@ -81,7 +81,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       duePhrase: Window.current.duePhrase,
                     ),
-                    SizedBox(height: AppTheme.spacingXXL),
+                    SizedBox(height: AppTheme.spacingXXXL),
                     PaycheckPicker(
                       account: account,
                       selected: _selectedPaycheck,
