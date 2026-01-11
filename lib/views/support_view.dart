@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/faq_list_item.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
@@ -36,12 +38,12 @@ class _SupportViewState extends State<SupportView> {
   }
 
   Future<void> _email() async {
+    final prefix = context.read<Premium>().isActiveLazy() ? '[PREMIUM] ' : '';
     final Uri email = Uri(
       scheme: 'mailto',
       path: 'support@nullscape.dev',
       queryParameters: {
-        'subject': 'Runway Support Request',
-        'body': 'What issue are you having with the app?\n',
+        'subject': Uri.encodeComponent('${prefix}Runway Support Request'),
       },
     );
 
