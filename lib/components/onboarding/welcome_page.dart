@@ -73,8 +73,8 @@ class _WelcomePageState extends State<WelcomePage> {
           SizedBox(height: AppTheme.spacingXXL),
           _buildBullet(Icons.autorenew, 'Add your bills once', _showFirst),
           _buildBullet(
-            Icons.money_off,
-            'Track paycheckly, not monthly',
+            Icons.attach_money,
+            'Track everything paycheckly',
             _showSecond,
           ),
           _buildBullet(Icons.speed, 'See how much you need today', _showThird),
