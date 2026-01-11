@@ -4,9 +4,9 @@ import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/expense_list.dart';
 import 'package:runway/components/expense_modal.dart';
 import 'package:runway/components/floating_icon_button.dart';
+import 'package:runway/components/paycheck_picker.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
-import 'package:runway/components/window_pills.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/category.dart';
@@ -25,7 +25,7 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  Window _window = Window.current;
+  int _selectedPaycheck = 0;
   Category? _category;
 
   @override
@@ -58,10 +58,10 @@ class _HomeViewState extends State<HomeView> {
                     !isPremium || _category == null || e.category == _category,
               )
               .toList();
-          final snap = expenses.snapshotWindow(
+          final snap = expenses.snapshotPaycheck(
             account,
-            _window,
-            filterExpenses: _window != Window.current,
+            _selectedPaycheck,
+            filterExpenses: true,
           );
 
           return Column(
@@ -79,15 +79,15 @@ class _HomeViewState extends State<HomeView> {
                         snap,
                         account.paySchedule.findAfter(snap.end),
                       ),
-                      duePhrase: _window.duePhrase,
+                      duePhrase: Window.current.duePhrase,
                     ),
                     SizedBox(height: AppTheme.spacingXXL),
-                    WindowPills(
-                      initialValue: Window.current,
-                      value: _window,
-                      onChanged: (window) => setState(() {
-                        _window = window;
-                      }),
+                    PaycheckPicker(
+                      account: account,
+                      selected: _selectedPaycheck,
+                      onChanged: (value) {
+                        setState(() => _selectedPaycheck = value);
+                      },
                     ),
                   ],
                 ),
@@ -110,7 +110,7 @@ class _HomeViewState extends State<HomeView> {
                   onExpenseDismiss: _deleteExpense,
                   emptyText: hasNoExpenses
                       ? 'Ready for financial clarity?'
-                      : 'Nothing is due ${_window.duePhrase.toLowerCase()}!',
+                      : 'Nothing is due ${Window.current.duePhrase.toLowerCase()}!',
                   showAddButton: hasNoExpenses,
                   isPremium: isPremium,
                 ),

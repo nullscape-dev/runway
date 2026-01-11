@@ -1,3 +1,4 @@
+import 'package:runway/components/paycheck_picker.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/expense.dart';
@@ -116,6 +117,16 @@ extension ExpenseListExt on List<Expense> {
       dates.end,
       filterExpenses: filterExpenses,
     );
+  }
+
+  Snapshot snapshotPaycheck(
+    Account account,
+    int index, {
+    filterExpenses = false,
+  }) {
+    final start = PaycheckPicker.getPaycheckStart(account, index);
+    final end = PaycheckPicker.getPaycheckEnd(account, index);
+    return snapshot(account, start, end, filterExpenses: filterExpenses);
   }
 
   double getRequiredIncome(Snapshot s0, DateTime next) {
