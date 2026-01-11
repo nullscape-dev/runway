@@ -92,6 +92,10 @@ class _PremiumViewState extends State<PremiumView> {
                             Icons.filter_alt_outlined,
                             'Categories and Filters',
                           ),
+                          _buildBullet(
+                            Icons.headset_mic,
+                            'Priority Email Support',
+                          ),
                           Center(
                             child: Text(
                               '+',
