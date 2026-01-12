@@ -39,12 +39,9 @@ class _SupportViewState extends State<SupportView> {
 
   Future<void> _email() async {
     final prefix = context.read<Premium>().isActiveLazy() ? '[PREMIUM] ' : '';
-    final Uri email = Uri(
-      scheme: 'mailto',
-      path: 'support@nullscape.dev',
-      queryParameters: {
-        'subject': Uri.encodeComponent('${prefix}Runway Support Request'),
-      },
+    final subject = Uri.encodeComponent('${prefix}Runway Support Request');
+    final Uri email = Uri.parse(
+      'mailto:support@nullscape.dev?subject=$subject',
     );
 
     if (await canLaunchUrl(email)) {
