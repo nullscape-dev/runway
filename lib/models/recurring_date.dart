@@ -88,11 +88,14 @@ class RecurringDate {
 }
 
 enum Period {
-  daily,
-  weekly,
-  biweekly,
-  monthly,
-  yearly;
+  daily(days: 1),
+  weekly(days: 7),
+  biweekly(days: 14),
+  monthly(days: 30.44),
+  yearly(days: 365);
+
+  final double days;
+  const Period({required this.days});
 
   /// Steps `count` number of times.
   DateTime step(DateTime date, int count) {

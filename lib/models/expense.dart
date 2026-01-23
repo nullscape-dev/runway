@@ -110,6 +110,12 @@ class Expense {
     }
   }
 
+  /// Gets the daily burn rate for the cycle before or on the date.
+  double getBurnRate(DateTime date) {
+    if (isOverdue) return 0;
+    return amount / schedule!.period.days;
+  }
+
   /// Gets the amount due between two dates.
   double getDueBetween(DateTime start, DateTime end) {
     if (isOverdue) {
