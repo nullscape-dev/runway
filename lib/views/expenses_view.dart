@@ -48,12 +48,9 @@ class _ExpensesViewState extends State<ExpensesView> {
       body: StreamBuilder<List<Expense>>(
         stream: Database.expenses.watchInAccount(account.id),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final hasNoExpenses = snapshot.data!.isEmpty;
-          final expenses = snapshot.data!
+          final data = snapshot.data ?? const [];
+          final hasNoExpenses = data.isEmpty;
+          final expenses = data
               .where(
                 (e) =>
                     !isPremium || _category == null || e.category == _category,
