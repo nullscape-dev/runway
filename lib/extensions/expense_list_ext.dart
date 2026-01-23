@@ -44,7 +44,7 @@ extension ExpenseListExt on List<Expense> {
           (includeOverdue || !es.expense.isOverdue);
     }).toList();
 
-    Snapshot snap = Snapshot(
+    return Snapshot(
       account: account,
       expenses: expenses,
       start: start,
@@ -54,7 +54,21 @@ extension ExpenseListExt on List<Expense> {
       totalOverdue: includeOverdue ? totalOverdue : 0,
       floor: floor,
     );
-    return snap;
+  }
+
+  Snapshot overview(Account account) {
+    DateTime today = DateTimeExt.today();
+    if (isEmpty) {
+      return Snapshot.empty(account: account, start: today, end: today);
+    }
+    List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(today, today);
+
+    return Snapshot(
+      account: account,
+      expenses: expenses,
+      start: today,
+      end: today,
+    );
   }
 
   double _getAccruedEndOfPeriod(DateTime date, RecurringDate paySchedule) {
@@ -63,7 +77,7 @@ extension ExpenseListExt on List<Expense> {
   }
 
   List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start, DateTime end) {
-    List<ExpenseSnapshot> expenses = [];
+    final expenses = <ExpenseSnapshot>[];
 
     // Build the expense snapshots.
     for (Expense expense in this) {
@@ -77,8 +91,11 @@ extension ExpenseListExt on List<Expense> {
         }
       }
 
-      final accrued = expense.getAccrued(end.yesterday());
-      final due = expense.getDueBetween(start, end);
+      double accrued = 0, due = 0;
+      if (!start.isDate(end)) {
+        accrued = expense.getAccrued(end.yesterday());
+        due = expense.getDueBetween(start, end);
+      }
 
       expenses.add(
         ExpenseSnapshot(

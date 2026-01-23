@@ -21,10 +21,10 @@ class Snapshot {
     required this.expenses,
     required this.start,
     required this.end,
-    required this.totalAccrued,
-    required this.totalDue,
-    required this.totalOverdue,
-    required this.floor,
+    this.totalAccrued = 0,
+    this.totalDue = 0,
+    this.totalOverdue = 0,
+    this.floor = 0,
   });
 
   static Snapshot empty({
@@ -32,15 +32,6 @@ class Snapshot {
     required DateTime start,
     required DateTime end,
   }) {
-    return Snapshot(
-      account: account,
-      expenses: [],
-      start: start,
-      end: end,
-      totalAccrued: 0,
-      totalDue: 0,
-      totalOverdue: 0,
-      floor: 0,
-    );
+    return Snapshot(account: account, expenses: [], start: start, end: end);
   }
 }
