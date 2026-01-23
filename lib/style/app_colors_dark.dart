@@ -6,7 +6,6 @@ sealed class AppColorsDark {
   static const Color primary = Colors.white;
   static final Color secondary = Color(0xB4FFFFFF);
   static final Color tertiary = Color(0x5AFFFFFF);
-  static final Color highlight = Color(0x1AFFFFFF);
 
   // Text colors
   static const Color textPrimary = primary;

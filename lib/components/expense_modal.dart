@@ -296,7 +296,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                   Container(
                     width: 2,
                     height: 40,
-                    color: AppColorsDark.highlight,
+                    color: AppColorsDark.primary.withValues(alpha: 0.1),
                   ),
                   Expanded(
                     child: InkWell(

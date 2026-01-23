@@ -88,6 +88,7 @@ sealed class AppTheme {
       fontFamily: 'EncodeSansSemiCondensed',
       brightness: brightness,
       colorScheme: colors,
+      extensions: [AppColors(highlight: colors.primary.withValues(alpha: 0.1))],
     );
   }
 }

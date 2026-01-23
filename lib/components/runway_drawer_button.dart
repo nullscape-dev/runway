@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/runway_theme_ext.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class RunwayDrawerButton extends StatelessWidget {
@@ -28,7 +27,7 @@ class RunwayDrawerButton extends StatelessWidget {
 
   Widget _buildBase(BuildContext context) {
     return Container(
-      color: selected ? AppColors.of(context).highlight : null,
+      color: selected ? context.accents.highlight : null,
       child: Padding(
         padding: EdgeInsets.all(AppTheme.spacingM),
         child: Row(

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:runway/style/app_colors_dark.dart';
-import 'package:runway/style/app_colors_light.dart';
 
-class AppColors {
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
   // Accent colors
   static final Color positive = Color.fromARGB(255, 108, 92, 224);
   static final Color neutral = Color.fromARGB(255, 82, 115, 255);
@@ -17,16 +16,19 @@ class AppColors {
   // Colors
   final Color highlight;
 
-  AppColors(this.highlight);
+  const AppColors({required this.highlight});
 
-  static AppColors of(BuildContext context) {
-    Brightness brightness = Theme.brightnessOf(context);
-    switch (brightness) {
-      case Brightness.dark:
-        return AppColors(AppColorsDark.highlight);
+  @override
+  ThemeExtension<AppColors> copyWith({Color? highlight}) {
+    return AppColors(highlight: highlight ?? this.highlight);
+  }
 
-      case Brightness.light:
-        return AppColors(AppColorsLight.highlight);
-    }
+  @override
+  ThemeExtension<AppColors> lerp(
+    covariant ThemeExtension<AppColors>? other,
+    double t,
+  ) {
+    if (other is! AppColors) return this;
+    return AppColors(highlight: Color.lerp(highlight, other.highlight, t)!);
   }
 }
