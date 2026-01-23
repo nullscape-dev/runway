@@ -15,45 +15,18 @@ class AppColors {
   );
 
   // Colors
-  final Color surface;
-  final Color primary;
-  final Color secondary;
-  final Color tertiary;
   final Color highlight;
 
-  // Text Colors
-  Color get textPrimary => primary;
-  Color get textSecondary => secondary;
-  Color get textTertiary => tertiary;
-
-  AppColors(
-    this.surface,
-    this.primary,
-    this.secondary,
-    this.tertiary,
-    this.highlight,
-  );
+  AppColors(this.highlight);
 
   static AppColors of(BuildContext context) {
     Brightness brightness = Theme.brightnessOf(context);
     switch (brightness) {
       case Brightness.dark:
-        return AppColors(
-          AppColorsDark.surface,
-          AppColorsDark.primary,
-          AppColorsDark.secondary,
-          AppColorsDark.tertiary,
-          AppColorsDark.highlight,
-        );
+        return AppColors(AppColorsDark.highlight);
 
       case Brightness.light:
-        return AppColors(
-          AppColorsLight.surface,
-          AppColorsLight.primary,
-          AppColorsLight.secondary,
-          AppColorsLight.tertiary,
-          AppColorsLight.highlight,
-        );
+        return AppColors(AppColorsLight.highlight);
     }
   }
 }

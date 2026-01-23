@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
 
@@ -20,10 +20,7 @@ class ScheduleInput extends StatelessWidget {
       decoration: AppTheme.buildInputDecoration(
         context,
         labelText: 'Period',
-        prefixIcon: Icon(
-          Icons.schedule,
-          color: AppColors.of(context).textSecondary,
-        ),
+        prefixIcon: Icon(Icons.schedule, color: context.colors.secondary),
       ),
       items: Period.values
           .map(
@@ -51,9 +48,9 @@ class ScheduleInput extends StatelessWidget {
           firstDate: DateTime(2020),
           lastDate: DateTime(2030),
           builder: (context, child) => Theme(
-            data: MediaQuery.of(context).platformBrightness == Brightness.light
-                ? AppTheme.lightTheme
-                : AppTheme.darkTheme,
+            data: AppTheme.buildTheme(
+              MediaQuery.of(context).platformBrightness,
+            ),
             child: child!,
           ),
         );
@@ -74,7 +71,7 @@ class ScheduleInput extends StatelessWidget {
             labelText: 'Date',
             prefixIcon: Icon(
               Icons.calendar_today,
-              color: AppColors.of(context).secondary,
+              color: context.colors.secondary,
             ),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -34,7 +35,7 @@ class RunwayDrawerButton extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: AppColors.of(context).textPrimary,
+              color: context.colors.primary,
               size: AppTheme.fontSizeXL,
             ),
             SizedBox(width: AppTheme.spacingM),

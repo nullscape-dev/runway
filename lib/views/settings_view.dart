@@ -11,6 +11,7 @@ import 'package:runway/components/privacy_and_terms.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/database.dart';
@@ -132,7 +133,7 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                   ]),
                   Spacer(),
-                  PrivacyAndTerms(color: AppColors.of(context).textPrimary),
+                  PrivacyAndTerms(color: context.colors.primary),
                 ],
               ),
             ),

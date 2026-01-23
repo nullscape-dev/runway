@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/style/app_colors.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -53,7 +53,7 @@ class InfoToolTip extends StatelessWidget {
               Text(
                 footer,
                 style: TextStyle(
-                  color: AppColors.of(context).textTertiary,
+                  color: context.colors.tertiary,
                   fontSize: AppTheme.fontSizeM,
                   fontWeight: AppTheme.fontWeightMedium,
                 ),

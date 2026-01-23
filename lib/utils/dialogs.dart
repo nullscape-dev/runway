@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors.dart';
 
 sealed class Dialogs {
@@ -10,7 +11,7 @@ sealed class Dialogs {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.of(context).surface,
+        backgroundColor: context.colors.surface,
         title: Text('Delete $name?'),
         content: Text(message ?? 'This action cannot be undone.'),
         actions: [
@@ -18,7 +19,7 @@ sealed class Dialogs {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               'Cancel',
-              style: TextStyle(color: AppColors.of(context).textPrimary),
+              style: TextStyle(color: context.colors.primary),
             ),
           ),
           TextButton(
@@ -38,7 +39,7 @@ sealed class Dialogs {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.of(context).surface,
+        backgroundColor: context.colors.surface,
         title: Text(title),
         content: Text(message),
         actions: [

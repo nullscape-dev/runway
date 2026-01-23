@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
@@ -110,7 +111,7 @@ class _PremiumViewState extends State<PremiumView> {
                     Text(
                       'No Ads, Privacy First.',
                       style: TextStyle(
-                        color: AppColors.of(context).textSecondary,
+                        color: context.colors.secondary,
                         fontSize: AppTheme.fontSizeM,
                       ),
                     ),

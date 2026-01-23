@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_colors.dart';
@@ -94,7 +95,7 @@ class _SigninViewState extends State<SigninView> {
                       labelText: 'Email',
                       prefixIcon: Icon(
                         Icons.email,
-                        color: AppColors.of(context).textSecondary,
+                        color: context.colors.secondary,
                       ),
                     ),
                     validator: (value) {
@@ -115,7 +116,7 @@ class _SigninViewState extends State<SigninView> {
                       labelText: 'Password',
                       prefixIcon: Icon(
                         Icons.lock,
-                        color: AppColors.of(context).textSecondary,
+                        color: context.colors.secondary,
                       ),
                     ),
                     obscureText: true,
@@ -157,7 +158,7 @@ class _SigninViewState extends State<SigninView> {
                         'Don\'t have an account?  Sign up instantly.',
                         style: TextStyle(
                           fontSize: AppTheme.fontSizeL,
-                          color: AppColors.of(context).textSecondary,
+                          color: context.colors.secondary,
                         ),
                       ),
                     ),

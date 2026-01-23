@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class ContentSheet extends StatelessWidget {
@@ -15,7 +14,7 @@ class ContentSheet extends StatelessWidget {
       ),
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(color: AppColors.of(context).surface),
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
         child: SafeArea(child: child),
       ),
     );

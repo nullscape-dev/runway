@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_colors_light.dart';
@@ -37,22 +38,22 @@ sealed class AppTheme {
     return InputDecoration(
       labelText: labelText,
       labelStyle: TextStyle(
-        color: AppColors.of(context).textSecondary, // Softer label color
+        color: context.colors.secondary, // Softer label color
       ),
       // Remove the border by default (or use minimal styling)
       border: const UnderlineInputBorder(),
       focusedBorder: UnderlineInputBorder(
         borderSide: BorderSide(
           // Use your brand color when the field is active
-          color: AppColors.of(context).primary,
+          color: context.colors.primary,
           width: 2.0,
         ),
       ),
       enabledBorder: UnderlineInputBorder(
         borderSide: BorderSide(
-          color: AppColors.of(
-            context,
-          ).secondary.withValues(alpha: 0.5), // Light, subtle line
+          color: context.colors.secondary.withValues(
+            alpha: 0.5,
+          ), // Light, subtle line
         ),
       ),
       prefixIcon: prefixIcon,
@@ -62,35 +63,31 @@ sealed class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme {
-    return ThemeData(
-      useMaterial3: true,
-      fontFamily: 'EncodeSansSemiCondensed',
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.dark(
-        primary: AppColorsDark.primary,
-        secondary: AppColorsDark.secondary,
-        surface: AppColorsDark.surface,
-        error: AppColors.negative,
-      ),
-      scaffoldBackgroundColor: AppColorsDark.surface,
-      cardColor: AppColorsDark.surface,
-    );
-  }
-
-  static ThemeData get lightTheme {
-    return ThemeData(
-      useMaterial3: true,
-      fontFamily: 'EncodeSansSemiCondensed',
-      brightness: Brightness.light,
-      colorScheme: ColorScheme.light(
+  static ThemeData buildTheme(Brightness brightness) {
+    late ColorScheme colors;
+    if (brightness == Brightness.light) {
+      colors = ColorScheme.light(
         primary: AppColorsLight.primary,
         secondary: AppColorsLight.secondary,
+        tertiary: AppColorsLight.tertiary,
         surface: AppColorsLight.surface,
         error: AppColors.negative,
-      ),
-      scaffoldBackgroundColor: AppColorsLight.surface,
-      cardColor: AppColorsLight.surface,
+      );
+    } else {
+      colors = ColorScheme.dark(
+        primary: AppColorsDark.primary,
+        secondary: AppColorsDark.secondary,
+        tertiary: AppColorsDark.tertiary,
+        surface: AppColorsDark.surface,
+        error: AppColors.negative,
+      );
+    }
+
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: 'EncodeSansSemiCondensed',
+      brightness: brightness,
+      colorScheme: colors,
     );
   }
 }

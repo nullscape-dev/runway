@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/style/app_colors.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_theme.dart';
 
 class FloatingIconButton extends StatelessWidget {
@@ -16,7 +16,7 @@ class FloatingIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.of(context).surface,
+        color: context.colors.surface,
         shape: BoxShape.circle,
       ),
       child: ClipOval(
@@ -24,7 +24,7 @@ class FloatingIconButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onPressed,
-            splashColor: AppColors.of(context).tertiary,
+            splashColor: context.colors.tertiary,
             highlightColor: Colors.transparent,
             child: Padding(
               padding: const EdgeInsets.all(AppTheme.spacingS),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
@@ -93,7 +94,7 @@ class ExpenseListItem extends StatelessWidget {
               ),
               ExpenseDueState.upcoming => Icon(
                 (isPremium ? es.expense.category : Category.none).icon,
-                color: AppColors.of(context).textSecondary,
+                color: context.colors.secondary,
                 size: AppTheme.fontSizeXL,
               ),
             },
@@ -124,7 +125,7 @@ class ExpenseListItem extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: due != ExpenseDueState.upcoming
                   ? AppColors.negative
-                  : AppColors.of(context).textTertiary,
+                  : context.colors.tertiary,
             ),
           ),
           SizedBox(width: AppTheme.spacingXXS),

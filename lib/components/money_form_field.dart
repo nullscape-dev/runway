@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:runway/style/app_colors.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_theme.dart';
 
 class MoneyFormField extends StatefulWidget {
@@ -48,10 +48,7 @@ class _MoneyFormFieldState extends State<MoneyFormField> {
       decoration: AppTheme.buildInputDecoration(
         context,
         labelText: widget.label,
-        prefixIcon: Icon(
-          Icons.attach_money,
-          color: AppColors.of(context).textSecondary,
-        ),
+        prefixIcon: Icon(Icons.attach_money, color: context.colors.secondary),
       ),
       keyboardType: const TextInputType.numberWithOptions(),
       inputFormatters: [_MoneyInputFormatter()],

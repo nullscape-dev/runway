@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
@@ -138,7 +139,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                   labelText: 'Name',
                   prefixIcon: Icon(
                     Icons.wallet,
-                    color: AppColors.of(context).textSecondary,
+                    color: context.colors.secondary,
                   ),
                 ),
                 onChanged: (_) => _isDirty = true,
@@ -168,7 +169,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
               Text(
                 'Saves on close',
                 style: TextStyle(
-                  color: AppColors.of(context).textTertiary,
+                  color: context.colors.tertiary,
                   fontSize: AppTheme.fontSizeM,
                   fontWeight: AppTheme.fontWeightMedium,
                 ),
@@ -214,10 +215,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
           decoration: AppTheme.buildInputDecoration(
             context,
             labelText: 'Category',
-            prefixIcon: Icon(
-              Icons.schedule,
-              color: AppColors.of(context).textSecondary,
-            ),
+            prefixIcon: Icon(Icons.schedule, color: context.colors.secondary),
           ),
           items: Category.values
               .map(
@@ -250,7 +248,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
           labelText: 'Clearing Mode',
           prefixIcon: Icon(
             Icons.check_circle_outline,
-            color: AppColors.of(context).textSecondary,
+            color: context.colors.secondary,
           ),
         ),
         items: [
