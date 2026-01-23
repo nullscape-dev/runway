@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:runway/components/dashboard.dart';
+import 'package:runway/components/dashboard_item.dart';
 import 'package:runway/components/expense_list.dart';
 import 'package:runway/components/expense_modal.dart';
 import 'package:runway/components/floating_icon_button.dart';
+import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/paycheck_picker.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
@@ -15,6 +16,7 @@ import 'package:runway/models/expense.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/formats.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -59,6 +61,21 @@ class _HomeViewState extends State<HomeView> {
               .toList();
           final snap = expenses.snapshotPaycheck(account, _selectedPaycheck);
 
+          final requiredIncome = expenses.getRequiredIncome(
+            snap,
+            account.paySchedule.findAfter(snap.end),
+          );
+          var income = snap.account.income - requiredIncome;
+          var incomePhrase = 'Estimated Margin';
+          var incomeTip =
+              'Estimated Margin is the extra money you\'ll have on your next paycheck.';
+          if (income <= 0) {
+            income *= -1;
+            incomePhrase = 'Target Income';
+            incomeTip =
+                'Target Income is the money you\'ll need on your next paycheck to stay on track with Target Balance.';
+          }
+
           return Column(
             children: [
               Container(
@@ -69,12 +86,25 @@ class _HomeViewState extends State<HomeView> {
                 child: Column(
                   children: [
                     Dashboard(
-                      snapshot: snap,
-                      requiredIncome: expenses.getRequiredIncome(
-                        snap,
-                        account.paySchedule.findAfter(snap.end),
+                      heroLabel: 'Target Balance',
+                      heroContent: Formats.currencyInt(
+                        snap.requiredBalance.ceil(),
                       ),
-                      duePhrase: 'This Paycheck',
+                      heroTip:
+                          'Target Balance is how much you need today to pay this and future cycle\'s bills on time. Includes a small safety buffer.',
+                      children: [
+                        DashboardItem(
+                          label: 'Due This Paycheck',
+                          content: Formats.currency(
+                            snap.totalDue + snap.totalOverdue,
+                          ),
+                        ),
+                        DashboardItem(
+                          label: incomePhrase,
+                          content: Formats.currency(income),
+                          tip: incomeTip,
+                        ),
+                      ],
                     ),
                     SizedBox(height: AppTheme.spacingXXXL),
                     PaycheckPicker(
