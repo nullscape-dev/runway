@@ -8,6 +8,7 @@ import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/views/expenses_view.dart';
 import 'package:runway/views/home_view.dart';
 import 'package:runway/views/signin_view.dart';
 import 'package:runway/views/onboarding_view.dart';
@@ -89,6 +90,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       home: widget.onboard ? OnboardingView() : HomeView(),
       routes: {
         '/home': (context) => HomeView(),
+        '/expenses': (context) => ExpensesView(),
         '/settings': (context) => SettingsView(),
         '/support': (context) => SupportView(),
         '/premium': (context) => PremiumView(),
