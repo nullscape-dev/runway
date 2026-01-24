@@ -31,7 +31,7 @@ class ColorSetPicker extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTheme.spacingXXS),
                   border: i == pickedIndex
-                      ? BoxBorder.all(color: context.colors.primary, width: 4)
+                      ? BoxBorder.all(color: context.colors.primary, width: 2)
                       : null,
                   gradient: ColorSet.values[i].gradient,
                 ),
