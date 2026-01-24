@@ -11,7 +11,7 @@ enum ColorSet {
   aqua(
     positive: Color(0xFF35D3DE),
     neutral: Color(0xFF0ACEFF),
-    negative: Color(0xFFD3635F),
+    negative: Color(0xFFDB575B),
     textPositive: Color(0xFF1FB6C1),
     onPositive: AppColorsLight.primary,
     onPositiveSecondary: AppColorsLight.secondary,
