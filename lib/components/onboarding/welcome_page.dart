@@ -62,7 +62,7 @@ class _WelcomePageState extends State<WelcomePage> {
               child: Text(
                 'Welcome to\nRunway',
                 style: TextStyle(
-                  color: AppColorsDark.textPrimary,
+                  color: context.accents.onPositive,
                   fontSize: AppTheme.fontSizeXXXL,
                   fontWeight: AppTheme.fontWeightBold,
                   height: 1.15,

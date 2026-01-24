@@ -50,7 +50,7 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
           Text(
             'Setup your\nPaycheck',
             style: TextStyle(
-              color: AppColorsDark.textPrimary,
+              color: context.accents.onPositive,
               fontSize: AppTheme.fontSizeXXXL,
               fontWeight: AppTheme.fontWeightBold,
               height: 1.15,

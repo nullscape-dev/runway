@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/info_tool_tip.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class DashboardItem extends StatelessWidget {
@@ -21,7 +21,7 @@ class DashboardItem extends StatelessWidget {
       '$label: $content',
       style: TextStyle(
         fontSize: AppTheme.fontSizeL,
-        color: AppColorsDark.textSecondary,
+        color: context.accents.onPositiveSecondary,
       ),
     );
 

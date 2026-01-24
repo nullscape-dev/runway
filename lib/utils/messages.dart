@@ -13,7 +13,7 @@ sealed class Messages {
       SnackBar(
         content: Text(
           message,
-          style: TextStyle(color: AppColorsDark.textPrimary),
+          style: TextStyle(color: context.accents.onNegative),
         ),
         backgroundColor: context.accents.negative,
         duration: Duration(milliseconds: 1500),

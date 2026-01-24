@@ -101,10 +101,10 @@ class _SettingsViewState extends State<SettingsView> {
                             context.accents.positive,
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Export',
                           style: TextStyle(
-                            color: AppColorsDark.textPrimary,
+                            color: context.accents.onPositive,
                             fontSize: AppTheme.fontSizeM,
                           ),
                         ),
@@ -120,10 +120,10 @@ class _SettingsViewState extends State<SettingsView> {
                             context.accents.positive,
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Import',
                           style: TextStyle(
-                            color: AppColorsDark.textPrimary,
+                            color: context.accents.onPositive,
                             fontSize: AppTheme.fontSizeM,
                           ),
                         ),
@@ -194,7 +194,7 @@ class _SettingsViewState extends State<SettingsView> {
           SnackBar(
             content: Text(
               'Failed to export your data.',
-              style: TextStyle(color: AppColorsDark.textPrimary),
+              style: TextStyle(color: context.accents.onNegative),
             ),
             backgroundColor: context.accents.negative,
           ),
@@ -230,7 +230,7 @@ class _SettingsViewState extends State<SettingsView> {
           SnackBar(
             content: Text(
               'Failed to restore your data.',
-              style: TextStyle(color: AppColorsDark.textPrimary),
+              style: TextStyle(color: context.accents.onNegative),
             ),
             backgroundColor: context.accents.negative,
           ),

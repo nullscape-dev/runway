@@ -25,12 +25,19 @@ class RunwayDrawer extends StatelessWidget {
                   padding: EdgeInsets.all(AppTheme.spacingM).copyWith(left: 10),
                   child: Row(
                     children: [
-                      SvgPicture.asset('assets/svgs/logo.svg', width: 36),
+                      SvgPicture.asset(
+                        'assets/svgs/logo.svg',
+                        width: 36,
+                        colorFilter: ColorFilter.mode(
+                          context.accents.onPositive,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                       SizedBox(width: 10),
                       Text(
                         'Runway',
-                        style: const TextStyle(
-                          color: AppColorsDark.textPrimary,
+                        style: TextStyle(
+                          color: context.accents.onPositive,
                           fontSize: AppTheme.fontSizeXL,
                           fontWeight: FontWeight.bold,
                         ),

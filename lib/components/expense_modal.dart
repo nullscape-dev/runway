@@ -191,10 +191,10 @@ class _ExpenseModalState extends State<ExpenseModal> {
               context.accents.positive,
             ),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.paid_outlined,
             size: AppTheme.fontSizeL,
-            color: AppColorsDark.textPrimary,
+            color: context.accents.onPositive,
           ),
         ),
       ),
@@ -288,7 +288,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                         child: Icon(
                           Icons.replay,
                           size: AppTheme.fontSizeL,
-                          color: AppColorsDark.textPrimary,
+                          color: context.accents.onPositive,
                         ),
                       ),
                     ),
@@ -296,7 +296,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                   Container(
                     width: 2,
                     height: 40,
-                    color: AppColorsDark.primary.withValues(alpha: 0.1),
+                    color: context.accents.onPositiveSecondary,
                   ),
                   Expanded(
                     child: InkWell(
@@ -306,7 +306,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                         child: Icon(
                           Icons.paid_outlined,
                           size: AppTheme.fontSizeL,
-                          color: AppColorsDark.textPrimary,
+                          color: context.accents.onPositive,
                         ),
                       ),
                     ),
@@ -326,10 +326,10 @@ class _ExpenseModalState extends State<ExpenseModal> {
                 context.accents.negative,
               ),
             ),
-            child: const Text(
+            child: Text(
               'Delete',
               style: TextStyle(
-                color: AppColorsDark.textPrimary,
+                color: context.accents.onNegative,
                 fontSize: AppTheme.fontSizeM,
               ),
             ),

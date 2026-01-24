@@ -8,6 +8,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color negative;
   final Color highlight;
 
+  final Color onPositive;
+  final Color onPositiveSecondary;
+  final Color onNegative;
+
   Gradient get gradient => LinearGradient(
     colors: [neutral, positive],
     begin: Alignment.topCenter,
@@ -20,6 +24,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.neutral,
     required this.negative,
     required this.highlight,
+    required this.onPositive,
+    required this.onPositiveSecondary,
+    required this.onNegative,
   });
 
   @override
@@ -28,12 +35,19 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? neutral,
     Color? negative,
     Color? highlight,
+    Color? onPositive,
+    Color? onPositiveSecondary,
+    Color? onPositiveTertiary,
+    Color? onNegative,
   }) {
     return AppColors(
       positive: positive ?? this.positive,
       neutral: neutral ?? this.neutral,
       negative: negative ?? this.negative,
       highlight: highlight ?? this.highlight,
+      onPositive: onPositive ?? this.onPositive,
+      onPositiveSecondary: onPositiveSecondary ?? this.onPositiveSecondary,
+      onNegative: onNegative ?? this.onNegative,
     );
   }
 
@@ -48,6 +62,13 @@ class AppColors extends ThemeExtension<AppColors> {
       neutral: Color.lerp(neutral, other.neutral, t)!,
       negative: Color.lerp(negative, other.negative, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
+      onPositive: Color.lerp(onPositive, other.onPositive, t)!,
+      onPositiveSecondary: Color.lerp(
+        onPositiveSecondary,
+        other.onPositiveSecondary,
+        t,
+      )!,
+      onNegative: Color.lerp(onNegative, other.onNegative, t)!,
     );
   }
 }
@@ -58,11 +79,6 @@ sealed class AppColorsDark {
   static const Color primary = Colors.white;
   static const Color secondary = Color(0xB4FFFFFF);
   static const Color tertiary = Color(0x5AFFFFFF);
-
-  // Text colors
-  static const Color textPrimary = primary;
-  static const Color textSecondary = secondary;
-  static const Color textTertiary = tertiary;
 }
 
 sealed class AppColorsLight {
@@ -71,11 +87,6 @@ sealed class AppColorsLight {
   static const Color primary = Colors.black;
   static const Color secondary = Color(0xB4000000);
   static const Color tertiary = Color(0x5A000000);
-
-  // Text colors
-  static const Color textPrimary = primary;
-  static const Color textSecondary = secondary;
-  static const Color textTertiary = tertiary;
 }
 
 extension AppColorsGetter on BuildContext {

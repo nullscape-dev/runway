@@ -16,7 +16,7 @@ class InfoText extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: AppColorsDark.textPrimary,
+            color: context.accents.onPositive,
             size: AppTheme.fontSizeXXL,
           ),
           SizedBox(width: AppTheme.spacingS),
@@ -24,7 +24,7 @@ class InfoText extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                color: AppColorsDark.textPrimary,
+                color: context.accents.onPositive,
                 fontSize: AppTheme.fontSizeL,
               ),
             ),

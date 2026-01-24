@@ -85,10 +85,10 @@ class _UserViewState extends State<UserView> {
                         context.accents.negative,
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Delete Account',
                       style: TextStyle(
-                        color: AppColorsDark.textPrimary,
+                        color: context.accents.onNegative,
                         fontSize: AppTheme.fontSizeM,
                       ),
                     ),
@@ -104,10 +104,10 @@ class _UserViewState extends State<UserView> {
                         context.accents.positive,
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Sign Out',
                       style: TextStyle(
-                        color: AppColorsDark.textPrimary,
+                        color: context.accents.onPositive,
                         fontSize: AppTheme.fontSizeM,
                       ),
                     ),

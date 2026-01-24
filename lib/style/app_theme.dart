@@ -95,6 +95,9 @@ sealed class AppTheme {
           neutral: colorSet.neutral,
           negative: colorSet.negative,
           highlight: colors.primary.withValues(alpha: 0.1),
+          onPositive: colorSet.onPositive,
+          onPositiveSecondary: colorSet.onPositiveSecondary,
+          onNegative: colorSet.onNegative,
         ),
       ],
     );

@@ -24,11 +24,11 @@ class InfoToolTip extends StatelessWidget {
           child,
           SizedBox(width: AppTheme.spacingXXS),
           Padding(
-            padding: const EdgeInsets.only(top: 1.0),
+            padding: EdgeInsets.only(top: 1.0),
             child: Icon(
               Icons.info_outline,
               size: AppTheme.fontSizeS,
-              color: AppColorsDark.textSecondary,
+              color: context.accents.onPositiveSecondary,
             ),
           ),
         ],

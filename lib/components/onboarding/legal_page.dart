@@ -22,7 +22,7 @@ class LegalPage extends StatelessWidget {
           Text(
             'Privacy and\nTerms',
             style: TextStyle(
-              color: AppColorsDark.textPrimary,
+              color: context.accents.onPositive,
               fontSize: AppTheme.fontSizeXXXL,
               fontWeight: AppTheme.fontWeightBold,
               height: 1.15,
@@ -42,7 +42,7 @@ class LegalPage extends StatelessWidget {
             text: 'Not financial advice - informational tool only',
           ),
           SizedBox(height: AppTheme.spacingXXL),
-          PrivacyAndTerms(color: AppColorsDark.textPrimary, prefix: true),
+          PrivacyAndTerms(color: context.accents.onPositive, prefix: true),
         ],
       ),
     );

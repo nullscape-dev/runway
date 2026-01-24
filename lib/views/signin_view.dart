@@ -138,10 +138,10 @@ class _SigninViewState extends State<SigninView> {
                           context.accents.positive,
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Sign In',
                         style: TextStyle(
-                          color: AppColorsDark.textPrimary,
+                          color: context.accents.onPositive,
                           fontSize: AppTheme.fontSizeM,
                         ),
                       ),

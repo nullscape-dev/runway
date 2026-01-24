@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/info_tool_tip.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class Dashboard extends StatelessWidget {
@@ -28,7 +28,7 @@ class Dashboard extends StatelessWidget {
             heroLabel,
             style: TextStyle(
               fontSize: AppTheme.fontSizeL,
-              color: AppColorsDark.textSecondary,
+              color: context.accents.onPositiveSecondary,
             ),
           ),
         ),
@@ -39,7 +39,7 @@ class Dashboard extends StatelessWidget {
             fontSize: AppTheme.fontSizeXXXL,
             fontWeight: AppTheme.fontWeightBold,
             letterSpacing: 3,
-            color: AppColorsDark.textPrimary,
+            color: context.accents.onPositive,
           ),
         ),
         SizedBox(height: AppTheme.spacingXL),

@@ -26,18 +26,23 @@ class PaycheckPicker extends StatelessWidget {
       children: [
         for (int i = 0; i < paycheckCount; i++) ...[
           _buildItem(
+            context,
             label: i == 0
                 ? 'Today'
                 : Formats.date(getPaycheckStart(account, i)),
             index: i,
           ),
-          if (i < paycheckCount - 1) _buildDivider(),
+          if (i < paycheckCount - 1) _buildDivider(context),
         ],
       ],
     );
   }
 
-  Widget _buildItem({required String label, required int index}) {
+  Widget _buildItem(
+    BuildContext context, {
+    required String label,
+    required int index,
+  }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -52,7 +57,7 @@ class PaycheckPicker extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: AppTheme.fontSizeS,
-              color: AppColorsDark.textSecondary,
+              color: context.accents.onPositiveSecondary,
             ),
           ),
           SizedBox(height: AppTheme.spacingXXS),
@@ -61,8 +66,8 @@ class PaycheckPicker extends StatelessWidget {
             height: 20,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: selected == index ? AppColorsDark.primary : null,
-              border: Border.all(color: AppColorsDark.primary, width: 2),
+              color: selected == index ? context.accents.onPositive : null,
+              border: Border.all(color: context.accents.onPositive, width: 2),
             ),
           ),
         ],
@@ -70,7 +75,7 @@ class PaycheckPicker extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(BuildContext context) {
     return Expanded(
       child: Column(
         children: [
@@ -78,7 +83,7 @@ class PaycheckPicker extends StatelessWidget {
           Container(
             width: double.infinity,
             height: 2,
-            decoration: BoxDecoration(color: AppColorsDark.primary),
+            decoration: BoxDecoration(color: context.accents.onPositive),
           ),
         ],
       ),

@@ -77,7 +77,7 @@ class RunwayScaffold extends StatelessWidget {
                           style: TextStyle(
                             fontSize: AppTheme.fontSizeXL,
                             fontWeight: AppTheme.fontWeightBold,
-                            color: AppColorsDark.textPrimary,
+                            color: context.accents.onPositive,
                           ),
                         ),
                         Spacer(),

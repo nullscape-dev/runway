@@ -46,7 +46,7 @@ class _PremiumViewState extends State<PremiumView> {
                 Text(
                   'Runway+',
                   style: TextStyle(
-                    color: AppColorsDark.textPrimary,
+                    color: context.accents.onPositive,
                     fontSize: AppTheme.fontSizeXXXL,
                     fontWeight: AppTheme.fontWeightBold,
                     height: 1.15,
@@ -58,7 +58,7 @@ class _PremiumViewState extends State<PremiumView> {
                       ? 'Subscribed'
                       : '\$5/month',
                   style: TextStyle(
-                    color: AppColorsDark.textPrimary,
+                    color: context.accents.onPositive,
                     fontSize: AppTheme.fontSizeXL,
                     fontWeight: AppTheme.fontWeightMedium,
                     letterSpacing: 2,
@@ -150,10 +150,10 @@ class _PremiumViewState extends State<PremiumView> {
             context.accents.positive,
           ),
         ),
-        child: const Text(
+        child: Text(
           'Sign In',
           style: TextStyle(
-            color: AppColorsDark.textPrimary,
+            color: context.accents.onPositive,
             fontSize: AppTheme.fontSizeM,
           ),
         ),
@@ -181,7 +181,7 @@ class _PremiumViewState extends State<PremiumView> {
                       ? 'Manage Subscription'
                       : 'Subscribe',
                   style: TextStyle(
-                    color: AppColorsDark.textPrimary,
+                    color: context.accents.onPositive,
                     fontSize: AppTheme.fontSizeM,
                   ),
                 ),
@@ -197,10 +197,10 @@ class _PremiumViewState extends State<PremiumView> {
                   context.accents.positive,
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'My Account',
                 style: TextStyle(
-                  color: AppColorsDark.textPrimary,
+                  color: context.accents.onPositive,
                   fontSize: AppTheme.fontSizeM,
                 ),
               ),

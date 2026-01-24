@@ -48,9 +48,9 @@ class ExpenseList extends StatelessWidget {
                   context.accents.positive,
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Add a Bill',
-                style: TextStyle(color: AppColorsDark.textPrimary),
+                style: TextStyle(color: context.accents.onPositive),
               ),
             ),
         ],

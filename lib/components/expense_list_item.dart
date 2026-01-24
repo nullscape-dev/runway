@@ -61,7 +61,7 @@ class ExpenseListItem extends StatelessWidget {
         color: context.accents.negative,
         child: Icon(
           Icons.delete,
-          color: AppColorsDark.textPrimary,
+          color: context.accents.onNegative,
           size: AppTheme.fontSizeL,
         ),
       ),
