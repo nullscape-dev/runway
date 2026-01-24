@@ -109,10 +109,8 @@ class _SettingsViewState extends State<SettingsView> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () => _export(state),
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all<Color>(
-                            context.accents.positive,
-                          ),
+                        style: AppTheme.buildButtonStyle(
+                          color: context.accents.positive,
                         ),
                         child: Text(
                           'Export',
@@ -128,10 +126,8 @@ class _SettingsViewState extends State<SettingsView> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () => _import(state),
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all<Color>(
-                            context.accents.positive,
-                          ),
+                        style: AppTheme.buildButtonStyle(
+                          color: context.accents.positive,
                         ),
                         child: Text(
                           'Import',

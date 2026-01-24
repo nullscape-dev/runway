@@ -133,10 +133,8 @@ class _SigninViewState extends State<SigninView> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: _signin,
-                      style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all<Color>(
-                          context.accents.positive,
-                        ),
+                      style: AppTheme.buildButtonStyle(
+                        color: context.accents.positive,
                       ),
                       child: Text(
                         'Sign In',

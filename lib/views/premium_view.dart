@@ -145,11 +145,7 @@ class _PremiumViewState extends State<PremiumView> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () => _gotoSignin(context),
-        style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.all<Color>(
-            context.accents.positive,
-          ),
-        ),
+        style: AppTheme.buildButtonStyle(color: context.accents.positive),
         child: Text(
           'Sign In',
           style: TextStyle(
@@ -171,10 +167,8 @@ class _PremiumViewState extends State<PremiumView> {
               opacity: 0.35,
               child: ElevatedButton(
                 onPressed: null,
-                style: ButtonStyle(
-                  backgroundColor: WidgetStateProperty.all<Color>(
-                    context.accents.positive,
-                  ),
+                style: AppTheme.buildButtonStyle(
+                  color: context.accents.positive,
                 ),
                 child: Text(
                   context.premium.isActiveLazy()
@@ -192,11 +186,7 @@ class _PremiumViewState extends State<PremiumView> {
           Expanded(
             child: ElevatedButton(
               onPressed: () => _gotoMyAccount(context),
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.all<Color>(
-                  context.accents.positive,
-                ),
-              ),
+              style: AppTheme.buildButtonStyle(color: context.accents.positive),
               child: Text(
                 'My Account',
                 style: TextStyle(

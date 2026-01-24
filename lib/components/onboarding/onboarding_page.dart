@@ -30,7 +30,7 @@ class OnboardingPage extends StatelessWidget {
           right: AppTheme.spacingL,
           child: ElevatedButton(
             onPressed: onContinue,
-            style: ButtonStyle(elevation: WidgetStateProperty.all<double>(0.0)),
+            style: AppTheme.buildButtonStyle(),
             child: Text(continueText),
           ),
         ),

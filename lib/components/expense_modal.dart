@@ -185,11 +185,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
         width: double.infinity,
         child: ElevatedButton(
           onPressed: _clear,
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.all<Color>(
-              context.accents.positive,
-            ),
-          ),
+          style: AppTheme.buildButtonStyle(color: context.accents.positive),
           child: Icon(
             Icons.paid_outlined,
             size: AppTheme.fontSizeL,
@@ -244,7 +240,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
         initialValue: widget.expense.isClearedManually,
         decoration: AppTheme.buildInputDecoration(
           context,
-          labelText: 'Clearing Mode',
+          labelText: 'Pay Mode',
           prefixIcon: Icon(
             Icons.check_circle_outline,
             color: context.colors.secondary,
@@ -295,7 +291,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
                   Container(
                     width: 2,
                     height: 40,
-                    color: context.accents.onPositiveSecondary,
+                    color: context.accents.onPositive.withValues(alpha: 0.1),
                   ),
                   Expanded(
                     child: InkWell(
@@ -320,11 +316,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
           width: double.infinity,
           child: ElevatedButton(
             onPressed: _delete,
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.all<Color>(
-                context.accents.negative,
-              ),
-            ),
+            style: AppTheme.buildButtonStyle(color: context.accents.negative),
             child: Text(
               'Delete',
               style: TextStyle(

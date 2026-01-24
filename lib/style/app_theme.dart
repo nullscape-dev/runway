@@ -61,6 +61,15 @@ sealed class AppTheme {
     );
   }
 
+  static ButtonStyle buildButtonStyle({Color? color}) {
+    return ButtonStyle(
+      backgroundColor: color == null
+          ? null
+          : WidgetStateProperty.all<Color>(color),
+      elevation: WidgetStateProperty.all<double>(0),
+    );
+  }
+
   static ThemeData buildTheme(
     Brightness brightness, [
     ColorSet colorSet = ColorSet.runway,

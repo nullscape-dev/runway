@@ -80,10 +80,8 @@ class _UserViewState extends State<UserView> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _delete,
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all<Color>(
-                        context.accents.negative,
-                      ),
+                    style: AppTheme.buildButtonStyle(
+                      color: context.accents.negative,
                     ),
                     child: Text(
                       'Delete Account',
@@ -99,10 +97,8 @@ class _UserViewState extends State<UserView> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _signout,
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all<Color>(
-                        context.accents.positive,
-                      ),
+                    style: AppTheme.buildButtonStyle(
+                      color: context.accents.positive,
                     ),
                     child: Text(
                       'Sign Out',
