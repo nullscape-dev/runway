@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:runway/components/runway_drawer_button.dart';
 import 'package:runway/extensions/runway_theme_ext.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -20,7 +19,7 @@ class RunwayDrawer extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              color: AppColors.positive,
+              color: context.accents.positive,
               child: SafeArea(
                 bottom: false,
                 child: Padding(

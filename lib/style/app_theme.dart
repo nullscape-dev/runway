@@ -3,6 +3,7 @@ import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_colors_light.dart';
+import 'package:runway/style/color_set.dart';
 
 sealed class AppTheme {
   // Spacing
@@ -63,7 +64,10 @@ sealed class AppTheme {
     );
   }
 
-  static ThemeData buildTheme(Brightness brightness) {
+  static ThemeData buildTheme(
+    Brightness brightness, [
+    ColorSet colorSet = ColorSet.runway,
+  ]) {
     late ColorScheme colors;
     if (brightness == Brightness.light) {
       colors = ColorScheme.light(
@@ -71,7 +75,7 @@ sealed class AppTheme {
         secondary: AppColorsLight.secondary,
         tertiary: AppColorsLight.tertiary,
         surface: AppColorsLight.surface,
-        error: AppColors.negative,
+        error: colorSet.negative,
       );
     } else {
       colors = ColorScheme.dark(
@@ -79,7 +83,7 @@ sealed class AppTheme {
         secondary: AppColorsDark.secondary,
         tertiary: AppColorsDark.tertiary,
         surface: AppColorsDark.surface,
-        error: AppColors.negative,
+        error: colorSet.negative,
       );
     }
 
@@ -88,7 +92,14 @@ sealed class AppTheme {
       fontFamily: 'EncodeSansSemiCondensed',
       brightness: brightness,
       colorScheme: colors,
-      extensions: [AppColors(highlight: colors.primary.withValues(alpha: 0.1))],
+      extensions: [
+        AppColors(
+          positive: colorSet.positive,
+          neutral: colorSet.neutral,
+          negative: colorSet.negative,
+          highlight: colors.primary.withValues(alpha: 0.1),
+        ),
+      ],
     );
   }
 }

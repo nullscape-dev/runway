@@ -8,6 +8,7 @@ import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
+import 'package:runway/style/color_set.dart';
 import 'package:runway/views/expenses_view.dart';
 import 'package:runway/views/home_view.dart';
 import 'package:runway/views/signin_view.dart';
@@ -85,8 +86,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: 'Runway',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.buildTheme(Brightness.light),
-      darkTheme: AppTheme.buildTheme(Brightness.dark),
+      theme: AppTheme.buildTheme(Brightness.light, ColorSet.aqua),
+      darkTheme: AppTheme.buildTheme(Brightness.dark, ColorSet.aqua),
       home: widget.onboard ? OnboardingView() : HomeView(),
       routes: {
         '/home': (context) => HomeView(),

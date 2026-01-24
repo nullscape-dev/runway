@@ -4,7 +4,6 @@ import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
@@ -60,7 +59,7 @@ class ExpenseListItem extends StatelessWidget {
           top: isFirst ? AppTheme.spacingS : 0,
           right: AppTheme.spacingL,
         ),
-        color: AppColors.negative,
+        color: context.accents.negative,
         child: Icon(
           Icons.delete,
           color: AppColorsDark.textPrimary,
@@ -84,12 +83,12 @@ class ExpenseListItem extends StatelessWidget {
             child: switch (due) {
               ExpenseDueState.overdue => Icon(
                 Icons.warning_rounded,
-                color: AppColors.negative,
+                color: context.accents.negative,
                 size: AppTheme.fontSizeXL,
               ),
               ExpenseDueState.due => Icon(
                 isPremium ? es.expense.category.icon : Icons.schedule,
-                color: AppColors.negative,
+                color: context.accents.negative,
                 size: AppTheme.fontSizeXL,
               ),
               ExpenseDueState.upcoming => Icon(
@@ -124,7 +123,7 @@ class ExpenseListItem extends StatelessWidget {
               fontSize: AppTheme.fontSizeM,
               fontWeight: FontWeight.w500,
               color: due != ExpenseDueState.upcoming
-                  ? AppColors.negative
+                  ? context.accents.negative
                   : context.colors.tertiary,
             ),
           ),

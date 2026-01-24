@@ -15,7 +15,6 @@ import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -65,7 +64,7 @@ class _SettingsViewState extends State<SettingsView> {
         view: RunwayView.settings,
         navigationButton: NavigationButton.back,
         title: 'Settings',
-        background: AppColors.positive,
+        background: context.accents.positive,
         body: Padding(
           padding: const EdgeInsets.only(top: AppTheme.spacingS),
           child: ContentSheet(
@@ -100,7 +99,7 @@ class _SettingsViewState extends State<SettingsView> {
                         onPressed: () => _export(state),
                         style: ButtonStyle(
                           backgroundColor: WidgetStateProperty.all<Color>(
-                            AppColors.positive,
+                            context.accents.positive,
                           ),
                         ),
                         child: const Text(
@@ -119,7 +118,7 @@ class _SettingsViewState extends State<SettingsView> {
                         onPressed: () => _import(state),
                         style: ButtonStyle(
                           backgroundColor: WidgetStateProperty.all<Color>(
-                            AppColors.positive,
+                            context.accents.positive,
                           ),
                         ),
                         child: const Text(
@@ -153,7 +152,7 @@ class _SettingsViewState extends State<SettingsView> {
             fontSize: AppTheme.fontSizeM,
             fontWeight: AppTheme.fontWeightMedium,
             letterSpacing: 1.5,
-            color: AppColors.positive,
+            color: context.accents.positive,
           ),
         ),
         SizedBox(height: AppTheme.spacingM),
@@ -198,7 +197,7 @@ class _SettingsViewState extends State<SettingsView> {
               'Failed to export your data.',
               style: TextStyle(color: AppColorsDark.textPrimary),
             ),
-            backgroundColor: AppColors.negative,
+            backgroundColor: context.accents.negative,
           ),
         );
       }
@@ -234,7 +233,7 @@ class _SettingsViewState extends State<SettingsView> {
               'Failed to restore your data.',
               style: TextStyle(color: AppColorsDark.textPrimary),
             ),
-            backgroundColor: AppColors.negative,
+            backgroundColor: context.accents.negative,
           ),
         );
       }

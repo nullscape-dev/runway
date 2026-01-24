@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/runway_theme_ext.dart';
-import 'package:runway/style/app_colors.dart';
 
 sealed class Dialogs {
   static Future<bool> confirmDeletion(
@@ -24,7 +23,10 @@ sealed class Dialogs {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Delete', style: TextStyle(color: AppColors.negative)),
+            child: Text(
+              'Delete',
+              style: TextStyle(color: context.accents.negative),
+            ),
           ),
         ],
       ),

@@ -5,9 +5,9 @@ import 'package:runway/components/onboarding/legal_page.dart';
 import 'package:runway/components/onboarding/welcome_page.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/style/app_colors.dart';
 
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
@@ -23,7 +23,7 @@ class _OnboardingViewState extends State<OnboardingView> {
   Widget build(BuildContext context) {
     return RunwayScaffold(
       view: RunwayView.onboarding,
-      gradient: AppColors.defaultGradient,
+      gradient: context.accents.gradient,
       displayAppBar: false,
       body: Column(
         children: [

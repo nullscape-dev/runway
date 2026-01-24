@@ -6,7 +6,6 @@ import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -35,7 +34,7 @@ class _PremiumViewState extends State<PremiumView> {
     return RunwayScaffold(
       view: RunwayView.premium,
       navigationButton: NavigationButton.back,
-      gradient: AppColors.defaultGradient,
+      gradient: context.accents.gradient,
       body: Column(
         children: [
           Padding(
@@ -148,7 +147,9 @@ class _PremiumViewState extends State<PremiumView> {
       child: ElevatedButton(
         onPressed: () => _gotoSignin(context),
         style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.all<Color>(AppColors.positive),
+          backgroundColor: WidgetStateProperty.all<Color>(
+            context.accents.positive,
+          ),
         ),
         child: const Text(
           'Sign In',
@@ -173,7 +174,7 @@ class _PremiumViewState extends State<PremiumView> {
                 onPressed: null,
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.all<Color>(
-                    AppColors.positive,
+                    context.accents.positive,
                   ),
                 ),
                 child: Text(
@@ -194,7 +195,7 @@ class _PremiumViewState extends State<PremiumView> {
               onPressed: () => _gotoMyAccount(context),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.all<Color>(
-                  AppColors.positive,
+                  context.accents.positive,
                 ),
               ),
               child: const Text(

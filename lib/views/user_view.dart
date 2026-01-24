@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
@@ -57,7 +57,7 @@ class _UserViewState extends State<UserView> {
       view: RunwayView.premium,
       navigationButton: NavigationButton.back,
       title: 'My Account',
-      background: AppColors.positive,
+      background: context.accents.positive,
       isLoading: _isLoading,
       body: Padding(
         padding: const EdgeInsets.only(top: AppTheme.spacingS),
@@ -83,7 +83,7 @@ class _UserViewState extends State<UserView> {
                     onPressed: _delete,
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all<Color>(
-                        AppColors.negative,
+                        context.accents.negative,
                       ),
                     ),
                     child: const Text(
@@ -102,7 +102,7 @@ class _UserViewState extends State<UserView> {
                     onPressed: _signout,
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all<Color>(
-                        AppColors.positive,
+                        context.accents.positive,
                       ),
                     ),
                     child: const Text(

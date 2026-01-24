@@ -5,7 +5,6 @@ import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/messages.dart';
@@ -75,7 +74,7 @@ class _SigninViewState extends State<SigninView> {
       view: RunwayView.premium,
       navigationButton: NavigationButton.back,
       title: 'My Account',
-      background: AppColors.positive,
+      background: context.accents.positive,
       isLoading: _isLoading,
       body: Padding(
         padding: const EdgeInsets.only(top: AppTheme.spacingS),
@@ -137,7 +136,7 @@ class _SigninViewState extends State<SigninView> {
                       onPressed: _signin,
                       style: ButtonStyle(
                         backgroundColor: WidgetStateProperty.all<Color>(
-                          AppColors.positive,
+                          context.accents.positive,
                         ),
                       ),
                       child: const Text(

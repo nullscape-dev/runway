@@ -8,6 +8,7 @@ import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
+import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
@@ -15,7 +16,6 @@ import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_manager.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/premium.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
 
@@ -36,7 +36,7 @@ class _ExpensesViewState extends State<ExpensesView> {
 
     return RunwayScaffold(
       view: RunwayView.expenses,
-      gradient: AppColors.defaultGradient,
+      gradient: context.accents.gradient,
       actions: [
         FloatingIconButton(
           icon: Icons.add,

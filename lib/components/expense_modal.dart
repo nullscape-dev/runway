@@ -8,7 +8,6 @@ import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_colors_dark.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
@@ -189,7 +188,9 @@ class _ExpenseModalState extends State<ExpenseModal> {
         child: ElevatedButton(
           onPressed: _clear,
           style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.all<Color>(AppColors.positive),
+            backgroundColor: WidgetStateProperty.all<Color>(
+              context.accents.positive,
+            ),
           ),
           child: const Icon(
             Icons.paid_outlined,
@@ -277,7 +278,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
           child: Opacity(
             opacity: _resetClear ? 0.15 : 1.0,
             child: Material(
-              color: AppColors.positive,
+              color: context.accents.positive,
               child: Row(
                 children: [
                   Expanded(
@@ -323,7 +324,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
             onPressed: _delete,
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all<Color>(
-                AppColors.negative,
+                context.accents.negative,
               ),
             ),
             child: const Text(

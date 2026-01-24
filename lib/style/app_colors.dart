@@ -2,25 +2,39 @@ import 'package:flutter/material.dart';
 
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
-  // Accent colors
-  static final Color positive = Color.fromARGB(255, 108, 92, 224);
-  static final Color neutral = Color.fromARGB(255, 82, 115, 255);
-  static final Color negative = Color.fromARGB(255, 207, 79, 109);
-  static final Gradient defaultGradient = LinearGradient(
-    colors: [AppColors.neutral, AppColors.positive],
+  // Colors
+  final Color positive;
+  final Color neutral;
+  final Color negative;
+  final Color highlight;
+
+  Gradient get gradient => LinearGradient(
+    colors: [neutral, positive],
     begin: Alignment.topCenter,
     end: Alignment.bottomRight,
     stops: [0.0, 0.35],
   );
 
-  // Colors
-  final Color highlight;
-
-  const AppColors({required this.highlight});
+  const AppColors({
+    required this.positive,
+    required this.neutral,
+    required this.negative,
+    required this.highlight,
+  });
 
   @override
-  ThemeExtension<AppColors> copyWith({Color? highlight}) {
-    return AppColors(highlight: highlight ?? this.highlight);
+  ThemeExtension<AppColors> copyWith({
+    Color? positive,
+    Color? neutral,
+    Color? negative,
+    Color? highlight,
+  }) {
+    return AppColors(
+      positive: positive ?? this.positive,
+      neutral: neutral ?? this.neutral,
+      negative: negative ?? this.negative,
+      highlight: highlight ?? this.highlight,
+    );
   }
 
   @override
@@ -29,6 +43,11 @@ class AppColors extends ThemeExtension<AppColors> {
     double t,
   ) {
     if (other is! AppColors) return this;
-    return AppColors(highlight: Color.lerp(highlight, other.highlight, t)!);
+    return AppColors(
+      positive: Color.lerp(positive, other.positive, t)!,
+      neutral: Color.lerp(neutral, other.neutral, t)!,
+      negative: Color.lerp(negative, other.negative, t)!,
+      highlight: Color.lerp(highlight, other.highlight, t)!,
+    );
   }
 }
