@@ -25,6 +25,8 @@ enum ColorSet {
   final Color onPositiveSecondary;
   final Color onNegative;
 
+  Gradient get gradient => buildGradient(positive, neutral);
+
   const ColorSet({
     required this.positive,
     required this.neutral,
@@ -35,4 +37,13 @@ enum ColorSet {
     // ignore: unused_element_parameter
     this.onNegative = AppColorsDark.primary,
   });
+
+  static Gradient buildGradient(Color positive, Color neutral) {
+    return LinearGradient(
+      colors: [neutral, positive],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomRight,
+      stops: [0.0, 0.35],
+    );
+  }
 }

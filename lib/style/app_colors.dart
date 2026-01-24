@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:runway/style/color_set.dart';
 
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -14,12 +15,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onPositiveSecondary;
   final Color onNegative;
 
-  Gradient get gradient => LinearGradient(
-    colors: [neutral, positive],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomRight,
-    stops: [0.0, 0.35],
-  );
+  Gradient get gradient => ColorSet.buildGradient(positive, neutral);
 
   const AppColors({
     required this.positive,

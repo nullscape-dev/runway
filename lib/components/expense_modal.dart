@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/category.dart';
@@ -207,7 +206,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
   }
 
   List<Widget> _buildFields(BuildContext context) {
-    final isActive = context.watch<Premium>().isActiveLazy();
+    final isActive = context.premium.isActiveLazy();
     return [
       if (isActive)
         DropdownButtonFormField<Category>(

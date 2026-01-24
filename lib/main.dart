@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
+import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/premium.dart';
@@ -45,6 +46,9 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AccountState(current)),
+        ChangeNotifierProvider(
+          create: (_) => ColorSetProvider(AppSettings.colorSetIndex),
+        ),
         ChangeNotifierProvider.value(value: premium),
       ],
       child: MyApp(onboard: onboard),
@@ -83,11 +87,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    late ColorSet colors;
+    if (context.premium.isActiveLazy()) {
+      colors = context.watch<ColorSetProvider>().current;
+    } else {
+      colors = ColorSet.runway;
+    }
+
     return MaterialApp(
       title: 'Runway',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.buildTheme(Brightness.light, ColorSet.aqua),
-      darkTheme: AppTheme.buildTheme(Brightness.dark, ColorSet.aqua),
+      theme: AppTheme.buildTheme(Brightness.light, colors),
+      darkTheme: AppTheme.buildTheme(Brightness.dark, colors),
       home: widget.onboard ? OnboardingView() : HomeView(),
       routes: {
         '/home': (context) => HomeView(),

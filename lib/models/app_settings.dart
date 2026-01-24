@@ -7,6 +7,7 @@ sealed class AppSettings {
   static final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
 
   static late Id defaultAccountId;
+  static late int colorSetIndex;
 
   /// Gets the default account or if null, finds the first.
   static Future<Account> findDefaultAccount() async {
@@ -22,9 +23,11 @@ sealed class AppSettings {
 
   static Future<void> save() async {
     await _prefs.setInt("defaultAccountId", defaultAccountId);
+    await _prefs.setInt('colorSetIndex', colorSetIndex);
   }
 
   static Future<void> load() async {
     defaultAccountId = (await _prefs.getInt("defaultAccountId")) ?? Isar.minId;
+    colorSetIndex = (await _prefs.getInt('colorSetIndex')) ?? 0;
   }
 }

@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/models/supa.dart';
 
 class Premium extends ChangeNotifier {
@@ -57,4 +58,8 @@ class Premium extends ChangeNotifier {
       return false;
     }
   }
+}
+
+extension PremiumGetter on BuildContext {
+  Premium get premium => watch<Premium>();
 }

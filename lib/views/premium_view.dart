@@ -79,21 +79,17 @@ class _PremiumViewState extends State<PremiumView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // _buildBullet(
-                          //   Icons.cloud_outlined,
-                          //   'Encrypted Cloud Backup',
-                          // ),
-                          // _buildBullet(
-                          //   Icons.layers_outlined,
-                          //   'Multiple Accounts',
-                          // ),
+                          _buildBullet(
+                            Icons.cloud_outlined,
+                            'Encrypted Cloud Backup*',
+                          ),
+                          _buildBullet(
+                            Icons.layers_outlined,
+                            'Multiple Accounts*',
+                          ),
                           _buildBullet(
                             Icons.filter_alt_outlined,
                             'Categories and Filters',
-                          ),
-                          _buildBullet(
-                            Icons.headset_mic,
-                            'Priority Email Support',
                           ),
                           Center(
                             child: Text(
@@ -101,13 +97,17 @@ class _PremiumViewState extends State<PremiumView> {
                               style: TextStyle(fontSize: AppTheme.fontSizeXXL),
                             ),
                           ),
+                          _buildBullet(
+                            Icons.palette_outlined,
+                            'Personalized Colors',
+                          ),
                           _buildBullet(Icons.coffee, 'Support Development'),
                         ],
                       ),
                     ),
                     Spacer(),
                     Text(
-                      'No Ads, Privacy First.',
+                      'No Ads, Privacy First.\n* Not yet implemented',
                       style: TextStyle(
                         color: context.colors.secondary,
                         fontSize: AppTheme.fontSizeM,
@@ -177,7 +177,7 @@ class _PremiumViewState extends State<PremiumView> {
                   ),
                 ),
                 child: Text(
-                  context.watch<Premium>().isActiveLazy()
+                  context.premium.isActiveLazy()
                       ? 'Manage Subscription'
                       : 'Subscribe',
                   style: TextStyle(

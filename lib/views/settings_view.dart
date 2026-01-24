@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:runway/components/color_set_picker.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/privacy_and_terms.dart';
@@ -13,7 +14,9 @@ import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
+import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/database.dart';
+import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
@@ -46,7 +49,7 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AccountState>();
-
+    final colors = context.watch<ColorSetProvider>();
     if (_reload) {
       _bufferController.text = state.current.buffer.toStringAsFixed(2);
       _incomeController.text = state.current.income.toStringAsFixed(2);
@@ -67,12 +70,12 @@ class _SettingsViewState extends State<SettingsView> {
         body: Padding(
           padding: const EdgeInsets.only(top: AppTheme.spacingS),
           child: ContentSheet(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsets.all(AppTheme.spacingL),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildGroup(state, 'PAYCHECK', [
+                  _buildGroup('PAYCHECK', [
                     ScheduleInput(
                       value: state.current.paySchedule,
                       onChanged: (value) => setState(() {
@@ -85,13 +88,23 @@ class _SettingsViewState extends State<SettingsView> {
                       label: 'Expected Income',
                     ),
                   ]),
-                  _buildGroup(state, 'TARGET BALANCE', [
+                  _buildGroup('TARGET BALANCE', [
                     MoneyFormField(
                       controller: _bufferController,
                       label: 'Minimum Balance',
                     ),
                   ]),
-                  _buildGroup(state, 'DATA', [
+                  if (context.premium.isActiveLazy())
+                    _buildGroup('COLORS', [
+                      ColorSetPicker(
+                        pickedIndex: colors.index,
+                        onPicked: (index) async {
+                          colors.swap(index);
+                          await colors.save();
+                        },
+                      ),
+                    ]),
+                  _buildGroup('DATA', [
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -130,7 +143,6 @@ class _SettingsViewState extends State<SettingsView> {
                       ),
                     ),
                   ]),
-                  Spacer(),
                   PrivacyAndTerms(color: context.colors.primary),
                 ],
               ),
@@ -141,7 +153,7 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
-  Widget _buildGroup(AccountState state, String header, List<Widget> children) {
+  Widget _buildGroup(String header, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
