@@ -16,30 +16,33 @@ class ColorSetPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (int i = 0; i < ColorSet.values.length; i++) ...[
-          if (i > 0) SizedBox(width: AppTheme.spacingM),
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                SystemSound.play(SystemSoundType.click);
-                onPicked(i);
-              },
-              child: Container(
-                height: AppTheme.spacingXXL,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppTheme.spacingXXS),
-                  border: i == pickedIndex
-                      ? BoxBorder.all(color: context.colors.primary, width: 2)
-                      : null,
-                  gradient: ColorSet.values[i].gradient,
-                ),
-              ),
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 5,
+        crossAxisSpacing: AppTheme.spacingM,
+        mainAxisSpacing: AppTheme.spacingM,
+        childAspectRatio: 1.0,
+      ),
+      itemCount: ColorSet.values.length,
+      itemBuilder: (context, index) {
+        return GestureDetector(
+          onTap: () {
+            SystemSound.play(SystemSoundType.click);
+            onPicked(index);
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.spacingXXS),
+              border: index == pickedIndex
+                  ? Border.all(color: context.colors.primary, width: 2)
+                  : null,
+              gradient: ColorSet.values[index].gradient,
             ),
           ),
-        ],
-      ],
+        );
+      },
     );
   }
 }
