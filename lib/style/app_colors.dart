@@ -8,6 +8,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color negative;
   final Color highlight;
 
+  final Color textPositive;
+
   final Color onPositive;
   final Color onPositiveSecondary;
   final Color onNegative;
@@ -24,6 +26,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.neutral,
     required this.negative,
     required this.highlight,
+    required this.textPositive,
     required this.onPositive,
     required this.onPositiveSecondary,
     required this.onNegative,
@@ -35,6 +38,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? neutral,
     Color? negative,
     Color? highlight,
+    Color? textPositive,
     Color? onPositive,
     Color? onPositiveSecondary,
     Color? onPositiveTertiary,
@@ -45,6 +49,7 @@ class AppColors extends ThemeExtension<AppColors> {
       neutral: neutral ?? this.neutral,
       negative: negative ?? this.negative,
       highlight: highlight ?? this.highlight,
+      textPositive: textPositive ?? this.textPositive,
       onPositive: onPositive ?? this.onPositive,
       onPositiveSecondary: onPositiveSecondary ?? this.onPositiveSecondary,
       onNegative: onNegative ?? this.onNegative,
@@ -62,6 +67,7 @@ class AppColors extends ThemeExtension<AppColors> {
       neutral: Color.lerp(neutral, other.neutral, t)!,
       negative: Color.lerp(negative, other.negative, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
+      textPositive: Color.lerp(textPositive, other.textPositive, t)!,
       onPositive: Color.lerp(onPositive, other.onPositive, t)!,
       onPositiveSecondary: Color.lerp(
         onPositiveSecondary,

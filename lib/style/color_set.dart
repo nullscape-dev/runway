@@ -6,11 +6,13 @@ enum ColorSet {
     positive: Color.fromARGB(255, 108, 92, 224),
     neutral: Color.fromARGB(255, 82, 115, 255),
     negative: Color(0xFFCF4F6D),
+    textPositive: Color.fromARGB(255, 108, 92, 224),
   ),
   aqua(
-    positive: Color(0xFF27B7CE),
-    neutral: Color(0xFF00ACE0),
-    negative: Color(0xFFCF534F),
+    positive: Color(0xFF35D3DE),
+    neutral: Color(0xFF0ACEFF),
+    negative: Color(0xFFD3635F),
+    textPositive: Color(0xFF1FB6C1),
     onPositive: AppColorsLight.primary,
     onPositiveSecondary: AppColorsLight.secondary,
   );
@@ -18,6 +20,7 @@ enum ColorSet {
   final Color positive;
   final Color neutral;
   final Color negative;
+  final Color textPositive;
   final Color onPositive;
   final Color onPositiveSecondary;
   final Color onNegative;
@@ -26,9 +29,10 @@ enum ColorSet {
     required this.positive,
     required this.neutral,
     required this.negative,
+    required this.textPositive,
     this.onPositive = AppColorsDark.primary,
     this.onPositiveSecondary = AppColorsDark.secondary,
     // ignore: unused_element_parameter
-    this.onNegative = AppColorsLight.primary,
+    this.onNegative = AppColorsDark.primary,
   });
 }

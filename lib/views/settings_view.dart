@@ -151,7 +151,7 @@ class _SettingsViewState extends State<SettingsView> {
             fontSize: AppTheme.fontSizeM,
             fontWeight: AppTheme.fontWeightMedium,
             letterSpacing: 1.5,
-            color: context.accents.positive,
+            color: context.accents.textPositive,
           ),
         ),
         SizedBox(height: AppTheme.spacingM),
