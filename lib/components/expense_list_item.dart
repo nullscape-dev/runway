@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:runway/extensions/date_time_ext.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
 import 'package:runway/utils/formats.dart';

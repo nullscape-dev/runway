@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 
 sealed class Messages {
   static void info(BuildContext context, String message) {

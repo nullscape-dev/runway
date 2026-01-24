@@ -3,10 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/supa.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class PremiumView extends StatefulWidget {

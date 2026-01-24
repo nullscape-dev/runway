@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/snapshot.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class ExpenseList extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
+import 'package:runway/style/app_colors.dart';
 
 sealed class Dialogs {
   static Future<bool> confirmDeletion(

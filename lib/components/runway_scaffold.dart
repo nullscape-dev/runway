@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_loading_indicator.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class RunwayScaffold extends StatelessWidget {

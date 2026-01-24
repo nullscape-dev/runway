@@ -11,11 +11,10 @@ import 'package:runway/components/privacy_and_terms.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
 import 'package:runway/components/schedule_input.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class SettingsView extends StatefulWidget {

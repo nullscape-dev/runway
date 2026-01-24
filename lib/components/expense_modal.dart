@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/dialogs.dart';
 

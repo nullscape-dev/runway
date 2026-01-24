@@ -51,3 +51,34 @@ class AppColors extends ThemeExtension<AppColors> {
     );
   }
 }
+
+sealed class AppColorsDark {
+  // Colors
+  static const Color surface = Color(0xFF101010);
+  static const Color primary = Colors.white;
+  static const Color secondary = Color(0xB4FFFFFF);
+  static const Color tertiary = Color(0x5AFFFFFF);
+
+  // Text colors
+  static const Color textPrimary = primary;
+  static const Color textSecondary = secondary;
+  static const Color textTertiary = tertiary;
+}
+
+sealed class AppColorsLight {
+  // Colors
+  static const Color surface = Color(0xFFDFDFDF);
+  static const Color primary = Colors.black;
+  static const Color secondary = Color(0xB4000000);
+  static const Color tertiary = Color(0x5A000000);
+
+  // Text colors
+  static const Color textPrimary = primary;
+  static const Color textSecondary = secondary;
+  static const Color textTertiary = tertiary;
+}
+
+extension AppColorsGetter on BuildContext {
+  ColorScheme get colors => Theme.of(this).colorScheme;
+  AppColors get accents => Theme.of(this).extension<AppColors>()!;
+}

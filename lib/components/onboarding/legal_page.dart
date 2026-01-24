@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:runway/components/onboarding/info_text.dart';
 import 'package:runway/components/onboarding/onboarding_page.dart';
 import 'package:runway/components/privacy_and_terms.dart';
-import 'package:runway/style/app_colors_dark.dart';
+import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class LegalPage extends StatelessWidget {

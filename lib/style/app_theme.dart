@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:runway/extensions/runway_theme_ext.dart';
 import 'package:runway/style/app_colors.dart';
-import 'package:runway/style/app_colors_dark.dart';
-import 'package:runway/style/app_colors_light.dart';
 import 'package:runway/style/color_set.dart';
 
 sealed class AppTheme {
