@@ -8,6 +8,7 @@ sealed class ExpenseManager {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      enableDrag: false,
       builder: (context) => ExpenseModal(
         expense: expense,
         onDelete: () => delete(expense),

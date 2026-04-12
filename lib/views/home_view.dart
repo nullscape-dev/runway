@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/dashboard_item.dart';
 import 'package:runway/components/expense_list.dart';
-import 'package:runway/components/expense_modal.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/dashboard.dart';
 import 'package:runway/components/paycheck_picker.dart';
@@ -13,6 +12,7 @@ import 'package:runway/models/account_state.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
+import 'package:runway/models/expense_manager.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
@@ -41,7 +41,7 @@ class _HomeViewState extends State<HomeView> {
         FloatingIconButton(
           icon: Icons.add,
           onPressed: () {
-            _showExpenseModal(Database.expenses.create(context));
+            ExpenseManager.createAndEdit(context);
           },
         ),
       ],
@@ -120,7 +120,7 @@ class _HomeViewState extends State<HomeView> {
                 child: ExpenseList(
                   snapshot: snap,
                   onExpenseTap: (expense) {
-                    _showExpenseModal(expense);
+                    ExpenseManager.edit(context, expense);
                   },
                   onExpenseIconTap: (expense) {
                     setState(
@@ -129,7 +129,9 @@ class _HomeViewState extends State<HomeView> {
                           : null,
                     );
                   },
-                  onExpenseDismiss: _deleteExpense,
+                  onExpenseDismiss: (expense) {
+                    Database.expenses.delete(expense.id);
+                  },
                   emptyText: hasNoExpenses
                       ? 'Ready for financial clarity?'
                       : 'Nothing is due this paycheck!',
@@ -142,42 +144,5 @@ class _HomeViewState extends State<HomeView> {
         },
       ),
     );
-  }
-
-  void _showExpenseModal(Expense expense) async {
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => ExpenseModal(
-        expense: expense,
-        onDelete: () => _deleteExpense(expense),
-        onClear: () => _clearExpense(expense),
-        onUnclear: () => _unclearExpense(expense),
-      ),
-    );
-  }
-
-  Future<void> _deleteExpense(Expense expense) async {
-    await Database.expenses.delete(expense.id);
-  }
-
-  Future<void> _clearExpense(Expense expense) async {
-    if (expense.isOverdue) {
-      await Database.expenses.delete(expense.id);
-    } else {
-      expense.clear();
-      await Database.expenses.save(expense);
-    }
-  }
-
-  Future<void> _unclearExpense(Expense expense) async {
-    expense.unclear();
-    Expense? overdue = expense.tryCreateOverdueExpense();
-    if (overdue != null) {
-      await Database.expenses.save(overdue);
-      expense.clear();
-    }
-
-    await Database.expenses.save(expense);
   }
 }
