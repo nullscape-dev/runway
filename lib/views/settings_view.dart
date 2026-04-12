@@ -183,7 +183,7 @@ class _SettingsViewState extends State<SettingsView> {
       final filename = 'backup.$timestamp.runway';
       final bytes = utf8.encode(await Database.exportJson());
 
-      String? path = await FilePicker.platform.saveFile(
+      String? path = await FilePicker.saveFile(
         dialogTitle: 'Export Backup',
         fileName: filename,
         type: FileType.custom,
@@ -213,7 +213,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _import(AccountState state) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         dialogTitle: 'Import Backup',
         type: FileType.custom,
         allowedExtensions: ['runway'],

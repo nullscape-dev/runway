@@ -42,7 +42,7 @@ dependencies:
   url_launcher: ^6.3.2
   isar_community: 3.3.2
   isar_community_flutter_libs: 3.3.2
-  file_picker: ^10.3.10
+  file_picker: ^11.0.2
   supabase_flutter: ^2.12.2
   in_app_purchase: ^3.2.3
 
