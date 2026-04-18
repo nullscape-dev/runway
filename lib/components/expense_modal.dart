@@ -37,6 +37,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
   late Category _category;
   RecurringDate? _schedule;
 
+  late AppLifecycleListener _lifecycleListener;
   bool _isDirty = false;
   bool _resetClear = false;
 
@@ -51,12 +52,19 @@ class _ExpenseModalState extends State<ExpenseModal> {
     _schedule = widget.expense.schedule;
     _isClearedManually = widget.expense.isClearedManually;
     _category = widget.expense.category;
+
+    _lifecycleListener = AppLifecycleListener(
+      onInactive: _onLeave,
+      onPause: _onLeave,
+      onDetach: _onLeave,
+    );
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _amountController.dispose();
+    _lifecycleListener.dispose();
     super.dispose();
   }
 
@@ -102,6 +110,11 @@ class _ExpenseModalState extends State<ExpenseModal> {
     if (mounted) {
       Navigator.pop(context);
     }
+  }
+
+  Future<void> _onLeave() async {
+    if (!mounted) return;
+    await _submit();
   }
 
   @override
