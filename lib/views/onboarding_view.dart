@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/onboarding/account_setup_page.dart';
 import 'package:runway/components/onboarding/legal_page.dart';

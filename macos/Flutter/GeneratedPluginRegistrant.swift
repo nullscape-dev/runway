@@ -6,7 +6,7 @@ import FlutterMacOS
 import Foundation
 
 import app_links
-import file_picker
+import file_picker_darwin
 import in_app_purchase_storekit
 import isar_community_flutter_libs
 import shared_preferences_foundation

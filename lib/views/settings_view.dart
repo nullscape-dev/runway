@@ -1,8 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:runway/components/color_set_picker.dart';
@@ -183,7 +182,7 @@ class _SettingsViewState extends State<SettingsView> {
       final filename = 'backup.$timestamp.runway';
       final bytes = utf8.encode(await Database.exportJson());
 
-      String? path = await FilePicker.saveFile(
+      final path = await FilePicker.saveFile(
         dialogTitle: 'Export Backup',
         fileName: filename,
         type: FileType.custom,
@@ -213,15 +212,14 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _import(AccountState state) async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         dialogTitle: 'Import Backup',
         type: FileType.custom,
         allowedExtensions: ['runway'],
       );
-      if (result == null) return;
+      if (file == null) return;
 
-      final file = File(result.files.single.path!);
-      final json = await file.readAsString(encoding: utf8);
+      final json = utf8.decode(await file.readAsBytes());
       await Database.importJson(json);
 
       _reload = true;

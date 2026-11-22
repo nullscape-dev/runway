@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
 import 'package:runway/models/database.dart';
