@@ -4,7 +4,7 @@ sealed class Supa {
   static Future<void> init() async {
     await Supabase.initialize(
       url: 'https://sbethejuplhhemkoncqv.supabase.co',
-      anonKey: 'sb_publishable_9of0QeJ7ol-TokzZ5d1kRw_Zh-I48D2',
+      publishableKey: 'sb_publishable_9of0QeJ7ol-TokzZ5d1kRw_Zh-I48D2',
     );
   }
 

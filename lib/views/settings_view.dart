@@ -185,8 +185,6 @@ class _SettingsViewState extends State<SettingsView> {
       final path = await FilePicker.saveFile(
         dialogTitle: 'Export Backup',
         fileName: filename,
-        type: FileType.custom,
-        allowedExtensions: ['runway'],
         bytes: bytes,
       );
 
