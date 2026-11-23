@@ -15,6 +15,17 @@ Account _account({double income = 1000, double buffer = 100}) => Account()
   ..income = income
   ..buffer = buffer;
 
+Account _accountWithPaySchedule({
+  required DateTime origin,
+  required Period period,
+  double buffer = 100,
+}) => Account()
+  ..id = 1
+  ..name = 'Checking'
+  ..paySchedule = _schedule(origin, period)
+  ..income = 1000
+  ..buffer = buffer;
+
 Expense _expense({
   required String name,
   required double amount,
@@ -136,5 +147,203 @@ void main() {
     expect(current.floor, 30);
     expect(current.requiredBalance, 200);
     expect([expense].getRequiredIncome(current, DateTime(2024, 1, 19)), 40);
+  });
+
+  group('getRequiredIncome paycheck balance invariant', () {
+    final start = DateTime(2024, 1, 1);
+
+    void expectInvariant({
+      required Period paycheckFrequency,
+      required int paycheckPeriods,
+      required List<Expense> expenses,
+      bool includeOverdue = false,
+    }) {
+      final account = _accountWithPaySchedule(
+        origin: start,
+        period: paycheckFrequency,
+      );
+      final currentStart = account.paySchedule.fromIndex(paycheckPeriods);
+      final end = account.paySchedule.fromIndex(paycheckPeriods + 1);
+      final nextEnd = account.paySchedule.fromIndex(paycheckPeriods + 2);
+      final current = expenses.snapshot(
+        account,
+        currentStart,
+        end,
+        includeOverdue: includeOverdue,
+      );
+      final next = expenses.snapshot(account, end, nextEnd);
+
+      final requiredIncome = expenses.getRequiredIncome(current, nextEnd);
+      final dueThisPaycheck = current.totalDue + current.totalOverdue;
+
+      expect(
+        current.requiredBalance - dueThisPaycheck + requiredIncome,
+        closeTo(next.requiredBalance, 0.000001),
+        reason:
+            '$paycheckFrequency paycheck, current $currentStart..$end, next $end..$nextEnd',
+      );
+    }
+
+    test('holds for daily paychecks with weekly bills', () {
+      final weekly = _expense(
+        name: 'Weekly bill',
+        amount: 70,
+        origin: DateTime(2023, 12, 25),
+        period: Period.weekly,
+        lastClearedIndex: -1,
+      );
+
+      expectInvariant(
+        paycheckFrequency: Period.daily,
+        paycheckPeriods: 0,
+        expenses: [weekly],
+      );
+      expectInvariant(
+        paycheckFrequency: Period.daily,
+        paycheckPeriods: 6,
+        expenses: [weekly],
+      );
+    });
+
+    test('holds for weekly paychecks with weekly and monthly bills', () {
+      final weekly = _expense(
+        name: 'Weekly bill',
+        amount: 70,
+        origin: DateTime(2023, 12, 25),
+        period: Period.weekly,
+        lastClearedIndex: -1,
+      );
+      final monthly = _expense(
+        name: 'Monthly bill',
+        amount: 300,
+        origin: DateTime(2023, 12, 1),
+        period: Period.monthly,
+        lastClearedIndex: 0,
+      );
+
+      expectInvariant(
+        paycheckFrequency: Period.weekly,
+        paycheckPeriods: 0,
+        expenses: [weekly, monthly],
+      );
+      expectInvariant(
+        paycheckFrequency: Period.weekly,
+        paycheckPeriods: 4,
+        expenses: [weekly, monthly],
+      );
+    });
+
+    test(
+      'holds for biweekly paychecks with more frequent and yearly bills',
+      () {
+        final daily = _expense(
+          name: 'Daily bill',
+          amount: 3,
+          origin: DateTime(2023, 12, 31),
+          period: Period.daily,
+          lastClearedIndex: -1,
+        );
+        final yearly = _expense(
+          name: 'Yearly bill',
+          amount: 1200,
+          origin: DateTime(2024, 1, 15),
+          period: Period.yearly,
+          lastClearedIndex: -1,
+        );
+
+        expectInvariant(
+          paycheckFrequency: Period.biweekly,
+          paycheckPeriods: 0,
+          expenses: [daily, yearly],
+        );
+        expectInvariant(
+          paycheckFrequency: Period.biweekly,
+          paycheckPeriods: 2,
+          expenses: [daily, yearly],
+        );
+      },
+    );
+
+    test('holds for monthly paychecks with biweekly and monthly bills', () {
+      final biweekly = _expense(
+        name: 'Biweekly bill',
+        amount: 80,
+        origin: DateTime(2023, 12, 18),
+        period: Period.biweekly,
+        lastClearedIndex: -1,
+      );
+      final monthly = _expense(
+        name: 'Monthly bill',
+        amount: 400,
+        origin: DateTime(2023, 12, 1),
+        period: Period.monthly,
+        lastClearedIndex: 0,
+      );
+
+      expectInvariant(
+        paycheckFrequency: Period.monthly,
+        paycheckPeriods: 0,
+        expenses: [biweekly, monthly],
+      );
+      expectInvariant(
+        paycheckFrequency: Period.monthly,
+        paycheckPeriods: 2,
+        expenses: [biweekly, monthly],
+      );
+    });
+
+    test('holds for yearly paychecks with monthly and yearly bills', () {
+      final monthly = _expense(
+        name: 'Monthly bill',
+        amount: 150,
+        origin: DateTime(2023, 12, 1),
+        period: Period.monthly,
+        lastClearedIndex: 0,
+      );
+      final yearly = _expense(
+        name: 'Yearly bill',
+        amount: 1200,
+        origin: DateTime(2023, 1, 1),
+        period: Period.yearly,
+        lastClearedIndex: 0,
+      );
+
+      expectInvariant(
+        paycheckFrequency: Period.yearly,
+        paycheckPeriods: 0,
+        expenses: [monthly, yearly],
+      );
+    });
+
+    test(
+      'holds at inclusive/exclusive boundaries and includes overdue once',
+      () {
+        final dueAtStart = _expense(
+          name: 'Due at start',
+          amount: 125,
+          origin: start,
+          period: Period.monthly,
+          lastClearedIndex: -1,
+        );
+        final dueAtEnd = _expense(
+          name: 'Due at end',
+          amount: 200,
+          origin: DateTime(2024, 1, 8),
+          period: Period.weekly,
+          lastClearedIndex: -1,
+        );
+        final overdue = Expense()
+          ..name = 'Overdue bill'
+          ..amount = 50
+          ..schedule = null;
+
+        expectInvariant(
+          paycheckFrequency: Period.weekly,
+          paycheckPeriods: 0,
+          expenses: [dueAtStart, dueAtEnd, overdue],
+          includeOverdue: true,
+        );
+      },
+    );
   });
 }
