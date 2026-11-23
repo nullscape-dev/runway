@@ -159,7 +159,7 @@ class Expense {
     return Expense()
       ..id = json['id']
       ..name = json['name']
-      ..amount = json['amount']
+      ..amount = (json['amount'] as num).toDouble()
       ..schedule = json['schedule'] != null
           ? RecurringDate.fromJson(json['schedule'])
           : null

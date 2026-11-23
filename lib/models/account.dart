@@ -33,7 +33,7 @@ class Account {
       ..id = json['id']
       ..name = json['name']
       ..paySchedule = RecurringDate.fromJson(json['paySchedule'])
-      ..income = json['income'] ?? 0
-      ..buffer = json['buffer'];
+      ..income = (json['income'] as num?)?.toDouble() ?? 0.0
+      ..buffer = (json['buffer'] as num).toDouble();
   }
 }

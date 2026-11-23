@@ -70,7 +70,8 @@ class Database {
         expense.account.value = accounts.firstWhere((e) => e.id == accountId);
         await expense.account.save();
       }
+
+      await Database.expenses.processOverdueExpensesInTransaction(expenses);
     });
-    await Database.expenses.processOverdueExpenses();
   }
 }

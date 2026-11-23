@@ -20,7 +20,9 @@ import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
 
 class ExpensesView extends StatefulWidget {
-  const ExpensesView({super.key});
+  final Stream<List<Expense>> Function(int accountId)? watchExpenses;
+
+  const ExpensesView({super.key, this.watchExpenses});
 
   @override
   State<ExpensesView> createState() => _ExpensesViewState();
@@ -33,6 +35,9 @@ class _ExpensesViewState extends State<ExpensesView> {
   Widget build(BuildContext context) {
     final account = context.watch<AccountState>().current;
     final isPremium = context.watch<Premium>().isActiveLazy();
+    final expenseStream =
+        widget.watchExpenses?.call(account.id) ??
+        Database.expenses.watchInAccount(account.id);
 
     return RunwayScaffold(
       view: RunwayView.expenses,
@@ -46,7 +51,7 @@ class _ExpensesViewState extends State<ExpensesView> {
         ),
       ],
       body: StreamBuilder<List<Expense>>(
-        stream: Database.expenses.watchInAccount(account.id),
+        stream: expenseStream,
         builder: (context, snapshot) {
           final data = snapshot.data ?? const [];
           final hasNoExpenses = data.isEmpty;

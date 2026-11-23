@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/account.dart';
+import 'package:runway/models/expense.dart';
+import 'package:runway/models/recurring_date.dart';
+
+RecurringDate _schedule(DateTime origin, Period period) => RecurringDate()
+  ..origin = origin
+  ..period = period;
+
+Expense _expense({
+  required DateTime origin,
+  required Period period,
+  int? lastClearedIndex = 0,
+  double amount = 700,
+}) => Expense()
+  ..name = 'Rent'
+  ..amount = amount
+  ..schedule = _schedule(origin, period)
+  ..lastClearedIndex = lastClearedIndex;
+
+void main() {
+  group('Expense calculations', () {
+    final origin = DateTime(2024, 1, 1);
+
+    test('accrues linearly through a weekly cycle', () {
+      final expense = _expense(origin: origin, period: Period.weekly);
+
+      expect(expense.getAccrued(DateTime(2024, 1, 4)), 300);
+      expect(expense.getAccrued(DateTime(2024, 1, 8)), 0);
+      expect(expense.getBurnRate(DateTime(2024, 1, 4)), 100);
+    });
+
+    test('does not accrue on or before the last cleared occurrence', () {
+      final expense = _expense(origin: origin, period: Period.weekly);
+
+      expect(expense.getAccrued(origin), 0);
+      expect(expense.getAccrued(DateTime(2023, 12, 31)), 0);
+    });
+
+    test('counts due dates in a half-open range after the cleared date', () {
+      final expense = _expense(origin: origin, period: Period.weekly);
+
+      expect(
+        expense.getDueBetween(DateTime(2024, 1, 1), DateTime(2024, 1, 22)),
+        1400,
+      );
+      expect(
+        expense.getDueBetween(DateTime(2024, 1, 8), DateTime(2024, 1, 22)),
+        1400,
+      );
+      expect(
+        expense.getDueBetween(DateTime(2024, 1, 8), DateTime(2024, 1, 15)),
+        700,
+      );
+    });
+
+    test('uses the configured monthly day rate for burn rate', () {
+      final expense = _expense(
+        origin: origin,
+        period: Period.monthly,
+        amount: 304.4,
+      );
+
+      expect(expense.getBurnRate(origin), closeTo(10, 0.000001));
+    });
+
+    test('overdue expenses are not accrued and remain due once', () {
+      final expense = Expense()
+        ..name = 'Past bill'
+        ..amount = 125
+        ..schedule = null;
+
+      expect(expense.getAccrued(DateTime(2024, 1, 10)), 0);
+      expect(expense.getBurnRate(DateTime(2024, 1, 10)), 0);
+      expect(
+        expense.getDueBetween(DateTime(2024, 1, 1), DateTime(2024, 1, 2)),
+        125,
+      );
+    });
+  });
+
+  group('Expense clearing', () {
+    test('clear, unclear, and reset move the occurrence index predictably', () {
+      final today = DateTimeExt.today();
+      final expense = _expense(origin: today, period: Period.weekly)
+        ..lastClearedIndex = null;
+
+      expense.clear();
+      expect(expense.lastClearedIndex, 0);
+
+      expense.unclear();
+      expect(expense.lastClearedIndex, -1);
+
+      expense.isClearedManually = true;
+      expense.resetCleared();
+      expect(expense.lastClearedIndex, -1);
+
+      expense.isClearedManually = false;
+      expense.resetCleared();
+      expect(expense.lastClearedIndex, isNull);
+    });
+
+    test('overdue generation copies the bill and stops at today', () {
+      final today = DateTimeExt.today();
+      final schedule = _schedule(today, Period.weekly);
+      final account = Account()
+        ..id = 7
+        ..name = 'Checking'
+        ..paySchedule = schedule
+        ..income = 0
+        ..buffer = 0;
+      final expense = _expense(
+        origin: today,
+        period: Period.weekly,
+        lastClearedIndex: -2,
+      )..account.value = account;
+
+      final overdue = expense.tryCreateOverdueExpense();
+
+      expect(overdue, isNotNull);
+      expect(overdue!.isOverdue, isTrue);
+      expect(overdue.name, expense.name);
+      expect(overdue.amount, expense.amount);
+      expect(overdue.account.value, same(account));
+      expect(expense.lastClearedIndex, -2);
+
+      expense.lastClearedIndex = -1;
+      expect(expense.tryCreateOverdueExpense(), isNull);
+    });
+
+    test('overdue expenses reject clear and unclear operations', () {
+      final expense = Expense()
+        ..name = 'Past bill'
+        ..amount = 125
+        ..schedule = null;
+
+      expect(expense.clear, throwsStateError);
+      expect(expense.unclear, throwsStateError);
+      expect(expense.resetCleared, throwsStateError);
+      expect(expense.tryCreateOverdueExpense, throwsStateError);
+    });
+  });
+}

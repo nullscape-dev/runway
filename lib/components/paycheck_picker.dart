@@ -90,18 +90,27 @@ class PaycheckPicker extends StatelessWidget {
     );
   }
 
-  static DateTime getPaycheckStart(Account account, int index) {
-    DateTime today = DateTimeExt.today();
+  static DateTime getPaycheckStart(
+    Account account,
+    int index, {
+    DateTime? referenceDate,
+  }) {
+    final today = (referenceDate ?? DateTimeExt.today()).getDate();
     if (index == 0) {
       return today;
-    } else {
-      DateTime date = account.paySchedule.findAfter(today);
-      date = account.paySchedule.period.step(date, index - 1);
-      return date;
     }
+
+    final schedule = account.paySchedule;
+    final firstFutureDate = schedule.findAfter(today);
+    final firstFutureIndex = schedule.getIndex(firstFutureDate)!;
+    return schedule.fromIndex(firstFutureIndex + index - 1);
   }
 
-  static DateTime getPaycheckEnd(Account account, int index) {
-    return getPaycheckStart(account, index + 1);
+  static DateTime getPaycheckEnd(
+    Account account,
+    int index, {
+    DateTime? referenceDate,
+  }) {
+    return getPaycheckStart(account, index + 1, referenceDate: referenceDate);
   }
 }

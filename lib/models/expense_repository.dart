@@ -74,15 +74,28 @@ class ExpenseRepository {
   }
 
   Future<void> processOverdueExpenses() async {
-    List<Expense> expenses = await all();
+    final expenses = await all();
+    for (final expense in expenses) {
+      await expense.account.load();
+    }
+
+    await _isar.writeTxn(() => processOverdueExpensesInTransaction(expenses));
+  }
+
+  /// Processes overdue expenses inside the caller's active write transaction.
+  Future<void> processOverdueExpensesInTransaction(
+    List<Expense> expenses,
+  ) async {
     for (Expense expense in expenses) {
       if (!expense.isClearedManually) continue;
 
       Expense? overdue;
       while ((overdue = expense.tryCreateOverdueExpense()) != null) {
         expense.clear();
-        await save(overdue!);
-        await save(expense);
+        await _isar.expenses.put(overdue!);
+        await overdue.account.save();
+        await _isar.expenses.put(expense);
+        await expense.account.save();
       }
     }
   }
