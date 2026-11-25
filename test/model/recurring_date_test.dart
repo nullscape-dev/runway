@@ -355,4 +355,63 @@ void main() {
       expect(result, null);
     });
   });
+
+  group('RecurringDate - Occurrences between', () {
+    test('includes start and excludes end occurrences', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 11, 1)
+        ..period = Period.weekly;
+
+      final result = recurring.between(
+        DateTime(2024, 11, 8),
+        DateTime(2024, 11, 22),
+      );
+
+      expect(result, [DateTime(2024, 11, 8), DateTime(2024, 11, 15)]);
+    });
+
+    test('starts at the first occurrence on or after start', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 11, 15)
+        ..period = Period.weekly;
+
+      final result = recurring.between(
+        DateTime(2024, 11, 2),
+        DateTime(2024, 11, 16),
+      );
+
+      expect(result, [DateTime(2024, 11, 8), DateTime(2024, 11, 15)]);
+    });
+
+    test('keeps monthly occurrences anchored to the origin date', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 31)
+        ..period = Period.monthly;
+
+      final result = recurring.between(
+        DateTime(2024, 2, 1),
+        DateTime(2024, 4, 1),
+      );
+
+      expect(result, [DateTime(2024, 2, 29), DateTime(2024, 3, 31)]);
+    });
+
+    test(
+      'treats boundaries as dates and returns an empty array for empty windows',
+      () {
+        final recurring = RecurringDate()
+          ..origin = DateTime(2024, 11, 8, 10)
+          ..period = Period.weekly;
+
+        expect(
+          recurring.between(DateTime(2024, 11, 8, 23), DateTime(2024, 11, 15)),
+          [DateTime(2024, 11, 8)],
+        );
+        expect(
+          recurring.between(DateTime(2024, 11, 8), DateTime(2024, 11, 8, 23)),
+          [],
+        );
+      },
+    );
+  });
 }

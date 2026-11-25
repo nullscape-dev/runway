@@ -65,6 +65,98 @@ void main() {
       expect(expense.getBurnRate(origin), closeTo(10, 0.000001));
     });
 
+    test('divides a monthly expense across four or five weekly paychecks', () {
+      final paySchedule = _schedule(DateTime(2024, 1, 1), Period.weekly);
+      final account = Account()..paySchedule = paySchedule;
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.monthly,
+        amount: 1000,
+      )..account.value = account;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 1, 15)), 200);
+      expect(expense.getPaycheckRate(DateTime(2024, 2, 15)), 250);
+    });
+
+    test(
+      'divides a monthly expense across two or three biweekly paychecks',
+      () {
+        final paySchedule = _schedule(DateTime(2024, 1, 1), Period.biweekly);
+        final account = Account()..paySchedule = paySchedule;
+        final expense = _expense(
+          origin: DateTime(2024, 1, 1),
+          period: Period.monthly,
+          amount: 1200,
+        )..account.value = account;
+
+        expect(expense.getPaycheckRate(DateTime(2024, 1, 15)), 400);
+        expect(expense.getPaycheckRate(DateTime(2024, 2, 15)), 600);
+      },
+    );
+
+    test('divides a monthly expense across one monthly paycheck', () {
+      final paySchedule = _schedule(DateTime(2024, 1, 15), Period.monthly);
+      final account = Account()..paySchedule = paySchedule;
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.monthly,
+        amount: 1200,
+      )..account.value = account;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 1, 15)), 1200);
+      expect(expense.getPaycheckRate(DateTime(2024, 2, 15)), 1200);
+      expect(expense.getPaycheckRate(DateTime(2024, 3, 15)), 1200);
+    });
+
+    test(
+      'multiplies by weekly expenses when the paycheck cycle is monthly',
+      () {
+        final paySchedule = _schedule(DateTime(2024, 1, 1), Period.monthly);
+        final account = Account()..paySchedule = paySchedule;
+        final expense = _expense(
+          origin: DateTime(2024, 1, 1),
+          period: Period.weekly,
+          amount: 100,
+        )..account.value = account;
+
+        expect(expense.getPaycheckRate(DateTime(2024, 1, 15)), 500);
+        expect(expense.getPaycheckRate(DateTime(2024, 2, 15)), 400);
+      },
+    );
+
+    test('multiplies a weekly expense across a biweekly paycheck', () {
+      final paySchedule = _schedule(DateTime(2024, 1, 4), Period.biweekly);
+      final account = Account()..paySchedule = paySchedule;
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.weekly,
+        amount: 100,
+      )..account.value = account;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 1, 8)), 200);
+    });
+
+    test('divides a biweekly expense across two weekly paychecks', () {
+      final paySchedule = _schedule(DateTime(2024, 1, 4), Period.weekly);
+      final account = Account()..paySchedule = paySchedule;
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.biweekly,
+        amount: 1000,
+      )..account.value = account;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 1, 10)), 500);
+    });
+
+    test('returns zero paycheck rate for an overdue expense', () {
+      final expense = Expense()
+        ..name = 'Past bill'
+        ..amount = 125
+        ..schedule = null;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 1, 10)), 0);
+    });
+
     test('overdue expenses are not accrued and remain due once', () {
       final expense = Expense()
         ..name = 'Past bill'

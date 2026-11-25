@@ -66,6 +66,26 @@ class RecurringDate {
     return period.step(origin, index);
   }
 
+  /// Returns occurrences in the date window [start, end) as date-only values.
+  List<DateTime> between(DateTime start, DateTime end) {
+    final startDate = start.getDate();
+    final endDate = end.getDate();
+    if (!startDate.isBefore(endDate)) return [];
+
+    final originDate = origin.getDate();
+    var occurrence = findAfterOrSame(startDate);
+    var occurrenceIndex = getIndex(occurrence)!;
+    final occurrences = <DateTime>[];
+
+    while (occurrence.isBefore(endDate)) {
+      occurrences.add(occurrence);
+      occurrenceIndex++;
+      occurrence = period.step(originDate, occurrenceIndex);
+    }
+
+    return occurrences;
+  }
+
   /// Finds the occurrence index from [date] or null if it's not an occurrence.
   int? getIndex(DateTime date) {
     final result = _find(date, true, true);

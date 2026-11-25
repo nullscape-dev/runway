@@ -116,6 +116,22 @@ class Expense {
     return amount / schedule!.period.days;
   }
 
+  /// Gets the amount to set aside per paycheck for the cycle around [date].
+  double getPaycheckRate(DateTime date) {
+    if (isOverdue) return 0;
+
+    final previous = schedule!.findBeforeOrSame(date);
+    final next = schedule!.findAfter(date);
+    final paycheckSchedule = account.value!.paySchedule;
+    final paychecks = paycheckSchedule.between(previous, next).length;
+    if (paychecks > 0) return amount / paychecks;
+
+    final previousPaycheck = paycheckSchedule.findBeforeOrSame(date);
+    final nextPaycheck = paycheckSchedule.findAfter(date);
+    final expenses = schedule!.between(previousPaycheck, nextPaycheck).length;
+    return amount * expenses;
+  }
+
   /// Gets the amount due between two dates.
   double getDueBetween(DateTime start, DateTime end) {
     if (isOverdue) {
