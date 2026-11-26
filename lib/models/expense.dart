@@ -50,8 +50,20 @@ class Expense {
     return next;
   }
 
-  /// Increments [lastClearedIndex] or sets to the next due date's index.
-  void clear() {
+  /// Marks the next occurrence on or after [date] as cleared.
+  ///
+  /// Defaults to today.
+  void clear({DateTime? date}) {
+    if (isOverdue) {
+      throw StateError('Cannot clear an overdue expense, delete it instead.');
+    }
+    lastClearedIndex = schedule!.getIndex(
+      schedule!.findAfterOrSame(date ?? DateTimeExt.today()),
+    );
+  }
+
+  /// Advances [lastClearedIndex] by one occurrence.
+  void clearNext() {
     if (isOverdue) {
       throw StateError('Cannot clear an overdue expense, delete it instead.');
     }

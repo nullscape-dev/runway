@@ -229,6 +229,34 @@ void main() {
       expect(expense.lastClearedIndex, isNull);
     });
 
+    test(
+      'clear advances a stale index to the next occurrence after its date',
+      () {
+        final origin = DateTime(2024, 1, 1);
+        final expense = _expense(
+          origin: origin,
+          period: Period.weekly,
+          lastClearedIndex: 1,
+        );
+
+        expense.clear(date: DateTime(2024, 1, 24));
+
+        expect(expense.lastClearedIndex, 4);
+      },
+    );
+
+    test('clearNext advances an existing index by one occurrence', () {
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.weekly,
+        lastClearedIndex: -2,
+      );
+
+      expense.clearNext();
+
+      expect(expense.lastClearedIndex, -1);
+    });
+
     test('overdue generation copies the bill and stops at today', () {
       final today = DateTimeExt.today();
       final schedule = _schedule(today, Period.weekly);

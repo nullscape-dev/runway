@@ -91,7 +91,7 @@ class ExpenseRepository {
 
       Expense? overdue;
       while ((overdue = expense.tryCreateOverdueExpense()) != null) {
-        expense.clear();
+        expense.clearNext();
         await _isar.expenses.put(overdue!);
         await overdue.account.save();
         await _isar.expenses.put(expense);
