@@ -14,9 +14,9 @@ import 'package:runway/models/category.dart';
 import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
+import 'package:runway/models/snapshot.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
 import 'package:runway/views/settings_view.dart';
@@ -197,7 +197,6 @@ void main() {
   testWidgets('ExpenseList renders empty state and routes bill taps', (
     tester,
   ) async {
-    final account = _account();
     final today = DateTimeExt.today();
     var tapped = false;
     final expense = Expense()
@@ -205,20 +204,9 @@ void main() {
       ..amount = 75
       ..category = Category.utilities
       ..schedule = _schedule(today.tomorrow(), Period.monthly);
-    final snapshot = Snapshot(
-      account: account,
-      expenses: [
-        ExpenseSnapshot(
-          expense: expense,
-          periodStart: today,
-          periodEnd: today.tomorrow(),
-          nextDue: today.tomorrow(),
-          accrued: 0,
-          due: 0,
-        ),
-      ],
-      start: today,
-      end: today.tomorrow(),
+    final snapshot = OverviewSnapshot(
+      account: _account(),
+      expenses: [ExpenseSnapshot(expense: expense, nextDue: today.tomorrow())],
     );
 
     await tester.pumpWidget(

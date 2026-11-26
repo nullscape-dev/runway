@@ -3,30 +3,38 @@ import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
+import 'package:runway/models/paycheck_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/snapshot.dart';
 
 extension ExpenseListExt on List<Expense> {
   /// Gets a snapshot of all expenses between start (inclusive) and end (exclusive).
-  Snapshot snapshot(
+  PaycheckSnapshot snapshot(
     Account account,
     DateTime start,
     DateTime end, {
     bool includeOverdue = false,
   }) {
     if (isEmpty) {
-      return Snapshot.empty(account: account, start: start, end: end);
+      return PaycheckSnapshot.empty(account: account, start: start, end: end);
     }
-    List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(start, end);
+    final allExpenses = _buildExpenseSnapshots(start);
 
     double totalAccrued = 0, totalDue = 0, totalOverdue = 0;
     double floor = _getAccruedEndOfPeriod(start, account.paySchedule);
-    for (final es in expenses) {
-      totalAccrued += es.accrued;
+    for (final es in allExpenses) {
+      final accrued = start.isDate(end)
+          ? 0.0
+          : es.expense.getAccrued(end.yesterday());
+      final due = start.isDate(end)
+          ? 0.0
+          : es.expense.getDueBetween(start, end);
+
+      totalAccrued += accrued;
       if (es.expense.isOverdue) {
-        totalOverdue += es.due;
+        totalOverdue += due;
       } else {
-        totalDue += es.due;
+        totalDue += due;
       }
 
       // Accrued End of Period
@@ -39,12 +47,12 @@ extension ExpenseListExt on List<Expense> {
       }
     }
 
-    expenses = expenses.where((es) {
+    final expenses = allExpenses.where((es) {
       return es.nextDue.isBetween(start, end) &&
           (includeOverdue || !es.expense.isOverdue);
     }).toList();
 
-    return Snapshot(
+    return PaycheckSnapshot(
       account: account,
       expenses: expenses,
       start: start,
@@ -56,18 +64,11 @@ extension ExpenseListExt on List<Expense> {
     );
   }
 
-  Snapshot overview(Account account) {
-    DateTime today = DateTimeExt.today();
-    if (isEmpty) {
-      return Snapshot.empty(account: account, start: today, end: today);
-    }
-    List<ExpenseSnapshot> expenses = _buildExpenseSnapshots(today, today);
-
-    return Snapshot(
+  OverviewSnapshot overview(Account account) {
+    final today = DateTimeExt.today();
+    return OverviewSnapshot(
       account: account,
-      expenses: expenses,
-      start: today,
-      end: today,
+      expenses: _buildExpenseSnapshots(today),
     );
   }
 
@@ -76,36 +77,13 @@ extension ExpenseListExt on List<Expense> {
     return fold<double>(0, (sum, ex) => sum + ex.getAccrued(target));
   }
 
-  List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start, DateTime end) {
+  List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start) {
     final expenses = <ExpenseSnapshot>[];
 
     // Build the expense snapshots.
     for (Expense expense in this) {
-      DateTime nextDue;
-      if (expense.isOverdue) {
-        nextDue = start;
-      } else {
-        nextDue = expense.schedule!.findAfterOrSame(start);
-        while (nextDue.isBeforeOrSame(expense.lastCleared)) {
-          nextDue = expense.schedule!.findAfter(nextDue);
-        }
-      }
-
-      double accrued = 0, due = 0;
-      if (!start.isDate(end)) {
-        accrued = expense.getAccrued(end.yesterday());
-        due = expense.getDueBetween(start, end);
-      }
-
       expenses.add(
-        ExpenseSnapshot(
-          expense: expense,
-          periodStart: start,
-          periodEnd: end,
-          nextDue: nextDue,
-          accrued: accrued,
-          due: due,
-        ),
+        ExpenseSnapshot(expense: expense, nextDue: expense.nextDue(start)),
       );
     }
 
@@ -120,14 +98,14 @@ extension ExpenseListExt on List<Expense> {
     return expenses;
   }
 
-  Snapshot snapshotPaycheck(Account account, int index) {
+  PaycheckSnapshot snapshotPaycheck(Account account, int index) {
     final start = PaycheckPicker.getPaycheckStart(account, index);
     final end = PaycheckPicker.getPaycheckEnd(account, index);
     return snapshot(account, start, end, includeOverdue: index == 0);
   }
 
-  double getRequiredIncome(Snapshot s0, DateTime next) {
-    Snapshot s1 = snapshot(s0.account, s0.end, next);
+  double getRequiredIncome(PaycheckSnapshot s0, DateTime next) {
+    PaycheckSnapshot s1 = snapshot(s0.account, s0.end, next);
     return (s1.requiredBalance - s1.totalOverdue - s1.account.buffer) -
         (s0.totalAccrued - s0.floor);
   }

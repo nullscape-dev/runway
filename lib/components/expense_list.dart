@@ -8,7 +8,7 @@ import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
 class ExpenseList extends StatelessWidget {
-  final Snapshot snapshot;
+  final ISnapshot snapshot;
   final void Function(Expense expense) onExpenseTap;
   final void Function(Expense expense) onExpenseIconTap;
   final void Function(Expense expense) onExpenseDismiss;

@@ -20,6 +20,42 @@ Expense _expense({
   ..lastClearedIndex = lastClearedIndex;
 
 void main() {
+  group('Expense.nextDue', () {
+    final origin = DateTime(2024, 1, 1);
+
+    test('returns an occurrence on the start date', () {
+      final expense = _expense(origin: origin, period: Period.weekly);
+
+      expect(expense.nextDue(DateTime(2024, 1, 8)), DateTime(2024, 1, 8));
+    });
+
+    test('returns the next occurrence when start is between dates', () {
+      final expense = _expense(origin: origin, period: Period.weekly);
+
+      expect(expense.nextDue(DateTime(2024, 1, 10)), DateTime(2024, 1, 15));
+    });
+
+    test('skips an occurrence that has already been cleared', () {
+      final expense = _expense(
+        origin: origin,
+        period: Period.weekly,
+        lastClearedIndex: 1,
+      );
+
+      expect(expense.nextDue(DateTime(2024, 1, 8)), DateTime(2024, 1, 15));
+    });
+
+    test('returns start for an overdue expense', () {
+      final expense = Expense()
+        ..name = 'Past bill'
+        ..amount = 125
+        ..schedule = null;
+      final start = DateTime(2024, 1, 10);
+
+      expect(expense.nextDue(start), start);
+    });
+  });
+
   group('Expense calculations', () {
     final origin = DateTime(2024, 1, 1);
 

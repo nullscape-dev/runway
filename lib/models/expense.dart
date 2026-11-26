@@ -39,6 +39,17 @@ class Expense {
         : schedule!.fromIndex(lastClearedIndex!);
   }
 
+  /// Gets the next due date on or after [start].
+  DateTime nextDue(DateTime start) {
+    if (isOverdue) return start;
+
+    var next = schedule!.findAfterOrSame(start);
+    while (next.isBeforeOrSame(lastCleared)) {
+      next = schedule!.findAfter(next);
+    }
+    return next;
+  }
+
   /// Increments [lastClearedIndex] or sets to the next due date's index.
   void clear() {
     if (isOverdue) {

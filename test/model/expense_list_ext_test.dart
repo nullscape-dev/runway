@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/extensions/expense_list_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/expense.dart';
+import 'package:runway/models/paycheck_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
+import 'package:runway/models/snapshot.dart';
 
 RecurringDate _schedule(DateTime origin, Period period) => RecurringDate()
   ..origin = origin
@@ -50,6 +53,7 @@ void main() {
         DateTime(2024, 1, 15),
       );
 
+      expect(snapshot, isA<PaycheckSnapshot>());
       expect(snapshot.expenses, isEmpty);
       expect(snapshot.requiredBalance, account.buffer);
       expect(snapshot.floor, 0);
@@ -129,6 +133,48 @@ void main() {
         'Sooner',
         'Later',
       ]);
+    });
+  });
+
+  group('ExpenseListExt.overview', () {
+    test('returns an empty overview snapshot for an empty list', () {
+      final account = _account();
+      final snapshot = <Expense>[].overview(account);
+
+      expect(snapshot, isA<OverviewSnapshot>());
+      expect(snapshot.account, same(account));
+      expect(snapshot.expenses, isEmpty);
+    });
+
+    test('sorts overdue expenses first, then by next due date', () {
+      final today = DateTimeExt.today();
+      final later = _expense(
+        name: 'Later',
+        amount: 50,
+        origin: today.add(const Duration(days: 4)),
+        period: Period.weekly,
+        lastClearedIndex: -1,
+      );
+      final sooner = _expense(
+        name: 'Sooner',
+        amount: 50,
+        origin: today.add(const Duration(days: 2)),
+        period: Period.weekly,
+        lastClearedIndex: -1,
+      );
+      final overdue = Expense()
+        ..name = 'Overdue'
+        ..amount = 40
+        ..schedule = null;
+
+      final snapshot = [later, sooner, overdue].overview(_account());
+
+      expect(snapshot.expenses.map((e) => e.expense.name), [
+        'Overdue',
+        'Sooner',
+        'Later',
+      ]);
+      expect(snapshot.expenses.first.nextDue, today);
     });
   });
 
