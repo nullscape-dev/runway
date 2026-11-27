@@ -1,4 +1,3 @@
-import 'package:runway/components/paycheck_picker.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/expense.dart';
@@ -99,8 +98,8 @@ extension ExpenseListExt on List<Expense> {
   }
 
   PaycheckSnapshot snapshotPaycheck(Account account, int index) {
-    final start = PaycheckPicker.getPaycheckStart(account, index);
-    final end = PaycheckPicker.getPaycheckEnd(account, index);
+    final start = account.getPaycheckStart(index);
+    final end = account.getPaycheckEnd(index);
     return snapshot(account, start, end, includeOverdue: index == 0);
   }
 

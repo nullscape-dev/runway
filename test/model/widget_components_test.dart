@@ -48,23 +48,11 @@ void main() {
       final today = DateTimeExt.today();
       final account = _account(paySchedule: _schedule(today, Period.weekly));
 
-      expect(PaycheckPicker.getPaycheckStart(account, 0), today);
-      expect(
-        PaycheckPicker.getPaycheckStart(account, 1),
-        today.step(Period.weekly, 1),
-      );
-      expect(
-        PaycheckPicker.getPaycheckStart(account, 4),
-        today.step(Period.weekly, 4),
-      );
-      expect(
-        PaycheckPicker.getPaycheckEnd(account, 0),
-        PaycheckPicker.getPaycheckStart(account, 1),
-      );
-      expect(
-        PaycheckPicker.getPaycheckEnd(account, 4),
-        PaycheckPicker.getPaycheckStart(account, 5),
-      );
+      expect(account.getPaycheckStart(0), today);
+      expect(account.getPaycheckStart(1), today.step(Period.weekly, 1));
+      expect(account.getPaycheckStart(4), today.step(Period.weekly, 4));
+      expect(account.getPaycheckEnd(0), account.getPaycheckStart(1));
+      expect(account.getPaycheckEnd(4), account.getPaycheckStart(5));
     });
 
     test('preserves an anchored month-end date after a clamped payday', () {
@@ -73,20 +61,35 @@ void main() {
       final account = _account(paySchedule: schedule);
 
       expect(
-        PaycheckPicker.getPaycheckStart(
-          account,
-          1,
-          referenceDate: referenceDate,
-        ),
+        account.getPaycheckStart(1, referenceDate: referenceDate),
         DateTime(2026, 11, 30),
       );
       expect(
-        PaycheckPicker.getPaycheckStart(
-          account,
-          2,
-          referenceDate: referenceDate,
-        ),
+        account.getPaycheckStart(2, referenceDate: referenceDate),
         DateTime(2026, 12, 31),
+      );
+    });
+
+    test('maps dates to the paycheck window starting on or before them', () {
+      final account = _account(
+        paySchedule: _schedule(DateTime(2024, 1, 5), Period.weekly),
+      );
+
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 4)),
+        DateTime(2023, 12, 29),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 5)),
+        DateTime(2024, 1, 5),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 11)),
+        DateTime(2024, 1, 5),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 12)),
+        DateTime(2024, 1, 12),
       );
     });
 
@@ -95,7 +98,7 @@ void main() {
     ) async {
       final account = _account();
       int? selected;
-      final targetDate = PaycheckPicker.getPaycheckStart(account, 2);
+      final targetDate = account.getPaycheckStart(2);
 
       await tester.pumpWidget(
         _app(
