@@ -55,8 +55,9 @@ void main() {
 
       expect(snapshot, isA<PaycheckSnapshot>());
       expect(snapshot.expenses, isEmpty);
+      expect(snapshot.reserve, account.buffer);
+      expect(snapshot.due, 0);
       expect(snapshot.requiredBalance, account.buffer);
-      expect(snapshot.floor, 0);
     });
 
     test('uses an inclusive start and exclusive end for due dates', () {
@@ -71,13 +72,16 @@ void main() {
         expense,
       ].snapshot(account, start, DateTime(2024, 1, 8));
       expect(beforeDue.totalDue, 0);
-      expect(beforeDue.totalAccrued, 60);
+      expect(beforeDue.reserve, 130);
+      expect(beforeDue.due, 0);
 
       final throughDue = [
         expense,
       ].snapshot(account, start, DateTime(2024, 1, 15));
       expect(throughDue.totalDue, 70);
-      expect(throughDue.totalAccrued, 60);
+      expect(throughDue.reserve, 130);
+      expect(throughDue.due, 70);
+      expect(throughDue.requiredBalance, 200);
       expect(throughDue.expenses.single.nextDue, DateTime(2024, 1, 8));
     });
 
@@ -178,7 +182,7 @@ void main() {
     });
   });
 
-  test('calculates required income after buffer and accrued floor offsets', () {
+  test('calculates required income from reserve and next due amounts', () {
     final account = _account();
     final expense = _expense(
       name: 'Weekly bill',
@@ -190,9 +194,32 @@ void main() {
       expense,
     ].snapshot(account, DateTime(2024, 1, 1), DateTime(2024, 1, 15));
 
-    expect(current.floor, 30);
+    expect(current.reserve, 130);
+    expect(current.due, 70);
     expect(current.requiredBalance, 200);
     expect([expense].getRequiredIncome(current, DateTime(2024, 1, 19)), 40);
+  });
+
+  test('keeps reserve-only expenses out of the due expenses list', () {
+    final account = _account();
+    final expense = _expense(
+      name: 'Future bill',
+      amount: 100,
+      origin: DateTime(2024, 1, 10),
+      period: Period.monthly,
+      lastClearedIndex: -1,
+    );
+
+    final snapshot = [
+      expense,
+    ].snapshot(account, DateTime(2024, 1, 1), DateTime(2024, 1, 5));
+
+    expect(snapshot.reserve, greaterThan(account.buffer));
+    expect(snapshot.due, 0);
+    expect(
+      snapshot.expenses.map((expenseSnapshot) => expenseSnapshot.expense),
+      isNot(contains(expense)),
+    );
   });
 
   group('getRequiredIncome paycheck balance invariant', () {

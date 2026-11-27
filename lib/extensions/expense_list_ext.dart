@@ -18,33 +18,8 @@ extension ExpenseListExt on List<Expense> {
       return PaycheckSnapshot.empty(account: account, start: start, end: end);
     }
     final allExpenses = _buildExpenseSnapshots(start);
-
-    double totalAccrued = 0, totalDue = 0, totalOverdue = 0;
-    double floor = _getAccruedEndOfPeriod(start, account.paySchedule);
-    for (final es in allExpenses) {
-      final accrued = start.isDate(end)
-          ? 0.0
-          : es.expense.getAccrued(end.yesterday());
-      final due = start.isDate(end)
-          ? 0.0
-          : es.expense.getDueBetween(start, end);
-
-      totalAccrued += accrued;
-      if (es.expense.isOverdue) {
-        totalOverdue += due;
-      } else {
-        totalDue += due;
-      }
-
-      // Accrued End of Period
-      final accruedEop = _getAccruedEndOfPeriod(
-        es.nextDue,
-        account.paySchedule,
-      );
-      if (accruedEop < floor) {
-        floor = accruedEop;
-      }
-    }
+    final reserve = _getReserve(account, start, end, allExpenses);
+    final (totalDue, totalOverdue) = _getDue(start, end, allExpenses);
 
     final expenses = allExpenses.where((es) {
       return es.nextDue.isBetween(start, end) &&
@@ -56,10 +31,9 @@ extension ExpenseListExt on List<Expense> {
       expenses: expenses,
       start: start,
       end: end,
-      totalAccrued: totalAccrued,
+      reserve: reserve,
       totalDue: totalDue,
       totalOverdue: includeOverdue ? totalOverdue : 0,
-      floor: floor,
     );
   }
 
@@ -74,6 +48,50 @@ extension ExpenseListExt on List<Expense> {
   double _getAccruedEndOfPeriod(DateTime date, RecurringDate paySchedule) {
     final target = paySchedule.findAfter(date).yesterday();
     return fold<double>(0, (sum, ex) => sum + ex.getAccrued(target));
+  }
+
+  double _getReserve(
+    Account account,
+    DateTime start,
+    DateTime end,
+    List<ExpenseSnapshot> expenses,
+  ) {
+    var accrued = 0.0;
+    var floor = _getAccruedEndOfPeriod(start, account.paySchedule);
+
+    for (final expenseSnapshot in expenses) {
+      if (!start.isDate(end)) {
+        accrued += expenseSnapshot.expense.getAccrued(end.yesterday());
+      }
+
+      final accruedAtNextPaycheck = _getAccruedEndOfPeriod(
+        expenseSnapshot.nextDue,
+        account.paySchedule,
+      );
+      if (accruedAtNextPaycheck < floor) floor = accruedAtNextPaycheck;
+    }
+
+    return accrued - floor + account.buffer;
+  }
+
+  (double, double) _getDue(
+    DateTime start,
+    DateTime end,
+    List<ExpenseSnapshot> expenses,
+  ) {
+    var totalDue = 0.0;
+    var totalOverdue = 0.0;
+    if (start.isDate(end)) return (totalDue, totalOverdue);
+
+    for (final expenseSnapshot in expenses) {
+      final due = expenseSnapshot.expense.getDueBetween(start, end);
+      if (expenseSnapshot.expense.isOverdue) {
+        totalOverdue += due;
+      } else {
+        totalDue += due;
+      }
+    }
+    return (totalDue, totalOverdue);
   }
 
   List<ExpenseSnapshot> _buildExpenseSnapshots(DateTime start) {
@@ -104,8 +122,7 @@ extension ExpenseListExt on List<Expense> {
   }
 
   double getRequiredIncome(PaycheckSnapshot s0, DateTime next) {
-    PaycheckSnapshot s1 = snapshot(s0.account, s0.end, next);
-    return (s1.requiredBalance - s1.totalOverdue - s1.account.buffer) -
-        (s0.totalAccrued - s0.floor);
+    final s1 = snapshot(s0.account, s0.end, next);
+    return s1.reserve + s1.due - s0.reserve;
   }
 }

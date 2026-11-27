@@ -9,14 +9,14 @@ class PaycheckSnapshot implements ISnapshot {
   final List<ExpenseSnapshot> expenses;
   final DateTime start, end;
 
-  final double totalAccrued;
+  final double reserve;
   final double totalDue;
   final double totalOverdue;
 
-  final double floor;
+  double get due => totalDue + totalOverdue;
 
   double get requiredBalance {
-    return totalAccrued + totalDue + totalOverdue - floor + account.buffer;
+    return reserve + due;
   }
 
   const PaycheckSnapshot({
@@ -24,10 +24,9 @@ class PaycheckSnapshot implements ISnapshot {
     required this.expenses,
     required this.start,
     required this.end,
-    this.totalAccrued = 0,
+    this.reserve = 0,
     this.totalDue = 0,
     this.totalOverdue = 0,
-    this.floor = 0,
   });
 
   static PaycheckSnapshot empty({
@@ -40,6 +39,7 @@ class PaycheckSnapshot implements ISnapshot {
       expenses: [],
       start: start,
       end: end,
+      reserve: account.buffer,
     );
   }
 }
