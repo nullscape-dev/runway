@@ -222,6 +222,29 @@ void main() {
     );
   });
 
+  test('samples the accrued floor across the next 16 paychecks', () {
+    final account = _accountWithPaySchedule(
+      origin: DateTime(2024, 1, 5),
+      period: Period.weekly,
+      buffer: 100,
+    );
+    final annualBill = _expense(
+      name: 'Annual bill',
+      amount: 1200,
+      origin: DateTime(2024, 1, 1),
+      period: Period.yearly,
+      lastClearedIndex: 0,
+    );
+
+    final snapshot = [
+      annualBill,
+    ].snapshot(account, DateTime(2024, 8, 1), DateTime(2024, 8, 9));
+
+    // With no due date in the sample window, the floor is one paycheck
+    // period below the accrued amount at the current snapshot end.
+    expect(snapshot.reserve, closeTo(100 + 1200 * (7 / 366), 0.000001));
+  });
+
   group('getRequiredIncome paycheck balance invariant', () {
     final start = DateTime(2024, 1, 1);
 
