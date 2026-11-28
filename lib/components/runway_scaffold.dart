@@ -12,6 +12,7 @@ class RunwayScaffold extends StatelessWidget {
   final List<Widget> actions;
   final NavigationButton navigationButton;
   final String title;
+  final Widget? titleWidget;
   final bool displayAppBar;
   final bool isLoading;
 
@@ -27,6 +28,7 @@ class RunwayScaffold extends StatelessWidget {
     this.actions = const [],
     this.navigationButton = NavigationButton.menu,
     this.title = '',
+    this.titleWidget,
     this.displayAppBar = true,
     this.isLoading = false,
     this.gradient,
@@ -72,14 +74,15 @@ class RunwayScaffold extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: AppTheme.spacingM),
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: AppTheme.fontSizeXL,
-                            fontWeight: AppTheme.fontWeightBold,
-                            color: context.accents.onPositive,
-                          ),
-                        ),
+                        titleWidget ??
+                            Text(
+                              title,
+                              style: TextStyle(
+                                fontSize: AppTheme.fontSizeXL,
+                                fontWeight: AppTheme.fontWeightBold,
+                                color: context.accents.onPositive,
+                              ),
+                            ),
                         Spacer(),
                         ...actions,
                       ],

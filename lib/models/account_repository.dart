@@ -1,6 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
+import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 
 class AccountRepository {
@@ -27,6 +28,13 @@ class AccountRepository {
 
   Future<void> delete(int id) async {
     await _isar.writeTxn(() async {
+      final expenses = await _isar.expenses
+          .filter()
+          .account((q) => q.idEqualTo(id))
+          .findAll();
+      await _isar.expenses.deleteAll(
+        expenses.map((expense) => expense.id).toList(),
+      );
       await _isar.accounts.delete(id);
     });
   }

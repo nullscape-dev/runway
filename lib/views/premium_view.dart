@@ -86,7 +86,7 @@ class _PremiumViewState extends State<PremiumView> {
                           ),
                           _buildBullet(
                             Icons.layers_outlined,
-                            'Multiple Accounts*',
+                            'Multiple Accounts',
                           ),
                           _buildBullet(
                             Icons.filter_alt_outlined,

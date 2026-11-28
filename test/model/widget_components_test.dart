@@ -19,6 +19,7 @@ import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
+import 'package:runway/views/account_view.dart';
 import 'package:runway/views/settings_view.dart';
 
 RecurringDate _schedule(DateTime origin, Period period) => RecurringDate()
@@ -265,7 +266,43 @@ void main() {
     expect(find.text('Saves on close'), findsOneWidget);
   });
 
-  testWidgets('SettingsView renders paycheck, balance, and data sections', (
+  testWidgets('AccountView renders account settings', (tester) async {
+    final accountState = AccountState(_account());
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AccountState>.value(value: accountState),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: AccountView(account: _account(), countAccounts: () async => 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('PAYCHECK'), findsOneWidget);
+    expect(find.text('TARGET BALANCE'), findsOneWidget);
+    expect(find.text('Account Name'), findsOneWidget);
+    expect(find.text('Expected Income'), findsOneWidget);
+    expect(find.text('Minimum Balance'), findsOneWidget);
+    expect(find.text('Checking'), findsNWidgets(2));
+    expect(
+      tester
+          .widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Delete Account'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    accountState.dispose();
+  });
+
+  testWidgets('SettingsView keeps data settings and omits account fields', (
     tester,
   ) async {
     final accountState = AccountState(_account());
@@ -289,8 +326,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('PAYCHECK'), findsOneWidget);
-    expect(find.text('TARGET BALANCE'), findsOneWidget);
+    expect(find.text('PAYCHECK'), findsNothing);
+    expect(find.text('TARGET BALANCE'), findsNothing);
     expect(find.text('DATA'), findsOneWidget);
     expect(find.text('Export'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);

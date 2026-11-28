@@ -12,6 +12,7 @@ import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/style/color_set.dart';
 import 'package:runway/views/expenses_view.dart';
+import 'package:runway/views/account_selection_view.dart';
 import 'package:runway/views/home_view.dart';
 import 'package:runway/views/signin_view.dart';
 import 'package:runway/views/onboarding_view.dart';
@@ -104,6 +105,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       routes: {
         '/home': (context) => HomeView(),
         '/expenses': (context) => ExpensesView(),
+        '/accounts': (context) => AccountSelectionView(),
         '/settings': (context) => SettingsView(),
         '/support': (context) => SupportView(),
         '/premium': (context) => PremiumView(),
