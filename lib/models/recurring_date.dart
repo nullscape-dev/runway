@@ -20,33 +20,35 @@ class RecurringDate {
       date = Period.daily.step(date, before ? -1 : 1);
     }
 
-    DateTime candidate = origin;
-    int steps = 0;
-    final direction = candidate.isBefore(date) ? 1 : -1;
+    var steps = switch (period) {
+      Period.daily => _floorDivide(_daysBetween(origin, date), 1),
+      Period.weekly => _floorDivide(_daysBetween(origin, date), 7),
+      Period.biweekly => _floorDivide(_daysBetween(origin, date), 14),
+      Period.monthly =>
+        (date.year - origin.year) * 12 + date.month - origin.month,
+      Period.yearly => date.year - origin.year,
+    };
 
-    while (true) {
-      final next = period.step(origin, steps);
-      if (next.isDate(date)) {
-        return (date: date, index: steps);
-      }
-
-      if (direction == 1 && next.isAfter(date)) {
-        if (!before) {
-          candidate = next;
-        }
-        break;
-      }
-      if (direction == -1 && next.isBefore(date)) {
-        if (before) {
-          candidate = next;
-        }
-        break;
-      }
-      candidate = next;
-
-      steps += direction;
+    var candidate = period.step(origin, steps);
+    if (candidate.isAfter(date) && before) {
+      steps--;
+      candidate = period.step(origin, steps);
+    } else if (candidate.isBefore(date) && !before) {
+      steps++;
+      candidate = period.step(origin, steps);
     }
     return (date: candidate, index: steps);
+  }
+
+  static int _daysBetween(DateTime start, DateTime end) {
+    final startUtc = DateTime.utc(start.year, start.month, start.day);
+    final endUtc = DateTime.utc(end.year, end.month, end.day);
+    return endUtc.difference(startUtc).inDays;
+  }
+
+  static int _floorDivide(int value, int divisor) {
+    final quotient = value ~/ divisor;
+    return value < 0 && value % divisor != 0 ? quotient - 1 : quotient;
   }
 
   /// Finds the occurrence exclusively before [date].
