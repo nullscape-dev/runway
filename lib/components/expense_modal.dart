@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';

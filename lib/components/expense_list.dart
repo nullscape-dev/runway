@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/expense_list_item.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/snapshot.dart';
@@ -42,7 +44,9 @@ class ExpenseList extends StatelessWidget {
           const SizedBox(height: AppTheme.spacingM),
           if (showAddButton)
             ElevatedButton(
-              onPressed: () => onExpenseTap(Database.expenses.create(context)),
+              onPressed: () => onExpenseTap(
+                Database.expenses.create(context.read<AccountState>().current),
+              ),
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.all<Color>(
                   context.accents.positive,

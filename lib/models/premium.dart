@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/models/supa.dart';
 
 class Premium extends ChangeNotifier {
@@ -58,8 +57,4 @@ class Premium extends ChangeNotifier {
       return false;
     }
   }
-}
-
-extension PremiumGetter on BuildContext {
-  Premium get premium => watch<Premium>();
 }

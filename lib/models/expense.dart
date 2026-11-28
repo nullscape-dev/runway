@@ -1,10 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:isar_community/isar.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/category.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 
 part 'expense.g.dart';
@@ -167,15 +164,6 @@ class Expense {
         due = schedule!.findAfter(due);
       }
       return amount;
-    }
-  }
-
-  /// Tries to get the category or default if not premium.
-  Category tryGetCategory(BuildContext context) {
-    if (context.watch<Premium>().isActiveLazy()) {
-      return category;
-    } else {
-      return Category.none;
     }
   }
 

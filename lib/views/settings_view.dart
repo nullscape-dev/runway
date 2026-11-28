@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/components/color_set_picker.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/money_form_field.dart';
@@ -15,7 +16,6 @@ import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/database.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 
