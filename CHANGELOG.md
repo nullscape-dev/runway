@@ -12,6 +12,10 @@ All notable changes to Nullscape are documented here.
 
 ## [Unreleased]
 
+### Fixes
+
+- Unclearing a bill that would create an overdue bill, no longer clears the original.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added
