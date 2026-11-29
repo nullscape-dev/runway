@@ -95,16 +95,23 @@ class AccountSelectionView extends StatelessWidget {
                 builder: (context, expenseSnapshot) {
                   final expenses = expenseSnapshot.data ?? const <Expense>[];
                   final paycheck = expenses.snapshotPaycheck(account, 0);
-                  final targetIncome = expenses.getRequiredIncome(
+                  final requiredIncome = expenses.getRequiredIncome(
                     paycheck,
                     account.paySchedule.findAfter(paycheck.end),
                   );
+                  var income = paycheck.account.income - requiredIncome;
+                  var incomeLabel = 'Estimated Margin';
+                  if (income <= 0) {
+                    income *= -1;
+                    incomeLabel = 'Target Income';
+                  }
                   return _AccountCard(
                     account: account,
                     isCurrent: isCurrent,
                     targetBalance: paycheck.requiredBalance,
                     dueThisPaycheck: paycheck.totalDue + paycheck.totalOverdue,
-                    targetIncome: targetIncome,
+                    incomeLabel: incomeLabel,
+                    income: income,
                     onSelect: () => _selectAccount(context, account),
                     onEdit: () => Navigator.push(
                       context,
@@ -150,7 +157,8 @@ class _AccountCard extends StatelessWidget {
   final bool isCurrent;
   final double targetBalance;
   final double dueThisPaycheck;
-  final double targetIncome;
+  final String incomeLabel;
+  final double income;
   final VoidCallback onSelect;
   final VoidCallback onEdit;
 
@@ -159,7 +167,8 @@ class _AccountCard extends StatelessWidget {
     required this.isCurrent,
     required this.targetBalance,
     required this.dueThisPaycheck,
-    required this.targetIncome,
+    required this.incomeLabel,
+    required this.income,
     required this.onSelect,
     required this.onEdit,
   });
@@ -220,8 +229,8 @@ class _AccountCard extends StatelessWidget {
                     ),
                     _metric(
                       context,
-                      'Target Income',
-                      Formats.currency(targetIncome),
+                      incomeLabel,
+                      Formats.currency(income),
                     ),
                   ],
                 ),

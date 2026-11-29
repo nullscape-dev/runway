@@ -12,8 +12,9 @@ All notable changes to Nullscape are documented here.
 
 ## [Unreleased]
 
-### Fixes
+### Fixed
 
+- Account cards now show Target Income or Estimated Margin like the home screen.
 - Unclearing a bill that would create an overdue bill, no longer clears the original.
 
 ## [0.6.0] - 2026-11-29
