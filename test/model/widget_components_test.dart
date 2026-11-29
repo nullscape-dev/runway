@@ -14,11 +14,12 @@ import 'package:runway/models/category.dart';
 import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
+import 'package:runway/models/snapshot.dart';
 import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
-import 'package:runway/models/snapshot.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
+import 'package:runway/views/account_view.dart';
 import 'package:runway/views/settings_view.dart';
 
 RecurringDate _schedule(DateTime origin, Period period) => RecurringDate()
@@ -48,23 +49,11 @@ void main() {
       final today = DateTimeExt.today();
       final account = _account(paySchedule: _schedule(today, Period.weekly));
 
-      expect(PaycheckPicker.getPaycheckStart(account, 0), today);
-      expect(
-        PaycheckPicker.getPaycheckStart(account, 1),
-        today.step(Period.weekly, 1),
-      );
-      expect(
-        PaycheckPicker.getPaycheckStart(account, 4),
-        today.step(Period.weekly, 4),
-      );
-      expect(
-        PaycheckPicker.getPaycheckEnd(account, 0),
-        PaycheckPicker.getPaycheckStart(account, 1),
-      );
-      expect(
-        PaycheckPicker.getPaycheckEnd(account, 4),
-        PaycheckPicker.getPaycheckStart(account, 5),
-      );
+      expect(account.getPaycheckStart(0), today);
+      expect(account.getPaycheckStart(1), today.step(Period.weekly, 1));
+      expect(account.getPaycheckStart(4), today.step(Period.weekly, 4));
+      expect(account.getPaycheckEnd(0), account.getPaycheckStart(1));
+      expect(account.getPaycheckEnd(4), account.getPaycheckStart(5));
     });
 
     test('preserves an anchored month-end date after a clamped payday', () {
@@ -73,20 +62,35 @@ void main() {
       final account = _account(paySchedule: schedule);
 
       expect(
-        PaycheckPicker.getPaycheckStart(
-          account,
-          1,
-          referenceDate: referenceDate,
-        ),
+        account.getPaycheckStart(1, referenceDate: referenceDate),
         DateTime(2026, 11, 30),
       );
       expect(
-        PaycheckPicker.getPaycheckStart(
-          account,
-          2,
-          referenceDate: referenceDate,
-        ),
+        account.getPaycheckStart(2, referenceDate: referenceDate),
         DateTime(2026, 12, 31),
+      );
+    });
+
+    test('maps dates to the paycheck window starting on or before them', () {
+      final account = _account(
+        paySchedule: _schedule(DateTime(2024, 1, 5), Period.weekly),
+      );
+
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 4)),
+        DateTime(2023, 12, 29),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 5)),
+        DateTime(2024, 1, 5),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 11)),
+        DateTime(2024, 1, 5),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 12)),
+        DateTime(2024, 1, 12),
       );
     });
 
@@ -95,7 +99,7 @@ void main() {
     ) async {
       final account = _account();
       int? selected;
-      final targetDate = PaycheckPicker.getPaycheckStart(account, 2);
+      final targetDate = account.getPaycheckStart(2);
 
       await tester.pumpWidget(
         _app(
@@ -197,7 +201,6 @@ void main() {
   testWidgets('ExpenseList renders empty state and routes bill taps', (
     tester,
   ) async {
-    final account = _account();
     final today = DateTimeExt.today();
     var tapped = false;
     final expense = Expense()
@@ -205,20 +208,9 @@ void main() {
       ..amount = 75
       ..category = Category.utilities
       ..schedule = _schedule(today.tomorrow(), Period.monthly);
-    final snapshot = Snapshot(
-      account: account,
-      expenses: [
-        ExpenseSnapshot(
-          expense: expense,
-          periodStart: today,
-          periodEnd: today.tomorrow(),
-          nextDue: today.tomorrow(),
-          accrued: 0,
-          due: 0,
-        ),
-      ],
-      start: today,
-      end: today.tomorrow(),
+    final snapshot = OverviewSnapshot(
+      account: _account(),
+      expenses: [ExpenseSnapshot(expense: expense, nextDue: today.tomorrow())],
     );
 
     await tester.pumpWidget(
@@ -274,7 +266,43 @@ void main() {
     expect(find.text('Saves on close'), findsOneWidget);
   });
 
-  testWidgets('SettingsView renders paycheck, balance, and data sections', (
+  testWidgets('AccountView renders account settings', (tester) async {
+    final accountState = AccountState(_account());
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AccountState>.value(value: accountState),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: AccountView(account: _account(), countAccounts: () async => 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('PAYCHECK'), findsOneWidget);
+    expect(find.text('TARGET BALANCE'), findsOneWidget);
+    expect(find.text('Account Name'), findsOneWidget);
+    expect(find.text('Expected Income'), findsOneWidget);
+    expect(find.text('Minimum Balance'), findsOneWidget);
+    expect(find.text('Checking'), findsNWidgets(2));
+    expect(
+      tester
+          .widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Delete Account'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    accountState.dispose();
+  });
+
+  testWidgets('SettingsView keeps data settings and omits account fields', (
     tester,
   ) async {
     final accountState = AccountState(_account());
@@ -298,8 +326,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('PAYCHECK'), findsOneWidget);
-    expect(find.text('TARGET BALANCE'), findsOneWidget);
+    expect(find.text('PAYCHECK'), findsNothing);
+    expect(find.text('TARGET BALANCE'), findsNothing);
     expect(find.text('DATA'), findsOneWidget);
     expect(find.text('Export'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);

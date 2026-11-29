@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:runway/extensions/category_ui_ext.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';

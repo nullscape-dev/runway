@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:runway/components/account_title.dart';
 import 'package:runway/components/dashboard_item.dart';
 import 'package:runway/components/expense_list.dart';
 import 'package:runway/components/floating_icon_button.dart';
@@ -42,6 +43,10 @@ class _ExpensesViewState extends State<ExpensesView> {
     return RunwayScaffold(
       view: RunwayView.expenses,
       gradient: context.accents.gradient,
+      titleWidget: AccountTitle(
+        name: account.name,
+        onTap: () => Navigator.pushNamed(context, '/accounts'),
+      ),
       actions: [
         FloatingIconButton(
           icon: Icons.add,

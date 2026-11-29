@@ -1,10 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:isar_community/isar.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/category.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 
 part 'expense.g.dart';
@@ -39,8 +36,31 @@ class Expense {
         : schedule!.fromIndex(lastClearedIndex!);
   }
 
-  /// Increments [lastClearedIndex] or sets to the next due date's index.
-  void clear() {
+  /// Gets the next due date on or after [start].
+  DateTime nextDue(DateTime start) {
+    if (isOverdue) return start;
+
+    var next = schedule!.findAfterOrSame(start);
+    while (next.isBeforeOrSame(lastCleared)) {
+      next = schedule!.findAfter(next);
+    }
+    return next;
+  }
+
+  /// Marks the next occurrence on or after [date] as cleared.
+  ///
+  /// Defaults to today.
+  void clear({DateTime? date}) {
+    if (isOverdue) {
+      throw StateError('Cannot clear an overdue expense, delete it instead.');
+    }
+    lastClearedIndex = schedule!.getIndex(
+      schedule!.findAfterOrSame(date ?? DateTimeExt.today()),
+    );
+  }
+
+  /// Advances [lastClearedIndex] by one occurrence.
+  void clearNext() {
     if (isOverdue) {
       throw StateError('Cannot clear an overdue expense, delete it instead.');
     }
@@ -116,6 +136,22 @@ class Expense {
     return amount / schedule!.period.days;
   }
 
+  /// Gets the amount to set aside per paycheck for the cycle around [date].
+  double getPaycheckRate(DateTime date) {
+    if (isOverdue) return 0;
+
+    final previous = schedule!.findBeforeOrSame(date);
+    final next = schedule!.findAfter(date);
+    final paycheckSchedule = account.value!.paySchedule;
+    final paychecks = paycheckSchedule.between(previous, next).length;
+    if (paychecks > 0) return amount / paychecks;
+
+    final previousPaycheck = paycheckSchedule.findBeforeOrSame(date);
+    final nextPaycheck = paycheckSchedule.findAfter(date);
+    final expenses = schedule!.between(previousPaycheck, nextPaycheck).length;
+    return amount * expenses;
+  }
+
   /// Gets the amount due between two dates.
   double getDueBetween(DateTime start, DateTime end) {
     if (isOverdue) {
@@ -128,15 +164,6 @@ class Expense {
         due = schedule!.findAfter(due);
       }
       return amount;
-    }
-  }
-
-  /// Tries to get the category or default if not premium.
-  Category tryGetCategory(BuildContext context) {
-    if (context.watch<Premium>().isActiveLazy()) {
-      return category;
-    } else {
-      return Category.none;
     }
   }
 

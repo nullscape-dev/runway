@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:runway/components/expense_modal.dart';
+import 'package:runway/models/account_state.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 
@@ -19,7 +21,10 @@ sealed class ExpenseManager {
   }
 
   static Future<void> createAndEdit(BuildContext context) async {
-    return await edit(context, Database.expenses.create(context));
+    return await edit(
+      context,
+      Database.expenses.create(context.read<AccountState>().current),
+    );
   }
 
   static Future<void> delete(Expense expense) async {

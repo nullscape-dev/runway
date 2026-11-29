@@ -100,4 +100,4 @@ class RunwayDrawer extends StatelessWidget {
   }
 }
 
-enum RunwayView { home, expenses, onboarding, premium, settings }
+enum RunwayView { home, expenses, accounts, onboarding, premium, settings }

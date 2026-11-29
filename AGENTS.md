@@ -15,6 +15,7 @@ Runway is a local-first Flutter app for forecasting recurring bills against a us
 
 ## Development and verification
 
+- Flutter commands may need write access to the Flutter SDK's `bin/cache` directory.
 - Install dependencies with `flutter pub get`.
 - Run static checks with `flutter analyze`.
 - Run the full test suite with `flutter test`. Add or update tests for changed behavior; especially cover recurring-date boundaries and paycheck forecast calculations.

@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 
@@ -17,6 +18,24 @@ class Account {
 
   @Backlink(to: 'account')
   final expenses = IsarLinks<Expense>();
+
+  DateTime getPaycheckStart(int index, {DateTime? referenceDate}) {
+    final today = (referenceDate ?? DateTimeExt.today()).getDate();
+    if (index == 0) return today;
+
+    final firstFutureDate = paySchedule.findAfter(today);
+    final firstFutureIndex = paySchedule.getIndex(firstFutureDate)!;
+    return paySchedule.fromIndex(firstFutureIndex + index - 1);
+  }
+
+  DateTime getPaycheckEnd(int index, {DateTime? referenceDate}) {
+    return getPaycheckStart(index + 1, referenceDate: referenceDate);
+  }
+
+  /// Returns the start of the scheduled paycheck window containing [date].
+  DateTime getPaycheckStartFor(DateTime date) {
+    return paySchedule.findBeforeOrSame(date);
+  }
 
   Map<String, dynamic> toJson() {
     return {

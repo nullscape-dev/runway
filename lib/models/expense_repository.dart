@@ -1,9 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:isar_community/isar.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
-import 'package:runway/models/account_state.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/recurring_date.dart';
 
@@ -13,7 +10,7 @@ class ExpenseRepository {
   ExpenseRepository(this._isar);
 
   /// Creates an expense with sensible defaults.
-  Expense create(BuildContext context) {
+  Expense create(Account account) {
     RecurringDate schedule = RecurringDate()
       ..origin = DateTimeExt.today()
       ..period = Period.monthly;
@@ -21,7 +18,7 @@ class ExpenseRepository {
       ..name = ''
       ..amount = 0.0
       ..schedule = schedule
-      ..account.value = context.read<AccountState>().current;
+      ..account.value = account;
   }
 
   /// Gets all expenses.
@@ -91,7 +88,7 @@ class ExpenseRepository {
 
       Expense? overdue;
       while ((overdue = expense.tryCreateOverdueExpense()) != null) {
-        expense.clear();
+        expense.clearNext();
         await _isar.expenses.put(overdue!);
         await overdue.account.save();
         await _isar.expenses.put(expense);

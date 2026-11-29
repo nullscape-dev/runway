@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
@@ -85,7 +86,7 @@ class _PremiumViewState extends State<PremiumView> {
                           ),
                           _buildBullet(
                             Icons.layers_outlined,
-                            'Multiple Accounts*',
+                            'Multiple Accounts',
                           ),
                           _buildBullet(
                             Icons.filter_alt_outlined,

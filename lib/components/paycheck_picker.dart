@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
@@ -27,9 +26,7 @@ class PaycheckPicker extends StatelessWidget {
         for (int i = 0; i < paycheckCount; i++) ...[
           _buildItem(
             context,
-            label: i == 0
-                ? 'Today'
-                : Formats.date(getPaycheckStart(account, i)),
+            label: i == 0 ? 'Today' : Formats.date(account.getPaycheckStart(i)),
             index: i,
           ),
           if (i < paycheckCount - 1) _buildDivider(context),
@@ -88,29 +85,5 @@ class PaycheckPicker extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static DateTime getPaycheckStart(
-    Account account,
-    int index, {
-    DateTime? referenceDate,
-  }) {
-    final today = (referenceDate ?? DateTimeExt.today()).getDate();
-    if (index == 0) {
-      return today;
-    }
-
-    final schedule = account.paySchedule;
-    final firstFutureDate = schedule.findAfter(today);
-    final firstFutureIndex = schedule.getIndex(firstFutureDate)!;
-    return schedule.fromIndex(firstFutureIndex + index - 1);
-  }
-
-  static DateTime getPaycheckEnd(
-    Account account,
-    int index, {
-    DateTime? referenceDate,
-  }) {
-    return getPaycheckStart(account, index + 1, referenceDate: referenceDate);
   }
 }
