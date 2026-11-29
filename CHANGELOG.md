@@ -12,6 +12,8 @@ All notable changes to Nullscape are documented here.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
 ### Added
 
 - Runway+ users can create, switch between, and manage multiple accounts, each with its own paycheck schedule, income, minimum balance, and forecast.
