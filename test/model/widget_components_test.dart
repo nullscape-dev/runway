@@ -1,0 +1,312 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:runway/components/expense_list.dart';
+import 'package:runway/components/expense_modal.dart';
+import 'package:runway/components/money_form_field.dart';
+import 'package:runway/components/paycheck_picker.dart';
+import 'package:runway/components/onboarding/account_setup_page.dart';
+import 'package:runway/components/schedule_input.dart';
+import 'package:runway/extensions/date_time_ext.dart';
+import 'package:runway/models/account.dart';
+import 'package:runway/models/account_state.dart';
+import 'package:runway/models/category.dart';
+import 'package:runway/models/color_set_provider.dart';
+import 'package:runway/models/expense.dart';
+import 'package:runway/models/expense_snapshot.dart';
+import 'package:runway/models/premium.dart';
+import 'package:runway/models/recurring_date.dart';
+import 'package:runway/models/snapshot.dart';
+import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/formats.dart';
+import 'package:runway/views/settings_view.dart';
+
+RecurringDate _schedule(DateTime origin, Period period) => RecurringDate()
+  ..origin = origin
+  ..period = period;
+
+Account _account({RecurringDate? paySchedule}) => Account()
+  ..id = 1
+  ..name = 'Checking'
+  ..paySchedule = paySchedule ?? _schedule(DateTimeExt.today(), Period.weekly)
+  ..income = 1000
+  ..buffer = 0;
+
+Widget _app(Widget child) => MaterialApp(
+  theme: AppTheme.buildTheme(Brightness.light),
+  home: Scaffold(body: child),
+);
+
+class _TestPremium extends Premium {
+  @override
+  bool isActiveLazy() => false;
+}
+
+void main() {
+  group('PaycheckPicker', () {
+    test('builds consecutive weekly paycheck windows from today', () {
+      final today = DateTimeExt.today();
+      final account = _account(paySchedule: _schedule(today, Period.weekly));
+
+      expect(PaycheckPicker.getPaycheckStart(account, 0), today);
+      expect(
+        PaycheckPicker.getPaycheckStart(account, 1),
+        today.step(Period.weekly, 1),
+      );
+      expect(
+        PaycheckPicker.getPaycheckStart(account, 4),
+        today.step(Period.weekly, 4),
+      );
+      expect(
+        PaycheckPicker.getPaycheckEnd(account, 0),
+        PaycheckPicker.getPaycheckStart(account, 1),
+      );
+      expect(
+        PaycheckPicker.getPaycheckEnd(account, 4),
+        PaycheckPicker.getPaycheckStart(account, 5),
+      );
+    });
+
+    test('preserves an anchored month-end date after a clamped payday', () {
+      final referenceDate = DateTime(2026, 11, 22);
+      final schedule = _schedule(DateTime(2024, 1, 31), Period.monthly);
+      final account = _account(paySchedule: schedule);
+
+      expect(
+        PaycheckPicker.getPaycheckStart(
+          account,
+          1,
+          referenceDate: referenceDate,
+        ),
+        DateTime(2026, 11, 30),
+      );
+      expect(
+        PaycheckPicker.getPaycheckStart(
+          account,
+          2,
+          referenceDate: referenceDate,
+        ),
+        DateTime(2026, 12, 31),
+      );
+    });
+
+    testWidgets('shows the today marker and reports a changed selection', (
+      tester,
+    ) async {
+      final account = _account();
+      int? selected;
+      final targetDate = PaycheckPicker.getPaycheckStart(account, 2);
+
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: PaycheckPicker(
+              account: account,
+              selected: 0,
+              onChanged: (value) => selected = value,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Today'), findsOneWidget);
+      await tester.tap(find.text(Formats.date(targetDate)));
+      await tester.pump();
+      expect(selected, 2);
+    });
+  });
+
+  testWidgets('MoneyFormField formats typed digits as cents', (tester) async {
+    final controller = TextEditingController();
+
+    await tester.pumpWidget(
+      _app(
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: MoneyFormField(label: 'Amount', controller: controller),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField), '12345');
+    await tester.pump();
+    expect(controller.text, '123.45');
+
+    await tester.enterText(find.byType(TextFormField), '0');
+    await tester.pump();
+    expect(controller.text, '0.00');
+    controller.dispose();
+  });
+
+  testWidgets('ScheduleInput returns the selected recurrence period', (
+    tester,
+  ) async {
+    final schedule = _schedule(DateTime(2024, 1, 31), Period.weekly);
+    Period? changedPeriod;
+
+    await tester.pumpWidget(
+      _app(
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: ScheduleInput(
+            value: schedule,
+            onChanged: (value) => changedPeriod = value.period,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(DropdownButtonFormField<Period>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monthly').last);
+    await tester.pumpAndSettle();
+
+    expect(changedPeriod, Period.monthly);
+    expect(schedule.period, Period.monthly);
+  });
+
+  testWidgets('AccountSetupPage submits its paycheck schedule and income', (
+    tester,
+  ) async {
+    RecurringDate? submittedSchedule;
+    double? submittedIncome;
+
+    await tester.pumpWidget(
+      _app(
+        AccountSetupPage(
+          onContinue: (schedule, income) {
+            submittedSchedule = schedule;
+            submittedIncome = income;
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(DropdownButtonFormField<Period>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monthly').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, '123456');
+    await tester.tap(find.text('Get Started'));
+    await tester.pump();
+
+    expect(submittedSchedule!.period, Period.monthly);
+    expect(submittedIncome, 1234.56);
+  });
+
+  testWidgets('ExpenseList renders empty state and routes bill taps', (
+    tester,
+  ) async {
+    final account = _account();
+    final today = DateTimeExt.today();
+    var tapped = false;
+    final expense = Expense()
+      ..name = 'Water'
+      ..amount = 75
+      ..category = Category.utilities
+      ..schedule = _schedule(today.tomorrow(), Period.monthly);
+    final snapshot = Snapshot(
+      account: account,
+      expenses: [
+        ExpenseSnapshot(
+          expense: expense,
+          periodStart: today,
+          periodEnd: today.tomorrow(),
+          nextDue: today.tomorrow(),
+          accrued: 0,
+          due: 0,
+        ),
+      ],
+      start: today,
+      end: today.tomorrow(),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        ExpenseList(
+          snapshot: snapshot,
+          onExpenseTap: (_) => tapped = true,
+          onExpenseIconTap: (_) {},
+          onExpenseDismiss: (_) {},
+          emptyText: 'No bills here',
+          showAddButton: false,
+          isPremium: false,
+        ),
+      ),
+    );
+
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
+    await tester.tap(find.text('Water'));
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('ExpenseModal exposes core bill fields and pay mode', (
+    tester,
+  ) async {
+    final expense = Expense()
+      ..name = 'Rent'
+      ..amount = 1250
+      ..schedule = _schedule(DateTimeExt.today(), Period.monthly);
+    final premium = _TestPremium();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [ChangeNotifierProvider<Premium>.value(value: premium)],
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: Scaffold(
+            body: ExpenseModal(
+              expense: expense,
+              onDelete: () async {},
+              onClear: () async {},
+              onUnclear: () async {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Amount'), findsOneWidget);
+    expect(find.text('Period'), findsOneWidget);
+    expect(find.text('Pay Mode'), findsOneWidget);
+    expect(find.text('Saves on close'), findsOneWidget);
+  });
+
+  testWidgets('SettingsView renders paycheck, balance, and data sections', (
+    tester,
+  ) async {
+    final accountState = AccountState(_account());
+    final colorSetProvider = ColorSetProvider(0);
+    final premium = _TestPremium();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AccountState>.value(value: accountState),
+          ChangeNotifierProvider<ColorSetProvider>.value(
+            value: colorSetProvider,
+          ),
+          ChangeNotifierProvider<Premium>.value(value: premium),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: const SettingsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('PAYCHECK'), findsOneWidget);
+    expect(find.text('TARGET BALANCE'), findsOneWidget);
+    expect(find.text('DATA'), findsOneWidget);
+    expect(find.text('Export'), findsOneWidget);
+    expect(find.text('Import'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    accountState.dispose();
+    colorSetProvider.dispose();
+    premium.dispose();
+  });
+}

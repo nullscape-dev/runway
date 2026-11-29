@@ -1,0 +1,170 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:runway/components/content_sheet.dart';
+import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/models/premium.dart';
+import 'package:runway/models/supa.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/messages.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class SigninView extends StatefulWidget {
+  const SigninView({super.key});
+
+  @override
+  State<SigninView> createState() => _SigninViewState();
+}
+
+class _SigninViewState extends State<SigninView> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signin({bool create = false}) async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      late final AuthResponse response;
+      if (create) {
+        response = await Supa.client.auth.signUp(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      } else {
+        response = await Supa.client.auth.signInWithPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      }
+      await Premium.instance.refresh(force: true);
+
+      if (response.user != null && mounted) {
+        Navigator.pop(context);
+      }
+    } on AuthApiException catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        Messages.error(context, e.message);
+      }
+    }
+  }
+
+  Future<void> _signup() async => await _signin(create: true);
+
+  @override
+  Widget build(BuildContext context) {
+    return RunwayScaffold(
+      view: RunwayView.premium,
+      navigationButton: NavigationButton.back,
+      title: 'My Account',
+      background: context.accents.positive,
+      isLoading: _isLoading,
+      body: Padding(
+        padding: const EdgeInsets.only(top: AppTheme.spacingS),
+        child: ContentSheet(
+          child: Padding(
+            padding: EdgeInsets.all(AppTheme.spacingL),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextFormField(
+                    controller: _emailController,
+                    decoration: AppTheme.buildInputDecoration(
+                      context,
+                      labelText: 'Email',
+                      prefixIcon: Icon(
+                        Icons.email,
+                        color: context.colors.secondary,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your email';
+                      }
+                      if (!value.contains('@') || !value.contains('.')) {
+                        return 'Please enter a valid email';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppTheme.spacingM),
+                  TextFormField(
+                    controller: _passwordController,
+                    decoration: AppTheme.buildInputDecoration(
+                      context,
+                      labelText: 'Password',
+                      prefixIcon: Icon(
+                        Icons.lock,
+                        color: context.colors.secondary,
+                      ),
+                    ),
+                    obscureText: true,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your password';
+                      }
+                      if (value.length < 8) {
+                        return 'Password must be at least 8 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppTheme.spacingXL),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _signin,
+                      style: AppTheme.buildButtonStyle(
+                        color: context.accents.positive,
+                      ),
+                      child: Text(
+                        'Sign In',
+                        style: TextStyle(
+                          color: context.accents.onPositive,
+                          fontSize: AppTheme.fontSizeM,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spacingXS),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: _signup,
+                      child: Text(
+                        'Don\'t have an account?  Sign up instantly.',
+                        style: TextStyle(
+                          fontSize: AppTheme.fontSizeL,
+                          color: context.colors.secondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

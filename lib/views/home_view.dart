@@ -1,120 +1,120 @@
-import 'package:flutter/material.dart';
-import 'package:runway/components/expense_list_item.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:runway/components/dashboard_item.dart';
+import 'package:runway/components/expense_list.dart';
+import 'package:runway/components/floating_icon_button.dart';
+import 'package:runway/components/dashboard.dart';
+import 'package:runway/components/paycheck_picker.dart';
+import 'package:runway/components/runway_drawer.dart';
+import 'package:runway/components/runway_scaffold.dart';
+import 'package:runway/extensions/expense_list_ext.dart';
+import 'package:runway/models/account_state.dart';
+import 'package:runway/models/category.dart';
+import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/expenses.dart';
-import 'package:runway/utils/date_util.dart';
-import 'expense_view.dart';
+import 'package:runway/models/expense_manager.dart';
+import 'package:runway/models/premium.dart';
+import 'package:runway/style/app_colors.dart';
+import 'package:runway/style/app_theme.dart';
+import 'package:runway/utils/formats.dart';
 
-class HomeView extends StatelessWidget {
-  const HomeView({super.key});
+class HomeView extends StatefulWidget {
+  final Stream<List<Expense>> Function(int accountId)? watchExpenses;
+
+  const HomeView({super.key, this.watchExpenses});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  int _selectedPaycheck = 0;
+  Category? _category;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Runway'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              final newExpense = Expenses.create();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ExpenseView(expense: newExpense),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+    final account = context.watch<AccountState>().current;
+    final isPremium = context.watch<Premium>().isActiveLazy();
+    final expenseStream =
+        widget.watchExpenses?.call(account.id) ??
+        Database.expenses.watchInAccount(account.id);
+
+    return RunwayScaffold(
+      view: RunwayView.home,
+      gradient: context.accents.gradient,
+      actions: [
+        FloatingIconButton(
+          icon: Icons.add,
+          onPressed: () {
+            ExpenseManager.createAndEdit(context);
+          },
+        ),
+      ],
       body: StreamBuilder<List<Expense>>(
-        stream: Expenses.watch(),
+        stream: expenseStream,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          final data = snapshot.data ?? const [];
+          final hasNoExpenses = data.isEmpty;
+          final expenses = data
+              .where(
+                (e) =>
+                    !isPremium || _category == null || e.category == _category,
+              )
+              .toList();
+          final snap = expenses.snapshotPaycheck(account, _selectedPaycheck);
 
-          final expenses = snapshot.data!;
-          final today = DateUtil.today();
-          final nextWeek = DateUtil.addWeeks(today, 1);
-
-          // Pre-calculate all values
-          final expenseData = expenses.map((expense) {
-            final nextDue = DateUtil.findNextDate(
-              today,
-              expense.startDate,
-              expense.frequency,
-            );
-            return {
-              'expense': expense,
-              'accrued': expense.getAccruedAmount(today),
-              'total': expense.amount,
-              'isDueToday': expense.isDueToday(),
-              'nextDue': nextDue,
-            };
-          }).toList();
-
-          // Sort by next due date
-          expenseData.sort((a, b) {
-            final dateA = a['nextDue'] as DateTime;
-            final dateB = b['nextDue'] as DateTime;
-            return dateA.compareTo(dateB);
-          });
-
-          // Calculate totals
-          final totalShouldHave = expenseData.fold<double>(
-            0.0,
-            (sum, data) => sum + (data['accrued'] as double),
+          final requiredIncome = expenses.getRequiredIncome(
+            snap,
+            account.paySchedule.findAfter(snap.end),
           );
-
-          final dueThisWeek = expenseData.fold<double>(0.0, (sum, data) {
-            final nextDue = data['nextDue'] as DateTime;
-            final expense = data['expense'] as Expense;
-
-            // If expense is due within the next week
-            if (nextDue.isAfter(today) &&
-                (nextDue.isBefore(nextWeek) ||
-                    DateUtil.isSameDate(nextDue, nextWeek))) {
-              return sum + expense.amount;
-            }
-            return sum;
-          });
+          var income = snap.account.income - requiredIncome;
+          var incomePhrase = 'Estimated Margin';
+          var incomeTip =
+              'Estimated Margin is the extra money you\'ll have on your next paycheck.';
+          if (income <= 0) {
+            income *= -1;
+            incomePhrase = 'Target Income';
+            incomeTip =
+                'Target Income is the money you\'ll need on your next paycheck to stay on track with Target Balance.';
+          }
 
           return Column(
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.teal.shade700, Colors.teal.shade900],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
+                padding: EdgeInsets.all(
+                  AppTheme.spacingXXL,
+                ).copyWith(bottom: AppTheme.spacingM),
                 child: Column(
                   children: [
-                    const Text(
-                      'Balance',
-                      style: TextStyle(fontSize: 18, color: Colors.white70),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '\$${totalShouldHave.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                    Dashboard(
+                      heroLabel: 'Target Balance',
+                      heroContent: Formats.currencyInt(
+                        snap.requiredBalance.ceil(),
                       ),
+                      heroTip:
+                          'Target Balance is how much you need today to pay this and future cycle\'s bills on time. Includes a small safety buffer.',
+                      children: [
+                        DashboardItem(
+                          label: 'Due This Paycheck',
+                          content: Formats.currency(
+                            snap.totalDue + snap.totalOverdue,
+                          ),
+                        ),
+                        DashboardItem(
+                          label: incomePhrase,
+                          content: Formats.currency(income),
+                          tip: incomeTip,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Due This Week: \$${dueThisWeek.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
-                      ),
+                    SizedBox(height: AppTheme.spacingXXXL),
+                    PaycheckPicker(
+                      account: account,
+                      selected: _selectedPaycheck,
+                      onChanged: (value) {
+                        setState(() => _selectedPaycheck = value);
+                      },
                     ),
                   ],
                 ),
@@ -122,37 +122,27 @@ class HomeView extends StatelessWidget {
 
               // Expense list
               Expanded(
-                child: expenses.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No expenses yet.\nTap + to add one.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16, color: Colors.white70),
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: expenseData.length,
-                        itemBuilder: (context, index) {
-                          final data = expenseData[index];
-                          final expense = data['expense'] as Expense;
-                          return ExpenseListItem(
-                            name: expense.name,
-                            accruedAmount: data['accrued'] as double,
-                            totalAmount: data['total'] as double,
-                            isDueToday: data['isDueToday'] as bool,
-                            nextDue: data['nextDue'] as DateTime,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      ExpenseView(expense: expense),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+                child: ExpenseList(
+                  snapshot: snap,
+                  onExpenseTap: (expense) {
+                    ExpenseManager.edit(context, expense);
+                  },
+                  onExpenseIconTap: (expense) {
+                    setState(
+                      () => _category = _category == null
+                          ? expense.category
+                          : null,
+                    );
+                  },
+                  onExpenseDismiss: (expense) {
+                    Database.expenses.delete(expense.id);
+                  },
+                  emptyText: hasNoExpenses
+                      ? 'Ready for financial clarity?'
+                      : 'Nothing is due this paycheck!',
+                  showAddButton: hasNoExpenses,
+                  isPremium: isPremium,
+                ),
               ),
             ],
           );
