@@ -285,6 +285,24 @@ void main() {
       expect(expense.tryCreateOverdueExpense(), isNull);
     });
 
+    test(
+      'unclearing an overdue occurrence does not clear the next occurrence',
+      () {
+        final today = DateTimeExt.today();
+        final expense = _expense(
+          origin: today,
+          period: Period.weekly,
+          lastClearedIndex: -1,
+        );
+
+        final overdue = expense.unclearAndCreateOverdueExpense();
+
+        expect(overdue, isNotNull);
+        expect(overdue!.isOverdue, isTrue);
+        expect(expense.lastClearedIndex, -1);
+      },
+    );
+
     test('overdue expenses reject clear and unclear operations', () {
       final expense = Expense()
         ..name = 'Past bill'

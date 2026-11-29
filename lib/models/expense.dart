@@ -86,6 +86,17 @@ class Expense {
     }
   }
 
+  /// Reverses the last clear and creates an overdue copy when that occurrence
+  /// is already past due.
+  Expense? unclearAndCreateOverdueExpense() {
+    unclear();
+    final overdue = tryCreateOverdueExpense();
+    if (overdue != null) {
+      clearNext();
+    }
+    return overdue;
+  }
+
   /// Resets the [lastClearedIndex]
   void resetCleared() {
     if (isOverdue) {

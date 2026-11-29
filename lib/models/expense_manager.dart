@@ -41,11 +41,9 @@ sealed class ExpenseManager {
   }
 
   static Future<void> unclear(Expense expense) async {
-    expense.unclear();
-    Expense? overdue = expense.tryCreateOverdueExpense();
+    final overdue = expense.unclearAndCreateOverdueExpense();
     if (overdue != null) {
       await Database.expenses.save(overdue);
-      expense.clear();
     }
 
     await Database.expenses.save(expense);
