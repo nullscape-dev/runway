@@ -23,6 +23,7 @@ All notable changes to Nullscape are documented here.
 
 - Recurring bill date lookups now handle distant dates efficiently while preserving month-end and leap-year schedules.
 - The README now summarizes Runway's features and privacy and links to support and contributor documentation.
+- Improved target balance calculation results in a smoother target income between paychecks.
 
 ### Fixed
 
