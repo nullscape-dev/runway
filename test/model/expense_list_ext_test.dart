@@ -222,7 +222,7 @@ void main() {
     );
   });
 
-  test('samples the accrued floor across the next 16 paychecks', () {
+  test('samples 12 paychecks and includes expenses due beyond the sample', () {
     final account = _accountWithPaySchedule(
       origin: DateTime(2024, 1, 5),
       period: Period.weekly,
@@ -240,9 +240,14 @@ void main() {
       annualBill,
     ].snapshot(account, DateTime(2024, 8, 1), DateTime(2024, 8, 9));
 
-    // With no due date in the sample window, the floor is one paycheck
-    // period below the accrued amount at the current snapshot end.
-    expect(snapshot.reserve, closeTo(100 + 1200 * (7 / 366), 0.000001));
+    // Include the paycheck after the annual due date, which resets the
+    // accrued amount outside the 12-paycheck sample window.
+    final accruedAtEnd = annualBill.getAccrued(DateTime(2024, 8, 8));
+    final accruedAfterDue = annualBill.getAccrued(DateTime(2025, 1, 2));
+    expect(
+      snapshot.reserve,
+      closeTo(account.buffer + accruedAtEnd - accruedAfterDue, 0.000001),
+    );
   });
 
   group('getRequiredIncome paycheck balance invariant', () {

@@ -1,4 +1,6 @@
 // Run with: dart run benchmark/snapshot_benchmark.dart
+// This command-line benchmark intentionally writes its results to stdout.
+// ignore_for_file: avoid_print
 
 import 'package:runway/extensions/date_time_ext.dart';
 import 'package:runway/extensions/expense_list_ext.dart';

@@ -6,7 +6,7 @@ import 'package:runway/models/paycheck_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/models/snapshot.dart';
 
-const _floorSamplePaycheckCount = 16;
+const _floorSamplePaycheckCount = 12;
 
 extension ExpenseListExt on List<Expense> {
   /// Gets a snapshot of all expenses between start (inclusive) and end (exclusive).
@@ -71,6 +71,14 @@ extension ExpenseListExt on List<Expense> {
     }
 
     for (final expenseSnapshot in expenses) {
+      if (!expenseSnapshot.nextDue.isBefore(sampleDate)) {
+        final accruedAtPaycheckEnd = _getAccruedEndOfPeriod(
+          expenseSnapshot.nextDue,
+          account.paySchedule,
+        );
+        if (accruedAtPaycheckEnd < floor) floor = accruedAtPaycheckEnd;
+      }
+
       if (!start.isDate(end)) {
         accrued += expenseSnapshot.expense.getAccrued(end.yesterday());
       }
