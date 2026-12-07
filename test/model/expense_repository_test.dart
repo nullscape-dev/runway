@@ -91,4 +91,27 @@ void main() {
     await repository.processOverdueExpenses();
     expect(await repository.count(), 2);
   });
+
+  test('processes multiple manual overdue occurrences', () async {
+    final expense = Expense()
+      ..name = 'Phone'
+      ..amount = 65
+      ..schedule = (RecurringDate()
+        ..origin = DateTimeExt.today()
+        ..period = Period.weekly)
+      ..lastClearedIndex = -3
+      ..isClearedManually = true
+      ..account.value = account;
+    await repository.save(expense);
+
+    await repository.processOverdueExpenses();
+
+    final saved = await repository.inAccount(account.id);
+    final overdue = saved.where((item) => item.isOverdue).toList();
+    final recurring = saved.singleWhere((item) => !item.isOverdue);
+    expect(overdue, hasLength(2));
+    expect(overdue.every((item) => item.name == 'Phone'), isTrue);
+    expect(overdue.every((item) => item.amount == 65), isTrue);
+    expect(recurring.lastClearedIndex, -1);
+  });
 }
