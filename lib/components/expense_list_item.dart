@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:runway/extensions/category_ui_ext.dart';
 import 'package:runway/extensions/date_time_ext.dart';
-import 'package:runway/models/category.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_colors.dart';
@@ -16,7 +15,6 @@ class ExpenseListItem extends StatelessWidget {
 
   final ExpenseSnapshot es;
   final bool isFirst;
-  final bool isPremium;
   final void Function() onTap;
   final void Function() onIconTap;
   final void Function() onDismiss;
@@ -38,7 +36,6 @@ class ExpenseListItem extends StatelessWidget {
     required this.key,
     required this.es,
     required this.isFirst,
-    required this.isPremium,
     required this.onTap,
     required this.onIconTap,
     required this.onDismiss,
@@ -79,7 +76,7 @@ class ExpenseListItem extends StatelessWidget {
       child: Row(
         children: [
           InkWell(
-            onTap: isPremium ? onIconTap : onTap,
+            onTap: onIconTap,
             child: switch (due) {
               ExpenseDueState.overdue => Icon(
                 Icons.warning_rounded,
@@ -87,12 +84,12 @@ class ExpenseListItem extends StatelessWidget {
                 size: AppTheme.fontSizeXL,
               ),
               ExpenseDueState.due => Icon(
-                isPremium ? es.expense.category.icon : Icons.schedule,
+                es.expense.category.icon,
                 color: context.accents.negative,
                 size: AppTheme.fontSizeXL,
               ),
               ExpenseDueState.upcoming => Icon(
-                (isPremium ? es.expense.category : Category.none).icon,
+                es.expense.category.icon,
                 color: context.colors.secondary,
                 size: AppTheme.fontSizeXL,
               ),

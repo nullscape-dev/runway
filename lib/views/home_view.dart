@@ -14,7 +14,6 @@ import 'package:runway/models/category.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_manager.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
@@ -35,7 +34,6 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     final account = context.watch<AccountState>().current;
-    final isPremium = context.watch<Premium>().isActiveLazy();
     final expenseStream =
         widget.watchExpenses?.call(account.id) ??
         Database.expenses.watchInAccount(account.id);
@@ -61,10 +59,7 @@ class _HomeViewState extends State<HomeView> {
           final data = snapshot.data ?? const [];
           final hasNoExpenses = data.isEmpty;
           final expenses = data
-              .where(
-                (e) =>
-                    !isPremium || _category == null || e.category == _category,
-              )
+              .where((e) => _category == null || e.category == _category)
               .toList();
           final snap = expenses.snapshotPaycheck(account, _selectedPaycheck);
 
@@ -146,7 +141,6 @@ class _HomeViewState extends State<HomeView> {
                       ? 'Ready for financial clarity?'
                       : 'Nothing is due this paycheck!',
                   showAddButton: hasNoExpenses,
-                  isPremium: isPremium,
                 ),
               ),
             ],

@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/components/color_set_picker.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/privacy_and_terms.dart';
@@ -43,19 +42,18 @@ class _SettingsViewState extends State<SettingsView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (context.premium.isActiveLazy())
-                  SettingsGroup(
-                    header: 'COLORS',
-                    children: [
-                      ColorSetPicker(
-                        pickedIndex: colors.index,
-                        onPicked: (index) async {
-                          colors.swap(index);
-                          await colors.save();
-                        },
-                      ),
-                    ],
-                  ),
+                SettingsGroup(
+                  header: 'COLORS',
+                  children: [
+                    ColorSetPicker(
+                      pickedIndex: colors.index,
+                      onPicked: (index) async {
+                        colors.swap(index);
+                        await colors.save();
+                      },
+                    ),
+                  ],
+                ),
                 SettingsGroup(
                   header: 'DATA',
                   children: [

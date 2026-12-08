@@ -9,7 +9,6 @@ import 'package:runway/models/account_state.dart';
 import 'package:runway/models/app_settings.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
@@ -27,26 +26,12 @@ class AccountSelectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPremium = context.watch<Premium>().isActiveLazy();
     return RunwayScaffold(
       view: RunwayView.accounts,
       navigationButton: NavigationButton.back,
       title: 'Accounts',
       gradient: context.accents.gradient,
-      actions: [
-        if (isPremium)
-          _addAccountButton(context)
-        else
-          StreamBuilder<List<Account>>(
-            stream: watchAccounts?.call() ?? Database.accounts.watch(),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData || snapshot.data!.isNotEmpty) {
-                return const SizedBox.shrink();
-              }
-              return _addAccountButton(context);
-            },
-          ),
-      ],
+      actions: [_addAccountButton(context)],
       body: StreamBuilder<List<Account>>(
         stream: watchAccounts?.call() ?? Database.accounts.watch(),
         builder: (context, snapshot) {
@@ -227,11 +212,7 @@ class _AccountCard extends StatelessWidget {
                       'Due This Paycheck',
                       Formats.currency(dueThisPaycheck),
                     ),
-                    _metric(
-                      context,
-                      incomeLabel,
-                      Formats.currency(income),
-                    ),
+                    _metric(context, incomeLabel, Formats.currency(income)),
                   ],
                 ),
               ),

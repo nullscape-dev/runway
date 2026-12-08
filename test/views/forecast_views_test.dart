@@ -8,7 +8,6 @@ import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/category.dart';
 import 'package:runway/models/expense.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
@@ -40,20 +39,10 @@ Expense _expense({
   ..schedule = _schedule(origin, period)
   ..category = category;
 
-class _TestPremium extends Premium {
-  final bool active;
-
-  _TestPremium({this.active = false});
-
-  @override
-  bool isActiveLazy() => active;
-}
-
 Future<void> _pumpView(
   WidgetTester tester, {
   required Widget view,
   required Account account,
-  required Premium premium,
 }) async {
   final accountState = AccountState(account);
   addTearDown(accountState.dispose);
@@ -62,7 +51,6 @@ Future<void> _pumpView(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AccountState>.value(value: accountState),
-        ChangeNotifierProvider<Premium>.value(value: premium),
       ],
       child: MaterialApp(
         theme: AppTheme.buildTheme(Brightness.light),
@@ -80,7 +68,6 @@ void main() {
         final today = DateTimeExt.today();
         final account = _account();
         final controller = StreamController<List<Expense>>.broadcast();
-        final premium = _TestPremium();
         final expense = _expense(
           id: 1,
           name: 'Water',
@@ -92,7 +79,6 @@ void main() {
         addTearDown(() async {
           await tester.pumpWidget(const SizedBox.shrink());
           await controller.close();
-          premium.dispose();
         });
 
         await _pumpView(
@@ -104,7 +90,6 @@ void main() {
             },
           ),
           account: account,
-          premium: premium,
         );
         controller.add([expense]);
         await tester.pump();
@@ -127,11 +112,12 @@ void main() {
       },
     );
 
-    testWidgets('filters by category for premium accounts', (tester) async {
+    testWidgets('filters by category without entitlement state', (
+      tester,
+    ) async {
       final today = DateTimeExt.today();
       final account = _account();
       final controller = StreamController<List<Expense>>.broadcast();
-      final premium = _TestPremium(active: true);
       final bills = [
         _expense(
           id: 1,
@@ -154,14 +140,12 @@ void main() {
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
         await controller.close();
-        premium.dispose();
       });
 
       await _pumpView(
         tester,
         view: HomeView(watchExpenses: (_) => controller.stream),
         account: account,
-        premium: premium,
       );
       controller.add(bills);
       await tester.pump();
@@ -183,7 +167,6 @@ void main() {
       final today = DateTimeExt.today();
       final account = _account();
       final controller = StreamController<List<Expense>>.broadcast();
-      final premium = _TestPremium();
       final expense = _expense(
         id: 1,
         name: 'Internet',
@@ -195,7 +178,6 @@ void main() {
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
         await controller.close();
-        premium.dispose();
       });
 
       await _pumpView(
@@ -207,7 +189,6 @@ void main() {
           },
         ),
         account: account,
-        premium: premium,
       );
       controller.add([expense]);
       await tester.pump();
@@ -225,23 +206,22 @@ void main() {
       expect(find.text('Ready for financial clarity?'), findsOneWidget);
     });
 
-    testWidgets('filters by category for premium accounts', (tester) async {
+    testWidgets('filters by category without entitlement state', (
+      tester,
+    ) async {
       final today = DateTimeExt.today();
       final account = _account();
       final controller = StreamController<List<Expense>>.broadcast();
-      final premium = _TestPremium(active: true);
 
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
         await controller.close();
-        premium.dispose();
       });
 
       await _pumpView(
         tester,
         view: ExpensesView(watchExpenses: (_) => controller.stream),
         account: account,
-        premium: premium,
       );
       controller.add([
         _expense(

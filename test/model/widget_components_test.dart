@@ -15,7 +15,6 @@ import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/expense.dart';
 import 'package:runway/models/expense_snapshot.dart';
 import 'package:runway/models/snapshot.dart';
-import 'package:runway/models/premium.dart';
 import 'package:runway/models/recurring_date.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/formats.dart';
@@ -37,11 +36,6 @@ Widget _app(Widget child) => MaterialApp(
   theme: AppTheme.buildTheme(Brightness.light),
   home: Scaffold(body: child),
 );
-
-class _TestPremium extends Premium {
-  @override
-  bool isActiveLazy() => false;
-}
 
 void main() {
   group('PaycheckPicker', () {
@@ -203,6 +197,7 @@ void main() {
   ) async {
     final today = DateTimeExt.today();
     var tapped = false;
+    var categoryTapped = false;
     final expense = Expense()
       ..name = 'Water'
       ..amount = 75
@@ -218,17 +213,19 @@ void main() {
         ExpenseList(
           snapshot: snapshot,
           onExpenseTap: (_) => tapped = true,
-          onExpenseIconTap: (_) {},
+          onExpenseIconTap: (_) => categoryTapped = true,
           onExpenseDismiss: (_) {},
           emptyText: 'No bills here',
           showAddButton: false,
-          isPremium: false,
         ),
       ),
     );
 
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.byIcon(Icons.bolt), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.bolt));
+    expect(categoryTapped, isTrue);
     await tester.tap(find.text('Water'));
     expect(tapped, isTrue);
   });
@@ -240,27 +237,21 @@ void main() {
       ..name = 'Rent'
       ..amount = 1250
       ..schedule = _schedule(DateTimeExt.today(), Period.monthly);
-    final premium = _TestPremium();
 
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [ChangeNotifierProvider<Premium>.value(value: premium)],
-        child: MaterialApp(
-          theme: AppTheme.buildTheme(Brightness.light),
-          home: Scaffold(
-            body: ExpenseModal(
-              expense: expense,
-              onDelete: () async {},
-              onClear: () async {},
-              onUnclear: () async {},
-            ),
-          ),
+      _app(
+        ExpenseModal(
+          expense: expense,
+          onDelete: () async {},
+          onClear: () async {},
+          onUnclear: () async {},
         ),
       ),
     );
 
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Amount'), findsOneWidget);
+    expect(find.text('Category'), findsOneWidget);
     expect(find.text('Period'), findsOneWidget);
     expect(find.text('Pay Mode'), findsOneWidget);
     expect(find.text('Saves on close'), findsOneWidget);
@@ -307,7 +298,6 @@ void main() {
   ) async {
     final accountState = AccountState(_account());
     final colorSetProvider = ColorSetProvider(0);
-    final premium = _TestPremium();
 
     await tester.pumpWidget(
       MultiProvider(
@@ -316,7 +306,6 @@ void main() {
           ChangeNotifierProvider<ColorSetProvider>.value(
             value: colorSetProvider,
           ),
-          ChangeNotifierProvider<Premium>.value(value: premium),
         ],
         child: MaterialApp(
           theme: AppTheme.buildTheme(Brightness.light),
@@ -328,6 +317,7 @@ void main() {
 
     expect(find.text('PAYCHECK'), findsNothing);
     expect(find.text('TARGET BALANCE'), findsNothing);
+    expect(find.text('COLORS'), findsOneWidget);
     expect(find.text('DATA'), findsOneWidget);
     expect(find.text('Export'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);
@@ -335,6 +325,5 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     accountState.dispose();
     colorSetProvider.dispose();
-    premium.dispose();
   });
 }

@@ -1,27 +1,28 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:runway/components/content_sheet.dart';
 import 'package:runway/components/faq_list_item.dart';
 import 'package:runway/components/floating_icon_button.dart';
 import 'package:runway/components/runway_drawer.dart';
 import 'package:runway/components/runway_scaffold.dart';
-import 'package:runway/models/premium.dart';
-import 'package:runway/models/supa.dart';
+import 'package:runway/models/support_faq_repository.dart';
 import 'package:runway/style/app_colors.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/utils/messages.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SupportView extends StatefulWidget {
-  const SupportView({super.key});
+  final Future<List<SupportFaqEntry>> Function() loadFaqs;
+
+  const SupportView({super.key, this.loadFaqs = SupportFaqRepository.load});
 
   @override
   State<SupportView> createState() => _SupportViewState();
 }
 
 class _SupportViewState extends State<SupportView> {
-  List<Map<String, dynamic>> _faqs = [];
+  List<SupportFaqEntry> _faqs = [];
   bool _isLoading = true;
+  bool _failedToLoad = false;
 
   @override
   void initState() {
@@ -30,16 +31,16 @@ class _SupportViewState extends State<SupportView> {
   }
 
   Future<void> _fetchFaqs() async {
-    _faqs = await Supa.client
-        .from('faqs')
-        .select()
-        .order('order', ascending: true);
-    setState(() => _isLoading = false);
+    try {
+      _faqs = await widget.loadFaqs();
+    } catch (_) {
+      _failedToLoad = true;
+    }
+    if (mounted) setState(() => _isLoading = false);
   }
 
   Future<void> _email() async {
-    final prefix = context.read<Premium>().isActiveLazy() ? '[PREMIUM] ' : '';
-    final subject = Uri.encodeComponent('${prefix}Runway Support Request');
+    final subject = Uri.encodeComponent('Runway Support Request');
     final Uri email = Uri.parse(
       'mailto:support@nullscape.dev?subject=$subject',
     );
@@ -68,17 +69,28 @@ class _SupportViewState extends State<SupportView> {
       body: Padding(
         padding: const EdgeInsets.only(top: AppTheme.spacingS),
         child: ContentSheet(
-          child: ListView.builder(
-            itemCount: _faqs.length,
-            itemBuilder: (context, index) {
-              final faq = _faqs[index];
-              return FaqListItem(
-                question: faq['question'],
-                answer: faq['answer'],
-                isFirst: index == 0,
-              );
-            },
-          ),
+          child: _failedToLoad
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppTheme.spacingL),
+                    child: Text(
+                      'FAQs are unavailable. Email support@nullscape.dev for help.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: AppTheme.fontSizeL),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: _faqs.length,
+                  itemBuilder: (context, index) {
+                    final faq = _faqs[index];
+                    return FaqListItem(
+                      question: faq.question,
+                      answer: faq.answer,
+                      isFirst: index == 0,
+                    );
+                  },
+                ),
         ),
       ),
     );

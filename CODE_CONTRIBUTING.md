@@ -32,7 +32,7 @@ flutter build apk --debug
 
 The Android Gradle wrapper is checked in. Android uses Gradle 9.5.0 and Android Gradle Plugin 9.3.1. Release builds use signing properties from `android/key.properties` when present; do not commit signing credentials.
 
-Supabase is configured in `lib/models/supa.dart`. Sign-in, premium status, and support FAQs require network access; bill entry and forecasts use local data.
+Support FAQs are bundled in `assets/support_faqs.toml`. Startup, account and bill data, settings, and forecasts work locally without a backend.
 
 ## Before submitting code
 
@@ -61,7 +61,7 @@ Update JSON import/export compatibility when changing persisted fields. Add focu
 
 | Path | Purpose |
 | --- | --- |
-| `lib/views/` | Home, Bills, account, settings, support, and Runway+ screens |
+| `lib/views/` | Home, Bills, account, settings, and support screens |
 | `lib/components/` | Reusable dashboard, bill list, forms, navigation, and onboarding widgets |
 | `lib/models/` | Isar entities and repositories, account state, recurring dates, and forecast snapshots |
 | `lib/extensions/` | Date helpers and bill/paycheck forecast calculations |
@@ -86,17 +86,16 @@ Update JSON import/export compatibility when changing persisted fields. Add focu
 | Package | Used for |
 | --- | --- |
 | `material_ui` | Material widgets and theme types |
-| `provider` | Account, palette, and premium state |
+| `provider` | Account and palette state |
 | `isar_community`, `isar_community_flutter_libs` | Local database and Flutter platform libraries |
 | `path_provider` | Finding the app documents directory for the database |
 | `shared_preferences` | Small app settings |
 | `file_picker` | Local backup import and export |
 | `intl` | Currency and date formatting |
 | `flutter_svg` | SVG logo and loading artwork |
-| `supabase_flutter` | Sign-in, premium entitlement lookup, and support FAQs |
+| `toml` | Parsing bundled support FAQs |
 | `url_launcher` | Opening support email and policy links |
 | `cupertino_icons` | Declared icon package; no direct use in `lib/` is currently present |
-| `in_app_purchase` | Declared purchase package; purchasing is not currently wired up |
 
 ### Development dependencies
 
