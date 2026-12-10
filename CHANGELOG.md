@@ -12,16 +12,23 @@ All notable changes to Nullscape are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Recurring bills and paycheck schedules support intervals that skip base periods; those without an interval recur every base period.
+
 ### Changed
 
-- No sign-in or subscription is required. Multiple accounts, bill categories and filters, and personalized color palettes are now available to everyone; the Runway+ screen has been removed.
-- Support FAQs are bundled for offline access, and support remains available by email.
+- Combined interval and period selection in one Schedule field; longer intervals use plural period names.
+- Bill burn rate and paycheck margin calculations now account for schedule intervals.
+- The Category field now uses a category icon; Shopping uses a cart icon.
+- Sign-in and subscription are no longer required. Multiple accounts, bill categories and filters, and personalized color palettes are available to everyone; the Runway+ screen has been removed.
+- Expanded the bundled offline FAQs to cover bills, paychecks, forecasts, accounts, backup and restore, privacy, and support. Support remains available by email.
 - Versioning will transition from SemVer to CalVer (`YYYY.MM.MICRO`).
 
 ### Fixed
 
-- Account cards now show Target Income or Estimated Margin like the home screen.
-- Unclearing a bill that would create an overdue bill, no longer clears the original.
+- Account cards now match the home screen by showing Target Income or Estimated Margin.
+- Unclearing a bill no longer clears it when doing so would create an overdue bill.
 
 ## [0.6.0] - 2026-11-29
 
