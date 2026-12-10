@@ -43,7 +43,8 @@ void main() {
       ..name = 'Existing account'
       ..paySchedule = (RecurringDate()
         ..origin = today
-        ..period = Period.biweekly)
+        ..period = Period.biweekly
+        ..stride = 2)
       ..income = 1800
       ..buffer = 250;
     await Database.accounts.save(account);
@@ -65,7 +66,8 @@ void main() {
         ..amount = 92.75
         ..schedule = (RecurringDate()
           ..origin = today
-          ..period = Period.monthly)
+          ..period = Period.monthly
+          ..stride = 3)
         ..lastClearedIndex = -1
         ..isClearedManually = true
         ..account.value = account;
@@ -83,9 +85,11 @@ void main() {
       expect(restoredAccount.income, 1800);
       expect(restoredAccount.buffer, 250);
       expect(restoredAccount.paySchedule.period, Period.biweekly);
+      expect(restoredAccount.paySchedule.stride, 2);
       expect(restoredExpense.name, 'Power');
       expect(restoredExpense.amount, 92.75);
       expect(restoredExpense.schedule!.period, Period.monthly);
+      expect(restoredExpense.schedule!.stride, 3);
       expect(restoredExpense.lastClearedIndex, -1);
       expect(restoredExpense.isClearedManually, isTrue);
       expect(restoredExpense.account.value!.id, restoredAccount.id);

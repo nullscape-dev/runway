@@ -50,6 +50,26 @@ void main() {
       expect(account.getPaycheckEnd(4), account.getPaycheckStart(5));
     });
 
+    test('uses logical occurrence indexes for interval-based paychecks', () {
+      final schedule = _schedule(DateTime(2024, 1, 1), Period.weekly)
+        ..stride = 2;
+      final account = _account(paySchedule: schedule);
+      final referenceDate = DateTime(2024, 1, 2);
+
+      expect(
+        account.getPaycheckStart(1, referenceDate: referenceDate),
+        DateTime(2024, 1, 15),
+      );
+      expect(
+        account.getPaycheckStart(2, referenceDate: referenceDate),
+        DateTime(2024, 1, 29),
+      );
+      expect(
+        account.getPaycheckStartFor(DateTime(2024, 1, 8)),
+        DateTime(2024, 1, 1),
+      );
+    });
+
     test('preserves an anchored month-end date after a clamped payday', () {
       final referenceDate = DateTime(2026, 11, 22);
       final schedule = _schedule(DateTime(2024, 1, 31), Period.monthly);
@@ -136,11 +156,12 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('ScheduleInput returns the selected recurrence period', (
+  testWidgets('ScheduleInput exposes one field for period and interval', (
     tester,
   ) async {
     final schedule = _schedule(DateTime(2024, 1, 31), Period.weekly);
     Period? changedPeriod;
+    int? changedInterval;
 
     await tester.pumpWidget(
       _app(
@@ -148,19 +169,112 @@ void main() {
           padding: const EdgeInsets.all(24),
           child: ScheduleInput(
             value: schedule,
-            onChanged: (value) => changedPeriod = value.period,
+            onChanged: (value) {
+              changedPeriod = value.period;
+              changedInterval = value.interval;
+            },
           ),
         ),
       ),
     );
 
-    await tester.tap(find.byType(DropdownButtonFormField<Period>));
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Interval'), findsNothing);
+    expect(find.text('Period'), findsNothing);
+    final scheduleDecoration = tester
+        .widgetList<InputDecorator>(find.byType(InputDecorator))
+        .firstWhere(
+          (decoration) => decoration.decoration.labelText == 'Schedule',
+        );
+    expect(scheduleDecoration.decoration.isDense, isTrue);
+    expect(
+      scheduleDecoration.decoration.contentPadding,
+      const EdgeInsets.only(bottom: AppTheme.spacingS),
+    );
+    expect(
+      tester
+          .widget<DropdownButton<int>>(find.byType(DropdownButton<int>))
+          .isDense,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<DropdownButton<Period>>(find.byType(DropdownButton<Period>))
+          .isDense,
+      isTrue,
+    );
+
+    await tester.tap(find.byType(DropdownButton<Period>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Monthly').last);
+    await tester.tap(find.text('Month').last);
     await tester.pumpAndSettle();
 
     expect(changedPeriod, Period.monthly);
     expect(schedule.period, Period.monthly);
+
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Every other').last);
+    await tester.pumpAndSettle();
+
+    expect(changedInterval, 2);
+    expect(schedule.interval, 2);
+  });
+
+  testWidgets('ScheduleInput displays imported intervals above its presets', (
+    tester,
+  ) async {
+    final schedule = _schedule(DateTime(2024, 1, 31), Period.weekly)
+      ..stride = 10;
+
+    await tester.pumpWidget(
+      _app(
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: ScheduleInput(value: schedule, onChanged: (_) {}),
+        ),
+      ),
+    );
+
+    expect(find.text('Every 10'), findsOneWidget);
+  });
+
+  testWidgets('ScheduleInput pluralizes period labels from interval 3', (
+    tester,
+  ) async {
+    final schedule = _schedule(DateTime(2024, 1, 31), Period.weekly);
+
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => Padding(
+            padding: const EdgeInsets.all(24),
+            child: ScheduleInput(
+              value: schedule,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Week'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Every 3').last);
+    await tester.pumpAndSettle();
+
+    expect(schedule.interval, 3);
+    expect(find.text('Weeks'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Every other').last);
+    await tester.pumpAndSettle();
+
+    expect(schedule.interval, 2);
+    expect(find.text('Week'), findsOneWidget);
   });
 
   testWidgets('AccountSetupPage submits its paycheck schedule and income', (
@@ -180,9 +294,9 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(DropdownButtonFormField<Period>));
+    await tester.tap(find.byType(DropdownButton<Period>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Monthly').last);
+    await tester.tap(find.text('Month').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).last, '123456');
     await tester.tap(find.text('Get Started'));
@@ -252,7 +366,7 @@ void main() {
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Amount'), findsOneWidget);
     expect(find.text('Category'), findsOneWidget);
-    expect(find.text('Period'), findsOneWidget);
+    expect(find.text('Schedule'), findsOneWidget);
     expect(find.text('Pay Mode'), findsOneWidget);
     expect(find.text('Saves on close'), findsOneWidget);
   });

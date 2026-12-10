@@ -17,6 +17,7 @@ Runway is a local-first Flutter app for forecasting recurring bills against a us
 
 - `main` is reserved for stable releases and is never directly committed to.
 - `dev` is the primary development branch.
+- Do not commit generated files, including Isar `.g.dart` outputs.
 
 ## Development and Verification
 
@@ -26,7 +27,7 @@ Runway is a local-first Flutter app for forecasting recurring bills against a us
 - Always run the full test suite with `flutter test`.
 - Add or update tests for changed behavior; especially cover recurring-date boundaries and paycheck forecast calculations.
 - Verify Android changes with `flutter build apk --debug`.
-- If changing Isar models, update the source model and regenerate the corresponding checked-in `.g.dart` files with `dart run build_runner build --delete-conflicting-outputs`. Review generated changes; do not hand-edit generated files.
+- If changing Isar models, update the source model and regenerate the corresponding `.g.dart` files locally with `dart run build_runner build --delete-conflicting-outputs`. Review generated output; do not hand-edit or commit generated files.
 
 ## Dart and Flutter conventions
 

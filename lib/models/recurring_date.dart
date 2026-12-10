@@ -8,6 +8,13 @@ class RecurringDate {
   late DateTime origin;
   @enumerated
   late Period period;
+  int? stride;
+
+  @ignore
+  int get interval => stride != null && stride! > 0 ? stride! : 1;
+
+  @ignore
+  double get averageDays => period.days * interval;
 
   ({DateTime date, int index}) _find(
     DateTime date,
@@ -20,22 +27,28 @@ class RecurringDate {
       date = Period.daily.step(date, before ? -1 : 1);
     }
 
+    final interval = this.interval;
     var steps = switch (period) {
-      Period.daily => _floorDivide(_daysBetween(origin, date), 1),
-      Period.weekly => _floorDivide(_daysBetween(origin, date), 7),
-      Period.biweekly => _floorDivide(_daysBetween(origin, date), 14),
-      Period.monthly =>
+      Period.daily => _floorDivide(_daysBetween(origin, date), interval),
+      Period.weekly => _floorDivide(_daysBetween(origin, date), 7 * interval),
+      Period.biweekly => _floorDivide(
+        _daysBetween(origin, date),
+        14 * interval,
+      ),
+      Period.monthly => _floorDivide(
         (date.year - origin.year) * 12 + date.month - origin.month,
-      Period.yearly => date.year - origin.year,
+        interval,
+      ),
+      Period.yearly => _floorDivide(date.year - origin.year, interval),
     };
 
-    var candidate = period.step(origin, steps);
+    var candidate = period.step(origin, steps * interval);
     if (candidate.isAfter(date) && before) {
       steps--;
-      candidate = period.step(origin, steps);
+      candidate = period.step(origin, steps * interval);
     } else if (candidate.isBefore(date) && !before) {
       steps++;
-      candidate = period.step(origin, steps);
+      candidate = period.step(origin, steps * interval);
     }
     return (date: candidate, index: steps);
   }
@@ -65,7 +78,7 @@ class RecurringDate {
 
   /// Returns an occurrence from [index].
   DateTime fromIndex(int index) {
-    return period.step(origin, index);
+    return period.step(origin, index * interval);
   }
 
   /// Returns occurrences in the date window [start, end) as date-only values.
@@ -82,7 +95,7 @@ class RecurringDate {
     while (occurrence.isBefore(endDate)) {
       occurrences.add(occurrence);
       occurrenceIndex++;
-      occurrence = period.step(originDate, occurrenceIndex);
+      occurrence = period.step(originDate, occurrenceIndex * interval);
     }
 
     return occurrences;
@@ -99,13 +112,18 @@ class RecurringDate {
   }
 
   Map<String, dynamic> toJson() {
-    return {'origin': origin.toIso8601String(), 'period': period.name};
+    return {
+      'origin': origin.toIso8601String(),
+      'period': period.name,
+      'stride': stride,
+    };
   }
 
   static RecurringDate fromJson(Map<String, dynamic> json) {
     return RecurringDate()
       ..origin = DateTime.parse(json['origin'])
-      ..period = Period.values.firstWhere((e) => e.name == json['period']);
+      ..period = Period.values.firstWhere((e) => e.name == json['period'])
+      ..stride = json['stride'] as int?;
   }
 }
 

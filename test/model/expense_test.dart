@@ -91,6 +91,16 @@ void main() {
       );
     });
 
+    test('counts only interval occurrences as due dates', () {
+      final expense = _expense(origin: origin, period: Period.weekly)
+        ..schedule!.stride = 2;
+
+      expect(
+        expense.getDueBetween(DateTime(2024, 1, 1), DateTime(2024, 2, 1)),
+        1400,
+      );
+    });
+
     test('uses the configured monthly day rate for burn rate', () {
       final expense = _expense(
         origin: origin,
@@ -99,6 +109,16 @@ void main() {
       );
 
       expect(expense.getBurnRate(origin), closeTo(10, 0.000001));
+    });
+
+    test('burn rate uses the interval-adjusted average cycle length', () {
+      final expense = _expense(
+        origin: origin,
+        period: Period.weekly,
+        amount: 140,
+      )..schedule!.stride = 2;
+
+      expect(expense.getBurnRate(origin), 10);
     });
 
     test('divides a monthly expense across four or five weekly paychecks', () {
@@ -142,6 +162,20 @@ void main() {
       expect(expense.getPaycheckRate(DateTime(2024, 1, 15)), 1200);
       expect(expense.getPaycheckRate(DateTime(2024, 2, 15)), 1200);
       expect(expense.getPaycheckRate(DateTime(2024, 3, 15)), 1200);
+    });
+
+    test('counts interval-based bill and paycheck occurrences', () {
+      final paySchedule = _schedule(DateTime(2024, 1, 1), Period.weekly)
+        ..stride = 2;
+      final account = Account()..paySchedule = paySchedule;
+      final expense = _expense(
+        origin: DateTime(2024, 1, 1),
+        period: Period.monthly,
+        amount: 1000,
+      )..schedule!.stride = 2;
+      expense.account.value = account;
+
+      expect(expense.getPaycheckRate(DateTime(2024, 2, 1)), 200);
     });
 
     test(
@@ -256,6 +290,22 @@ void main() {
 
       expect(expense.lastClearedIndex, -1);
     });
+
+    test(
+      'clearNext advances one logical occurrence for interval schedules',
+      () {
+        final expense = _expense(
+          origin: DateTime(2024, 1, 1),
+          period: Period.weekly,
+          lastClearedIndex: 0,
+        )..schedule!.stride = 2;
+
+        expense.clearNext();
+
+        expect(expense.lastClearedIndex, 1);
+        expect(expense.lastCleared, DateTime(2024, 1, 15));
+      },
+    );
 
     test('overdue generation copies the bill and stops at today', () {
       final today = DateTimeExt.today();

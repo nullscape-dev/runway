@@ -70,7 +70,7 @@ class _ExpensesViewState extends State<ExpensesView> {
             }
           }
           final net =
-              account.income - burnRate * account.paySchedule.period.days;
+              account.income - burnRate * account.paySchedule.averageDays;
 
           return Column(
             children: [

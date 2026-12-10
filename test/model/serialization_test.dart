@@ -14,7 +14,8 @@ void main() {
       ..buffer = 350;
     account.paySchedule
       ..origin = DateTime(2024, 1, 31)
-      ..period = Period.biweekly;
+      ..period = Period.biweekly
+      ..stride = 2;
 
     final restored = Account.fromJson(account.toJson());
 
@@ -24,6 +25,8 @@ void main() {
     expect(restored.buffer, 350);
     expect(restored.paySchedule.origin, DateTime(2024, 1, 31));
     expect(restored.paySchedule.period, Period.biweekly);
+    expect(restored.paySchedule.stride, 2);
+    expect(restored.paySchedule.interval, 2);
   });
 
   test('expense JSON preserves recurring and payment state', () {
@@ -39,7 +42,8 @@ void main() {
       ..amount = 184.25
       ..schedule = (RecurringDate()
         ..origin = DateTime(2024, 2, 29)
-        ..period = Period.yearly)
+        ..period = Period.yearly
+        ..stride = 3)
       ..lastClearedIndex = -3
       ..isClearedManually = true
       ..category = Category.health
@@ -53,6 +57,8 @@ void main() {
     expect(restored.amount, 184.25);
     expect(restored.schedule!.origin, DateTime(2024, 2, 29));
     expect(restored.schedule!.period, Period.yearly);
+    expect(restored.schedule!.stride, 3);
+    expect(restored.schedule!.interval, 3);
     expect(restored.lastClearedIndex, -3);
     expect(restored.isClearedManually, isTrue);
     expect(restored.category, Category.health);
@@ -82,6 +88,30 @@ void main() {
 
   test('unknown category values fall back to none', () {
     expect(Category.parse('not-a-category'), Category.none);
+  });
+
+  test('missing and invalid strides compute as interval one', () {
+    final scheduleJson = {
+      'origin': DateTime(2024, 1, 1).toIso8601String(),
+      'period': Period.weekly.name,
+    };
+
+    expect(RecurringDate.fromJson(scheduleJson).interval, 1);
+    for (final stride in <int?>[null, 0, -2]) {
+      final schedule = RecurringDate.fromJson({
+        ...scheduleJson,
+        'stride': stride,
+      });
+      expect(schedule.interval, 1);
+      expect(schedule.toJson()['stride'], stride);
+    }
+
+    final oldIntervalKey = RecurringDate.fromJson({
+      ...scheduleJson,
+      'interval': 2,
+    });
+    expect(oldIntervalKey.stride, isNull);
+    expect(oldIntervalKey.interval, 1);
   });
 
   test('account JSON accepts an integer income value', () {
