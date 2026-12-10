@@ -3,5 +3,137 @@ question = "How do I add a recurring bill?"
 answer = "On the home screen, tap the + button on the top right."
 
 [[faq]]
+question = "How do I edit a bill?"
+answer = "Tap the bill on Home or Bills to open it. Change its name, amount, category, schedule, or pay mode, then close the editor; changes save when it closes."
+
+[[faq]]
 question = "How do I delete a bill?"
-answer = "You can swipe right or tap the bill then the delete button."
+answer = "Swipe the bill from right to left and confirm, or open it and tap Delete. Deleting a bill cannot be undone in the app, so export a backup first if you may need it later."
+
+[[faq]]
+question = "How do I mark a bill as paid?"
+answer = "Open the bill and tap the paid icon. In Manual pay mode, this records the current occurrence as paid and moves the recurring bill to its next scheduled date."
+
+[[faq]]
+question = "What is the difference between Automatic and Manual pay mode?"
+answer = "Automatic assumes each occurrence is paid when its scheduled date passes and advances the recurring bill. Manual leaves occurrences for you to mark paid; unpaid occurrences that pass their due dates appear as overdue."
+
+[[faq]]
+question = "Why is a bill showing as overdue?"
+answer = "A bill in Manual pay mode becomes overdue when its scheduled date passes without being marked paid. Open that overdue occurrence and tap the paid icon when you have paid it."
+
+[[faq]]
+question = "I marked a bill paid by mistake. Can I undo it?"
+answer = "Open the recurring bill and tap the replay icon. Runway reverses its most recently recorded payment; if that occurrence is already past due, it will show as overdue."
+
+[[faq]]
+question = "Which schedules can I use for bills?"
+answer = "Choose a day, week, biweek, month, or year, then choose an interval. For example, you can schedule a bill every other week or every three months."
+
+[[faq]]
+question = "What does the Date field mean in a bill schedule?"
+answer = "It sets the schedule's anchor date. For a new bill, choose the date you expect its next occurrence to be due; later occurrences follow the selected schedule."
+
+[[faq]]
+question = "How do I categorize or filter bills?"
+answer = "Choose a category in the bill editor. On Home or Bills, tap a bill's category icon to filter to that category, then tap a category icon again to clear the filter."
+
+[[faq]]
+question = "Why can't I see a bill on Home?"
+answer = "Home shows bills due in the selected paycheck period, and a category filter may hide other bills. Open Bills to see the account's recurring bills, or choose a different paycheck period on Home."
+
+[[faq]]
+question = "How do I view another paycheck forecast?"
+answer = "On Home, tap one of the paycheck dates below the dashboard. The first option is the period starting today; the next four options show upcoming paycheck periods."
+
+[[faq]]
+question = "What does Target Balance mean?"
+answer = "Target Balance estimates how much you need today to keep scheduled bills on track across upcoming cycles. It includes the account's Minimum Balance reserve."
+
+[[faq]]
+question = "What does Due This Paycheck include?"
+answer = "It totals scheduled bills due before the next paycheck, plus overdue bills in the current period."
+
+[[faq]]
+question = "What are Estimated Margin and Target Income?"
+answer = "Estimated Margin is the amount expected to remain from the next paycheck after the amount Runway calculates you need for bills. If the plan is short, Target Income shows the additional paycheck income needed to stay on track."
+
+[[faq]]
+question = "What is Daily Burn Rate?"
+answer = "Daily Burn Rate estimates the amount you spend per day across recurring bills. It is shown on the Bills screen."
+
+[[faq]]
+question = "How do I set up my paycheck?"
+answer = "During first-time setup, choose your pay schedule and its date, then enter your estimated income for each paycheck. Runway uses these details to build your forecasts."
+
+[[faq]]
+question = "How do I change my paycheck details later?"
+answer = "Tap the account name at the top of Home or Bills, then tap the edit icon on its card. Update the paycheck schedule or Expected Income; changes save when you leave the account editor."
+
+[[faq]]
+question = "What is an account in Runway?"
+answer = "An account is a planning profile with its own name, paycheck schedule, expected income, Minimum Balance, and bills. It is not a bank account and does not connect to your bank."
+
+[[faq]]
+question = "How do I add or switch accounts?"
+answer = "Tap the account name at the top of Home or Bills to open Accounts. Tap + to create a profile, or tap an account card to switch to it; each account has its own bills and forecast."
+
+[[faq]]
+question = "What happens if I delete an account?"
+answer = "Deleting an account also deletes all bills in it. Runway must keep at least one account, and it asks you to confirm before deleting."
+
+[[faq]]
+question = "How do I change the app's colors?"
+answer = "Open the drawer, choose Settings, and tap a color palette in the Colors section. Your selection is saved on this device."
+
+[[faq]]
+question = "Do I need to sign in or subscribe to use Runway?"
+answer = "No. Runway does not require a sign-in or subscription; multiple planning accounts, bill categories, and color palettes are available in the app."
+
+[[faq]]
+question = "Can Runway pay bills or connect to my bank?"
+answer = "No. Runway is a planning and forecasting tool. Marking a bill as paid only updates your plan; it does not send a payment or contact a biller."
+
+[[faq]]
+question = "Where is my account and bill data stored?"
+answer = "Your planning accounts and bills are stored locally on your device. Runway does not require a sign-in, and its published privacy information says it has no ads, tracking, or sale of your data."
+
+[[faq]]
+question = "Does Runway work offline?"
+answer = "Your accounts, bills, forecasts, and bundled FAQs are available offline. Opening support email or external policy links requires the relevant app or an internet connection."
+
+[[faq]]
+question = "How do I back up or export my data?"
+answer = "Open the drawer, choose Settings, then tap Export. Choose where to save the .runway backup file using the system file picker."
+
+[[faq]]
+question = "What is included in an exported backup?"
+answer = "The backup includes all planning accounts and bills, including their schedules and categories. It does not include your selected color palette."
+
+[[faq]]
+question = "How do I restore a backup?"
+answer = "Open Settings, tap Import, and choose a valid .runway backup file. Runway will restore its accounts and bills and switch to an account from that backup."
+
+[[faq]]
+question = "Will importing a backup merge with my current data?"
+answer = "No. Import replaces the accounts and bills currently stored on this device with the contents of the backup. Export your current data first if you may want to keep it."
+
+[[faq]]
+question = "How do I move my data to a new device?"
+answer = "Export a .runway backup, transfer that file to the new device using your chosen file or storage service, then use Import in Settings. Runway does not automatically sync accounts or bills between devices."
+
+[[faq]]
+question = "Why did my backup import or export fail?"
+answer = "For import, check that you selected a valid .runway backup file. For export, choose a location available in the system file picker; if the problem continues, contact support."
+
+[[faq]]
+question = "How do I contact support?"
+answer = "Open Support from the drawer and tap the email icon to contact support@nullscape.dev. If no email app opens, send a message to that address from your mail app."
+
+[[faq]]
+question = "What should I do if the FAQs are unavailable?"
+answer = "Use the email icon on the Support screen or email support@nullscape.dev directly. The FAQs are bundled with the app and normally work offline."
+
+[[faq]]
+question = "Is a Runway forecast financial advice?"
+answer = "No. Runway provides estimates to help you plan recurring bills around paychecks; it is an informational tool, not financial advice."
