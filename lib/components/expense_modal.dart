@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/components/money_form_field.dart';
 import 'package:runway/components/schedule_input.dart';
 import 'package:runway/models/category.dart';
@@ -215,31 +214,27 @@ class _ExpenseModalState extends State<ExpenseModal> {
   }
 
   List<Widget> _buildFields(BuildContext context) {
-    final isActive = context.premium.isActiveLazy();
     return [
-      if (isActive)
-        DropdownButtonFormField<Category>(
-          initialValue: widget.expense.category,
-          decoration: AppTheme.buildInputDecoration(
-            context,
-            labelText: 'Category',
-            prefixIcon: Icon(Icons.schedule, color: context.colors.secondary),
-          ),
-          items: Category.values
-              .map(
-                (e) => DropdownMenuItem(value: e, child: Text(e.displayName)),
-              )
-              .toList(),
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                _isDirty = true;
-                _category = value;
-              });
-            }
-          },
+      DropdownButtonFormField<Category>(
+        initialValue: widget.expense.category,
+        decoration: AppTheme.buildInputDecoration(
+          context,
+          labelText: 'Category',
+          prefixIcon: Icon(Icons.category, color: context.colors.secondary),
         ),
-      if (isActive) const SizedBox(height: AppTheme.spacingM),
+        items: Category.values
+            .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
+            .toList(),
+        onChanged: (value) {
+          if (value != null) {
+            setState(() {
+              _isDirty = true;
+              _category = value;
+            });
+          }
+        },
+      ),
+      const SizedBox(height: AppTheme.spacingM),
       ScheduleInput(
         value: _schedule!,
         onChanged: (value) => setState(() {

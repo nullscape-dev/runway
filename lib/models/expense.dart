@@ -86,6 +86,17 @@ class Expense {
     }
   }
 
+  /// Reverses the last clear and creates an overdue copy when that occurrence
+  /// is already past due.
+  Expense? unclearAndCreateOverdueExpense() {
+    unclear();
+    final overdue = tryCreateOverdueExpense();
+    if (overdue != null) {
+      clearNext();
+    }
+    return overdue;
+  }
+
   /// Resets the [lastClearedIndex]
   void resetCleared() {
     if (isOverdue) {
@@ -133,7 +144,7 @@ class Expense {
   /// Gets the daily burn rate for the cycle before or on the date.
   double getBurnRate(DateTime date) {
     if (isOverdue) return 0;
-    return amount / schedule!.period.days;
+    return amount / schedule!.averageDays;
   }
 
   /// Gets the amount to set aside per paycheck for the cycle around [date].

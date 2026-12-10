@@ -61,12 +61,6 @@ class RunwayDrawer extends StatelessWidget {
             ),
             Spacer(),
             RunwayDrawerButton(
-              icon: Icons.auto_awesome,
-              label: 'Runway+',
-              selected: view == RunwayView.premium,
-              onTap: _buildNavigator(context, '/premium', false),
-            ),
-            RunwayDrawerButton(
               icon: Icons.settings_rounded,
               label: 'Settings',
               selected: view == RunwayView.settings,
@@ -100,4 +94,4 @@ class RunwayDrawer extends StatelessWidget {
   }
 }
 
-enum RunwayView { home, expenses, accounts, onboarding, premium, settings }
+enum RunwayView { home, expenses, accounts, onboarding, settings }

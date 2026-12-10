@@ -9,7 +9,7 @@ extension CategoryUiExt on Category {
     Category.transport => Icons.directions_car,
     Category.health => Icons.medication,
     Category.food => Icons.fastfood,
-    Category.shopping => Icons.store,
+    Category.shopping => Icons.shopping_cart,
     Category.pets => Icons.pets,
     Category.entertainment => Icons.live_tv,
     Category.subscriptions => Icons.subscriptions,

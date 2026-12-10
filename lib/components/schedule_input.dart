@@ -15,25 +15,52 @@ class ScheduleInput extends StatelessWidget {
   });
 
   Widget _buildPeriodInput(BuildContext context) {
-    return DropdownButtonFormField<Period>(
-      initialValue: value.period,
-      decoration: AppTheme.buildInputDecoration(
-        context,
-        labelText: 'Period',
-        prefixIcon: Icon(Icons.schedule, color: context.colors.secondary),
-      ),
-      items: Period.values
-          .map(
-            (freq) => DropdownMenuItem(
-              value: freq,
-              child: Text(freq.name[0].toUpperCase() + freq.name.substring(1)),
-            ),
-          )
-          .toList(),
+    return DropdownButton<Period>(
+      value: value.period,
+      isDense: true,
+      isExpanded: true,
+      items: Period.values.map((period) {
+        final singularLabel = switch (period) {
+          Period.daily => 'Day',
+          Period.weekly => 'Week',
+          Period.biweekly => 'Biweek',
+          Period.monthly => 'Month',
+          Period.yearly => 'Year',
+        };
+        final label = value.interval >= 3 ? '${singularLabel}s' : singularLabel;
+        return DropdownMenuItem(value: period, child: Text(label));
+      }).toList(),
       onChanged: (value) {
         if (value != null) {
           this.value.period = value;
           onChanged(this.value);
+        }
+      },
+    );
+  }
+
+  Widget _buildIntervalInput(BuildContext context) {
+    final intervalOptions = <int>{
+      ...List.generate(6, (index) => index + 1),
+      value.interval,
+    }.toList()..sort();
+
+    return DropdownButton<int>(
+      value: value.interval,
+      isDense: true,
+      isExpanded: true,
+      items: intervalOptions.map((interval) {
+        final label = interval == 1
+            ? 'Every'
+            : interval == 2
+            ? 'Every other'
+            : 'Every $interval';
+        return DropdownMenuItem(value: interval, child: Text(label));
+      }).toList(),
+      onChanged: (interval) {
+        if (interval != null) {
+          value.stride = interval;
+          onChanged(value);
         }
       },
     );
@@ -83,7 +110,32 @@ class ScheduleInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _buildPeriodInput(context),
+        InputDecorator(
+          decoration:
+              AppTheme.buildInputDecoration(
+                context,
+                labelText: 'Schedule',
+                prefixIcon: Icon(
+                  Icons.schedule,
+                  color: context.colors.secondary,
+                  size: AppTheme.fontSizeXL,
+                ),
+              ).copyWith(
+                isDense: true,
+                contentPadding: const EdgeInsets.only(
+                  bottom: AppTheme.spacingS,
+                ),
+              ),
+          child: DropdownButtonHideUnderline(
+            child: Row(
+              children: [
+                Expanded(child: _buildIntervalInput(context)),
+                const SizedBox(width: AppTheme.spacingM),
+                Expanded(child: _buildPeriodInput(context)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: AppTheme.spacingM),
         _buildDatePicker(context),
       ],

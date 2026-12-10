@@ -1,25 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:runway/extensions/premium_context_ext.dart';
 import 'package:runway/models/account.dart';
 import 'package:runway/models/account_state.dart';
 import 'package:runway/models/color_set_provider.dart';
 import 'package:runway/models/database.dart';
 import 'package:runway/models/app_settings.dart';
-import 'package:runway/models/premium.dart';
-import 'package:runway/models/supa.dart';
 import 'package:runway/style/app_theme.dart';
 import 'package:runway/style/color_set.dart';
 import 'package:runway/views/expenses_view.dart';
 import 'package:runway/views/account_selection_view.dart';
 import 'package:runway/views/home_view.dart';
-import 'package:runway/views/signin_view.dart';
 import 'package:runway/views/onboarding_view.dart';
-import 'package:runway/views/premium_view.dart';
 import 'package:runway/views/settings_view.dart';
 import 'package:runway/views/support_view.dart';
-import 'package:runway/views/user_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,10 +21,6 @@ void main() async {
 
   await Database.init();
   await AppSettings.load();
-  await Supa.init();
-
-  final premium = Premium();
-  await premium.init();
 
   Account current;
   bool onboard;
@@ -51,7 +41,6 @@ void main() async {
         ChangeNotifierProvider(
           create: (_) => ColorSetProvider(AppSettings.colorSetIndex),
         ),
-        ChangeNotifierProvider.value(value: premium),
       ],
       child: MyApp(onboard: onboard),
     ),
@@ -89,12 +78,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    late ColorSet colors;
-    if (context.premium.isActiveLazy()) {
-      colors = context.watch<ColorSetProvider>().current;
-    } else {
-      colors = ColorSet.runway;
-    }
+    final ColorSet colors = context.watch<ColorSetProvider>().current;
 
     return MaterialApp(
       title: 'Runway',
@@ -108,9 +92,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         '/accounts': (context) => AccountSelectionView(),
         '/settings': (context) => SettingsView(),
         '/support': (context) => SupportView(),
-        '/premium': (context) => PremiumView(),
-        '/signin': (context) => SigninView(),
-        '/user': (context) => UserView(),
       },
     );
   }

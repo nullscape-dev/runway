@@ -13,20 +13,25 @@ Runway is a local-first Flutter app for forecasting recurring bills against a us
 - `lib/style/` defines the app theme, accent palettes, and custom `AppColors` theme extension.
 - `test/model/` contains the current unit tests for recurring dates and periods.
 
-## Development and verification
+## Git Workflow
+
+- `main` is reserved for stable releases and is never directly committed to.
+- `dev` is the primary development branch.
+- Do not commit generated files, including Isar `.g.dart` outputs.
+
+## Development and Verification
 
 - Flutter commands may need write access to the Flutter SDK's `bin/cache` directory.
 - Install dependencies with `flutter pub get`.
-- Run static checks with `flutter analyze`.
-- Run the full test suite with `flutter test`. Add or update tests for changed behavior; especially cover recurring-date boundaries and paycheck forecast calculations.
+- Always run static checks with `flutter analyze`.
+- Always run the full test suite with `flutter test`.
+- Add or update tests for changed behavior; especially cover recurring-date boundaries and paycheck forecast calculations.
 - Verify Android changes with `flutter build apk --debug`.
-- Android builds require the Android SDK and a supported JDK. Use the checked-in Gradle wrapper; keep the wrapper, Android Gradle Plugin, Flutter Gradle plugin, and Kotlin setup compatible. Current Android configuration uses Gradle 9.5.0, AGP 9.3.1, AGP built-in Kotlin, and the legacy AGP DSL for plugin compatibility. Recheck Flutter's migration guidance before changing these settings.
-- If changing Isar models, update the source model and regenerate the corresponding checked-in `.g.dart` files with `dart run build_runner build --delete-conflicting-outputs`. Review generated changes; do not hand-edit generated files.
+- If changing Isar models, update the source model and regenerate the corresponding `.g.dart` files locally with `dart run build_runner build --delete-conflicting-outputs`. Review generated output; do not hand-edit or commit generated files.
 
 ## Dart and Flutter conventions
 
 - Follow `analysis_options.yaml` and the enabled `flutter_lints` rules. Format changed Dart files with `dart format`.
-- Use `package:material_ui/material_ui.dart` for Material widgets and theme types. Do not reintroduce `package:flutter/material.dart` imports.
 - Keep UI in widgets/components and keep recurring-date, expense, and forecast calculations in the model/extension layer.
 - Prefer the existing Provider-based state and Isar repository patterns over introducing another state or persistence system for a small feature.
 - Avoid logging account, bill, or amount data; this app handles sensitive financial information.

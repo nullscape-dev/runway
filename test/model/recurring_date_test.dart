@@ -414,4 +414,92 @@ void main() {
       },
     );
   });
+
+  group('RecurringDate - Interval support', () {
+    test('null interval defaults to the existing every-period behavior', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 1)
+        ..period = Period.weekly;
+
+      expect(recurring.interval, 1);
+      expect(recurring.fromIndex(1), DateTime(2024, 1, 8));
+    });
+
+    test('zero and negative intervals behave as one', () {
+      for (final interval in <int?>[0, -1]) {
+        final recurring = RecurringDate()
+          ..origin = DateTime(2024, 1, 1)
+          ..period = Period.weekly
+          ..stride = interval;
+
+        expect(recurring.interval, 1);
+        expect(recurring.fromIndex(1), DateTime(2024, 1, 8));
+      }
+    });
+
+    test('interval 2 searches and indexes every other weekly period', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 1)
+        ..period = Period.weekly
+        ..stride = 2;
+
+      expect(recurring.fromIndex(1), DateTime(2024, 1, 15));
+      expect(recurring.fromIndex(-1), DateTime(2023, 12, 18));
+      expect(
+        recurring.findBeforeOrSame(DateTime(2024, 1, 8)),
+        DateTime(2024, 1, 1),
+      );
+      expect(recurring.findBefore(DateTime(2024, 1, 15)), DateTime(2024, 1, 1));
+      expect(
+        recurring.findAfterOrSame(DateTime(2024, 1, 8)),
+        DateTime(2024, 1, 15),
+      );
+      expect(recurring.findAfter(DateTime(2024, 1, 15)), DateTime(2024, 1, 29));
+      expect(recurring.getIndex(DateTime(2024, 1, 8)), isNull);
+      expect(recurring.getIndex(DateTime(2024, 1, 15)), 1);
+      expect(recurring.getIndex(DateTime(2023, 12, 18)), -1);
+    });
+
+    test('interval 6 advances six base periods for each occurrence index', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 1)
+        ..period = Period.weekly
+        ..stride = 6;
+
+      expect(recurring.fromIndex(1), DateTime(2024, 2, 12));
+      expect(recurring.fromIndex(-1), DateTime(2023, 11, 20));
+      expect(
+        recurring.findAfterOrSame(DateTime(2024, 1, 2)),
+        DateTime(2024, 2, 12),
+      );
+      expect(recurring.findBefore(DateTime(2024, 2, 12)), DateTime(2024, 1, 1));
+      expect(recurring.findAfter(DateTime(2024, 2, 12)), DateTime(2024, 3, 25));
+    });
+
+    test('interval preserves anchored month-end dates', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 31)
+        ..period = Period.monthly
+        ..stride = 2;
+
+      expect(
+        recurring.findAfterOrSame(DateTime(2024, 2, 1)),
+        DateTime(2024, 3, 31),
+      );
+      expect(recurring.fromIndex(2), DateTime(2024, 5, 31));
+      expect(recurring.getIndex(DateTime(2024, 2, 29)), isNull);
+      expect(recurring.getIndex(DateTime(2024, 3, 31)), 1);
+    });
+
+    test('between uses logical occurrence indexes and a half-open window', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 1)
+        ..period = Period.weekly
+        ..stride = 2;
+
+      expect(recurring.between(DateTime(2024, 1, 8), DateTime(2024, 1, 29)), [
+        DateTime(2024, 1, 15),
+      ]);
+    });
+  });
 }
