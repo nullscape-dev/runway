@@ -220,7 +220,7 @@ class _ExpenseModalState extends State<ExpenseModal> {
         decoration: AppTheme.buildInputDecoration(
           context,
           labelText: 'Category',
-          prefixIcon: Icon(Icons.schedule, color: context.colors.secondary),
+          prefixIcon: Icon(Icons.category, color: context.colors.secondary),
         ),
         items: Category.values
             .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
