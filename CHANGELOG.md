@@ -8,9 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 All notable changes to Nullscape are documented here.
 
-> **Historical releases:** Releases prior to version 0.5.3 do not have documented changelogs.
+> #### Historical Releases
+>
+> Releases prior to version 0.5.3 do not have documented changelogs.
 
 ## [Unreleased]
+
+## [2026.12.0] - 2026-12-10
 
 ### Added
 
