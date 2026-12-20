@@ -14,6 +14,10 @@ All notable changes to Nullscape are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Bills due in the same month next year now display the year.
+
 ## [2026.12.0] - 2026-12-10
 
 ### Added

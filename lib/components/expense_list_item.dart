@@ -152,7 +152,10 @@ class ExpenseListItem extends StatelessWidget {
       ];
       return days[es.nextDue.weekday - 1];
     } else {
-      return Formats.date(es.nextDue);
+      return Formats.date(
+        es.nextDue,
+        year: es.nextDue.month == today.month && es.nextDue.year != today.year,
+      );
     }
   }
 }
