@@ -18,6 +18,10 @@ All notable changes to Nullscape are documented here.
 
 - Bills due in the same month next year now display the year.
 
+### Fixed
+
+- Fixed uneven line spacing in the paycheck picker.
+
 ## [2026.12.0] - 2026-12-10
 
 ### Added

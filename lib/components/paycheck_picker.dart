@@ -7,6 +7,7 @@ import 'package:runway/utils/formats.dart';
 
 class PaycheckPicker extends StatelessWidget {
   static const int paycheckCount = 5;
+  static const double _markerSize = 20;
 
   final Account account;
   final int selected;
@@ -21,16 +22,25 @@ class PaycheckPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Stack(
+      alignment: Alignment.bottomCenter,
       children: [
-        for (int i = 0; i < paycheckCount; i++) ...[
-          _buildItem(
-            context,
-            label: i == 0 ? 'Today' : Formats.date(account.getPaycheckStart(i)),
-            index: i,
-          ),
-          if (i < paycheckCount - 1) _buildDivider(context),
-        ],
+        _buildDividers(context),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (int i = 0; i < paycheckCount; i++)
+              Expanded(
+                child: _buildItem(
+                  context,
+                  label: i == 0
+                      ? 'Today'
+                      : Formats.date(account.getPaycheckStart(i)),
+                  index: i,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -49,9 +59,11 @@ class PaycheckPicker extends StatelessWidget {
         }
       },
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppTheme.fontSizeS,
               color: context.accents.onPositiveSecondary,
@@ -59,8 +71,8 @@ class PaycheckPicker extends StatelessWidget {
           ),
           SizedBox(height: AppTheme.spacingXXS),
           Container(
-            width: 20,
-            height: 20,
+            width: _markerSize,
+            height: _markerSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: selected == index ? context.accents.onPositive : null,
@@ -72,16 +84,24 @@ class PaycheckPicker extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider(BuildContext context) {
-    return Expanded(
-      child: Column(
+  Widget _buildDividers(BuildContext context) {
+    return SizedBox(
+      height: _markerSize,
+      child: Row(
         children: [
-          const SizedBox(height: 20.0),
-          Container(
-            width: double.infinity,
-            height: 2,
-            decoration: BoxDecoration(color: context.accents.onPositive),
-          ),
+          // Each divider spans two marker centers, leaving half a slot at each edge.
+          const Spacer(),
+          for (int i = 1; i < paycheckCount; i++)
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spacingM,
+                ),
+                child: Container(height: 2, color: context.accents.onPositive),
+              ),
+            ),
+          const Spacer(),
         ],
       ),
     );

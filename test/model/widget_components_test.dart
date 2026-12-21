@@ -108,6 +108,49 @@ void main() {
       );
     });
 
+    testWidgets(
+      'keeps each line centered and equally spaced from both markers',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            Center(
+              child: SizedBox(
+                width: 360,
+                child: PaycheckPicker(
+                  account: _account(),
+                  selected: 2,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final parts = find.descendant(
+          of: find.byType(PaycheckPicker),
+          matching: find.byType(Container),
+        );
+        final rects = tester
+            .renderObjectList<RenderBox>(parts)
+            .map((box) => box.localToGlobal(Offset.zero) & box.size);
+        final markers = rects
+            .where((rect) => rect.width == rect.height)
+            .toList();
+        final lines = rects.where((rect) => rect.width > rect.height).toList();
+        expect(markers, hasLength(PaycheckPicker.paycheckCount));
+        expect(lines, hasLength(markers.length - 1));
+        const gap = 6.0;
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          expect(line.width, closeTo(lines.first.width, 0.01));
+          expect(line.left - markers[i].right, closeTo(gap, 0.01));
+          expect(markers[i + 1].left - line.right, closeTo(gap, 0.01));
+          expect(line.center.dy, markers[i].center.dy);
+          expect(line.center.dy, markers[i + 1].center.dy);
+        }
+      },
+    );
+
     testWidgets('shows the today marker and reports a changed selection', (
       tester,
     ) async {

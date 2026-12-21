@@ -74,47 +74,56 @@ class _HomeViewState extends State<HomeView> {
           if (income <= 0) {
             income *= -1;
             incomePhrase = 'Target Income';
-            incomeTip =
-                'Target Income is the money you\'ll need on your next paycheck to stay on track with Target Balance.';
+            incomeTip = 'Target Income is the money you\'ll need on your next paycheck to stay on track with Target Balance.';
           }
 
           return Column(
             children: [
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(
-                  AppTheme.spacingXXL,
-                ).copyWith(bottom: AppTheme.spacingM),
+                padding: const EdgeInsets.only(
+                  top: AppTheme.spacingXXL,
+                  bottom: AppTheme.spacingM,
+                ),
                 child: Column(
                   children: [
-                    Dashboard(
-                      heroLabel: 'Target Balance',
-                      heroContent: Formats.currencyInt(
-                        snap.requiredBalance.ceil(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spacingXXL,
                       ),
-                      heroTip:
-                          'Target Balance is how much you need today to pay this and future cycle\'s bills on time. Includes a small safety buffer.',
-                      children: [
-                        DashboardItem(
-                          label: 'Due This Paycheck',
-                          content: Formats.currency(
-                            snap.totalDue + snap.totalOverdue,
+                      child: Dashboard(
+                        heroLabel: 'Target Balance',
+                        heroContent: Formats.currencyInt(
+                          snap.requiredBalance.ceil(),
+                        ),
+                        heroTip: 'Target Balance is how much you need today to pay this and future cycle\'s bills on time. Includes a small safety buffer.',
+                        children: [
+                          DashboardItem(
+                            label: 'Due This Paycheck',
+                            content: Formats.currency(
+                              snap.totalDue + snap.totalOverdue,
+                            ),
                           ),
-                        ),
-                        DashboardItem(
-                          label: incomePhrase,
-                          content: Formats.currency(income),
-                          tip: incomeTip,
-                        ),
-                      ],
+                          DashboardItem(
+                            label: incomePhrase,
+                            content: Formats.currency(income),
+                            tip: incomeTip,
+                          ),
+                        ],
+                      ),
                     ),
                     SizedBox(height: AppTheme.spacingXXXL),
-                    PaycheckPicker(
-                      account: account,
-                      selected: _selectedPaycheck,
-                      onChanged: (value) {
-                        setState(() => _selectedPaycheck = value);
-                      },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spacingXL,
+                      ),
+                      child: PaycheckPicker(
+                        account: account,
+                        selected: _selectedPaycheck,
+                        onChanged: (value) {
+                          setState(() => _selectedPaycheck = value);
+                        },
+                      ),
                     ),
                   ],
                 ),
