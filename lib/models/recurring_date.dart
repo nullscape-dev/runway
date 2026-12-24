@@ -81,6 +81,16 @@ class RecurringDate {
     return period.step(origin, index * interval);
   }
 
+  /// Counts occurrences from the day of [start] up to the instant [end] exclusive.
+  int count(DateTime start, DateTime end) {
+    final first = _find(start, false, true);
+    if (!first.date.isBefore(end)) return 0;
+
+    final last = _find(end.toLocal(), true, true);
+    // An occurrence at midnight counts only if the window extends past it.
+    return last.index - first.index + (last.date.isBefore(end) ? 1 : 0);
+  }
+
   /// Returns occurrences in the date window [start, end) as date-only values.
   List<DateTime> between(DateTime start, DateTime end) {
     final startDate = start.getDate();

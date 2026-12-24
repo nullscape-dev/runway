@@ -415,6 +415,55 @@ void main() {
     );
   });
 
+  group('RecurringDate.count', () {
+    final weekly = RecurringDate()
+      ..origin = DateTime(2024, 11, 1)
+      ..period = Period.weekly;
+
+    test('includes the start day and excludes the exact end instant', () {
+      final start = DateTime(2024, 11, 8, 12);
+      final end = DateTime(2024, 11, 15);
+
+      expect(weekly.count(start, end), 1);
+      expect(weekly.count(start, end.add(const Duration(microseconds: 1))), 2);
+    });
+
+    test('returns zero for empty, reversed, and occurrence-free windows', () {
+      final start = DateTime(2024, 11, 8);
+      final end = DateTime(2024, 11, 15);
+
+      expect(weekly.count(start, start), 0);
+      expect(weekly.count(end, start), 0);
+      expect(weekly.count(DateTime(2024, 11, 9), end), 0);
+    });
+
+    test(
+      'counts every other week across the origin with off-schedule bounds',
+      () {
+        final recurring = RecurringDate()
+          ..origin = DateTime(2024, 1, 15)
+          ..period = Period.weekly
+          ..stride = 2;
+
+        // January 1, 15, and 29.
+        expect(
+          recurring.count(DateTime(2023, 12, 31), DateTime(2024, 2, 1)),
+          3,
+        );
+      },
+    );
+
+    test('counts leap day and returns to the 31st in March', () {
+      final recurring = RecurringDate()
+        ..origin = DateTime(2024, 1, 31)
+        ..period = Period.monthly;
+      final start = DateTime(2024, 2, 29);
+
+      expect(recurring.count(start, DateTime(2024, 3, 31)), 1);
+      expect(recurring.count(start, DateTime(2024, 4, 1)), 2);
+    });
+  });
+
   group('RecurringDate - Interval support', () {
     test('null interval defaults to the existing every-period behavior', () {
       final recurring = RecurringDate()
