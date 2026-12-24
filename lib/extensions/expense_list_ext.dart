@@ -52,6 +52,26 @@ extension ExpenseListExt on List<Expense> {
     return fold<double>(0, (sum, ex) => sum + ex.getAccrued(target));
   }
 
+  Set<DateTime> _getSampleDates(
+    Account account,
+    DateTime start,
+    List<ExpenseSnapshot> expenses,
+  ) {
+    var date = account.paySchedule.findBeforeOrSame(start);
+    var sampleDates = {date};
+    for (var i = 0; i < _floorSamplePaycheckCount - 1; i++) {
+      date = account.paySchedule.findAfter(date);
+      sampleDates.add(date);
+    }
+    for (final expense in expenses) {
+      if (expense.nextDue.isAfter(date)) {
+        date = account.paySchedule.findBeforeOrSame(expense.nextDue);
+        sampleDates.add(date);
+      }
+    }
+    return sampleDates;
+  }
+
   double _getReserve(
     Account account,
     DateTime start,
@@ -60,25 +80,15 @@ extension ExpenseListExt on List<Expense> {
   ) {
     var accrued = 0.0;
     var floor = double.infinity;
-    var sampleDate = start;
-    for (var i = 0; i < _floorSamplePaycheckCount; i++) {
+    for (final sampleDate in _getSampleDates(account, start, expenses)) {
       final accruedAtPaycheckEnd = _getAccruedEndOfPeriod(
         sampleDate,
         account.paySchedule,
       );
       if (accruedAtPaycheckEnd < floor) floor = accruedAtPaycheckEnd;
-      sampleDate = account.paySchedule.findAfter(sampleDate);
     }
 
     for (final expenseSnapshot in expenses) {
-      if (!expenseSnapshot.nextDue.isBefore(sampleDate)) {
-        final accruedAtPaycheckEnd = _getAccruedEndOfPeriod(
-          expenseSnapshot.nextDue,
-          account.paySchedule,
-        );
-        if (accruedAtPaycheckEnd < floor) floor = accruedAtPaycheckEnd;
-      }
-
       if (!start.isDate(end)) {
         accrued += expenseSnapshot.expense.getAccrued(end.yesterday());
       }

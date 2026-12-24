@@ -60,6 +60,22 @@ void main() {
       expect(snapshot.requiredBalance, account.buffer);
     });
 
+    test('includes the current period in the reserve floor mid-paycheck', () {
+      // Accrual resets the day before Friday payday and grows each week after.
+      final annualBill = _expense(
+        name: 'Annual bill',
+        amount: 366,
+        origin: DateTime(2024, 1, 4),
+        period: Period.yearly,
+        lastClearedIndex: -1,
+      );
+
+      final snapshot = [annualBill]
+          .snapshot(account, start, DateTime(2024, 1, 5));
+
+      expect(snapshot.reserve, account.buffer);
+    });
+
     test('uses an inclusive start and exclusive end for due dates', () {
       final expense = _expense(
         name: 'Weekly bill',
