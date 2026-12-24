@@ -36,15 +36,18 @@ class Expense {
         : schedule!.fromIndex(lastClearedIndex!);
   }
 
+  // With no explicit clearing, all occurrences before today are cleared.
+  DateTime _dueStart(DateTime start) {
+    final earliest = lastClearedIndex == null
+        ? DateTimeExt.today()
+        : lastCleared.tomorrow();
+    return start.getDate().isBefore(earliest) ? earliest : start;
+  }
+
   /// Gets the next due date on or after [start].
   DateTime nextDue(DateTime start) {
     if (isOverdue) return start;
-
-    var next = schedule!.findAfterOrSame(start);
-    while (next.isBeforeOrSame(lastCleared)) {
-      next = schedule!.findAfter(next);
-    }
-    return next;
+    return schedule!.findAfterOrSame(_dueStart(start));
   }
 
   /// Marks the next occurrence on or after [date] as cleared.
@@ -163,19 +166,16 @@ class Expense {
     return amount * expenses;
   }
 
-  /// Gets the amount due between two dates.
+  /// Totals uncleared occurrences from the day of [start] up to [end] exclusive.
   double getDueBetween(DateTime start, DateTime end) {
-    if (isOverdue) {
-      return amount;
-    } else {
-      double amount = 0;
-      DateTime due = schedule!.findAfterOrSame(start);
-      while (due.isBefore(end)) {
-        amount += due.isAfter(lastCleared) ? this.amount : 0;
-        due = schedule!.findAfter(due);
-      }
-      return amount;
-    }
+    if (isOverdue) return amount;
+    final count = schedule!.count(_dueStart(start), end);
+    return count == 0 ? 0 : amount * count;
+  }
+
+  /// Whether any uncleared occurrence falls before [end] from the day of [start].
+  bool isDueBetween(DateTime start, DateTime end) {
+    return isOverdue || nextDue(start).isBefore(end);
   }
 
   /// Converts this expense to JSON.

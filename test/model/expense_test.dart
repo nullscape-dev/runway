@@ -101,6 +101,49 @@ void main() {
       );
     });
 
+    test('skips cleared dates and excludes a due date at the end', () {
+      final expense = _expense(
+        origin: origin,
+        period: Period.daily,
+        lastClearedIndex: 365,
+      );
+      final next = DateTime(2025, 1, 1);
+
+      expect(expense.nextDue(origin), next);
+      expect(expense.isDueBetween(origin, next), isFalse);
+      expect(expense.getDueBetween(origin, next), 0);
+      expect(expense.isDueBetween(origin, next.tomorrow()), isTrue);
+      expect(expense.getDueBetween(origin, next.tomorrow()), 700);
+    });
+
+    test('defaults to today and detects zero-amount bills', () {
+      final today = DateTimeExt.today();
+      final expense = _expense(
+        origin: today,
+        period: Period.weekly,
+        lastClearedIndex: null,
+        amount: 0,
+      );
+
+      expect(expense.isDueBetween(today.yesterday(), today), isFalse);
+      expect(expense.isDueBetween(today, today.tomorrow()), isTrue);
+      expect(expense.getDueBetween(today, today.tomorrow()), 0);
+    });
+
+    test('counts month ends through a leap day and respects a timed end', () {
+      final expense = _expense(
+        origin: DateTime(2024, 1, 31),
+        period: Period.monthly,
+      );
+      final start = DateTime(2024, 2, 29, 12);
+      final end = DateTime(2024, 3, 31);
+
+      expect(expense.getDueBetween(start, end), 700);
+      expect(expense.getDueBetween(start, DateTime(2024, 3, 31, 1)), 1400);
+      expect(expense.isDueBetween(end, end), isFalse);
+      expect(expense.getDueBetween(end, start), 0);
+    });
+
     test('uses the configured monthly day rate for burn rate', () {
       final expense = _expense(
         origin: origin,
@@ -235,6 +278,8 @@ void main() {
 
       expect(expense.getAccrued(DateTime(2024, 1, 10)), 0);
       expect(expense.getBurnRate(DateTime(2024, 1, 10)), 0);
+      expect(expense.isDueBetween(origin, origin), isTrue);
+      expect(expense.getDueBetween(origin, origin), 125);
       expect(
         expense.getDueBetween(DateTime(2024, 1, 1), DateTime(2024, 1, 2)),
         125,
